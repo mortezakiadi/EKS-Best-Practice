@@ -1,0 +1,16 @@
+# Amazon EKS best practices
+
+A plain-words summary of the [AWS Amazon EKS Best Practices Guide](https://docs.aws.amazon.com/eks/latest/best-practices/introduction.html), one page per chapter. Each page of the guide becomes one branch of a tree that you open line by line, and every branch links back to the AWS page it came from.
+
+**Read it as a website:** https://mortezakiadi.github.io/EKS-Best-Practice/
+
+**More of my work:** [About me](https://mortezakiadi.github.io/aboutme/)
+
+## Chapters
+
+| Chapter | Guide pages | What it covers |
+|---|---|---|
+
+## How it is built
+
+Plain HTML with no build step. `assets/site.css` and `assets/road.js` are copies from my about-me site, so this site stands alone. To read it locally, run `python3 -m http.server` in this folder and open http://localhost:8000/.
