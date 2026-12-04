@@ -262,7 +262,7 @@
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">6.7</span><span class="m-title">Quotas and limit ranges per namespace</span><span class="m-sum">Namespaces divide a cluster between teams and projects. A <code>ResourceQuota</code> caps what one namespace may use.</span></summary>
-        <ul><li>It can cap how many objects of each type are created, and the total CPU, memory and storage requested.</li><li>With a CPU or memory quota on, every container in the namespace must set requests or limits.</li><li>A <code>LimitRange</code> sets per-container or per-pod minimums, maximums and defaults, and min and max storage per PersistentVolumeClaim.</li><li>Use both together so no container or namespace takes resources from other tenants.</li></ul>
+        <ul><li>It can cap how many objects of each type are created, and the total CPU, memory and storage requested.</li><li>With a CPU or memory quota on, every container in the namespace must set requests or limits.</li><li>A <code>LimitRange</code> sets default requests and limits for containers.</li><li>It also sets minimum and maximum compute per pod or container, and minimum and maximum storage per PersistentVolumeClaim.</li><li>Use both together so no container or namespace takes resources from other tenants.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">6.8</span><span class="m-title">Faster cluster DNS</span><span class="m-sum">Two features improve cluster DNS performance.</span></summary>
