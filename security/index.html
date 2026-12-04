@@ -197,7 +197,7 @@
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">5.3</span><span class="m-title">Self-managed nodes, managed node groups and Fargate</span><span class="m-sum">AWS takes on more of the infrastructure security as you move from self-managed workers to managed node groups to Fargate.</span></summary>
-        <ul><li>With Fargate, AWS secures the instance and runtime that run your pods.</li><li>AWS keeps the EKS optimized AMI current with Kubernetes patch versions and security patches.</li><li>With managed node groups, you move your node groups to the latest AMI yourself, through the EKS API, the CLI, CloudFormation or the console.</li><li>Managed node groups also do not scale on their own, unlike Fargate. Use the Cluster Autoscaler, Karpenter, native AWS autoscaling, Spot&#x27;s Ocean or Atlassian&#x27;s Escalator.</li></ul>
+        <ul><li>With Fargate, AWS secures the instance and runtime that run your pods.</li><li>AWS keeps the EKS optimized AMI current with Kubernetes patch versions and security patches.</li><li>With managed node groups, you move your node groups to the latest AMI yourself, through the EKS API, the CLI, CloudFormation or the console.</li><li>Managed node groups also do not scale on their own, unlike Fargate. Use the Cluster Autoscaler, Karpenter, native AWS autoscaling, SpotInst&#x27;s Ocean or Atlassian&#x27;s Escalator.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">5.4</span><span class="m-title">The areas to cover</span><span class="m-sum">The guide names the security areas that matter for a managed Kubernetes service.</span></summary>
@@ -441,7 +441,7 @@
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">11.7</span><span class="m-title">Reuse AWS SDK sessions with IRSA</span><span class="m-sum">With IRSA, every new SDK session calls STS <code>AssumeRoleWithWebIdentity</code>. An app that scales fast can get throttled by STS.</span></summary>
-        <ul><li>Other AWS compute services hand credentials straight to the resource, such as a Lambda function. So this matters most when moving an app from EC2.</li><li>Create one session and build all clients from it. The guide&#x27;s boto3 example makes S3 and SQS clients from one session, and STS is called once.</li><li>The SDK refreshes the session&#x27;s credentials when they expire.</li></ul>
+        <ul><li>Other AWS compute services hand credentials straight to the resource, such as a Lambda function. So it matters most when you move an app to EKS from another AWS compute service, such as EC2.</li><li>Create one session and build all clients from it. The guide&#x27;s boto3 example makes S3 and SQS clients from one session, and STS is called once.</li><li>The SDK refreshes the session&#x27;s credentials when they expire.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">11.8</span><span class="m-title">When you cannot use IRSA or Pod Identities</span><span class="m-sum">Both need a recent AWS SDK. AWS lists the supported SDK versions for each.</span></summary>
@@ -899,7 +899,7 @@
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">24.2</span><span class="m-title">Scan images often</span><span class="m-sum">Images can hold vulnerable binaries and libraries, or become vulnerable later. Scan them regularly.</span></summary>
-        <ul><li>ECR scans on push or on demand, once every 24 hours.</li><li>Basic scanning uses the open-source Clair at no cost. Enhanced scanning uses Amazon Inspector for continuous scans at extra cost.</li><li>Results go to ECR&#x27;s EventBridge event stream and the ECR console.</li><li>Delete or rebuild images with HIGH or CRITICAL findings. Replace deployed images that become vulnerable as soon as you can.</li><li>Know where vulnerable images run. Tools include Grype, Prisma Cloud (twistcli), Aqua, Kubei, Trivy and Snyk.</li><li>A validating webhook can call ECR&#x27;s <code>describeImageScanFindings</code> and reject pods using images with critical findings, listing the CVEs in an Event.</li></ul>
+        <ul><li>ECR can scan an image on push or on demand. An on-demand scan can run once per 24 hours.</li><li>Basic scanning uses the open-source Clair at no cost. Enhanced scanning uses Amazon Inspector for continuous scans at extra cost.</li><li>Results go to ECR&#x27;s EventBridge event stream and the ECR console.</li><li>Delete or rebuild images with HIGH or CRITICAL findings. Replace deployed images that become vulnerable as soon as you can.</li><li>Know where vulnerable images run. Tools include Grype, Prisma Cloud (twistcli), Aqua, Kubei, Trivy and Snyk.</li><li>A validating webhook can call ECR&#x27;s <code>describeImageScanFindings</code> and reject pods using images with critical findings, listing the CVEs in an Event.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">24.3</span><span class="m-title">Sign images and attest to them</span><span class="m-sum">An attestation is a signed statement (the predicate) about an image (the subject), such as a pipeline run, an SBOM or a scan report.</span></summary>
