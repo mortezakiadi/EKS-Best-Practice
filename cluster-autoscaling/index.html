@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cluster autoscaling | Amazon EKS best practices</title>
+<meta name="description" content="A plain-words summary of the Cluster autoscaling chapter of the AWS Amazon EKS Best Practices Guide.">
+<meta property="og:title" content="Amazon EKS best practices">
+<meta property="og:description" content="A plain-words summary of the AWS Amazon EKS Best Practices Guide, one page per chapter.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#F5F7F9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='4' width='24' height='24' fill='%23FFE873' transform='rotate(-7 16 16)'/%3E%3Cpath d='M9 13h13M9 18h9' stroke='%231F2A4D' stroke-width='2' stroke-linecap='round' transform='rotate(-7 16 16)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+
+<main>
+  <nav class="wrap menu" aria-label="Site">
+    <a href="../index.html">All chapters</a>
+    <a href="https://mortezakiadi.github.io/aboutme/">About me</a>
+    <a href="https://github.com/mortezakiadi/EKS-Best-Practice">Source on GitHub</a>
+    <a href="#contact">Contact me</a>
+  </nav>
+
+  <header class="wrap hero page-hero">
+    <div>
+      <a class="back" href="../index.html">&larr; Back to EKS best practices</a>
+      <h1>EKS best practices: Cluster autoscaling</h1>
+      <svg class="underline" viewBox="0 0 400 22" aria-hidden="true">
+        <path class="draw" pathLength="1" style="--d:.15s" d="M4 13 C 70 6, 150 17, 230 10 S 350 5, 396 11"/>
+      </svg>
+      <p class="lede">A summary, in my own words, of the Cluster autoscaling chapter of the <a href="https://docs.aws.amazon.com/eks/latest/best-practices/introduction.html">AWS Amazon EKS Best Practices Guide</a>. Each branch is one page of the guide and links back to it. Click a line to see the details.</p>
+    </div>
+  </header>
+
+  <section class="wrap blog" id="cluster-autoscaling" data-stop data-c="#A6DCF7" data-icon="doc" data-title="Cluster autoscaling overview" data-say="This chapter is about adding and removing nodes as the pods need them." data-say2="It covers three tools: EKS Auto Mode, Karpenter and the Cluster Autoscaler." style="--c:#A6DCF7">
+    <div class="blog-head">
+      <h2>Cluster autoscaling overview</h2>
+      <p>What the chapter covers. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/cluster-autoscaling.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">1.1</span><span class="m-title">Three ways to scale the nodes</span><span class="m-sum">The chapter gives advice on cluster autoscaling with three tools.</span></summary>
+        <ul><li><strong>EKS Auto Mode</strong>: AWS runs the node scaling for you.</li><li><strong>Karpenter</strong>: the open-source node provisioner, which you run yourself.</li><li><strong>Cluster Autoscaler</strong>: the Kubernetes project&#x27;s autoscaler, which works through node groups.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">1.2</span><span class="m-title">How this page is laid out</span><span class="m-sum">Each tool has its own guide page, and each page is a branch below.</span></summary>
+        <ul><li>Karpenter and the Cluster Autoscaler are long pages, so each is split into three branches.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+  <section class="wrap blog" id="automode" data-stop data-c="#BDEBA3" data-icon="cloud" data-title="EKS Auto Mode" data-say="In Auto Mode, AWS runs the worker nodes and the add-ons that scale, balance and store." data-say2="You still choose when to upgrade the cluster version." style="--c:#BDEBA3">
+    <div class="blog-head">
+      <h2>EKS Auto Mode</h2>
+      <p>What Auto Mode manages, what you still own, and answers to common questions. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/automode.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">2.1</span><span class="m-title">What Auto Mode is</span><span class="m-sum">AWS fully manages the worker nodes. You do not set up managed node groups or Auto Scaling groups.</span></summary>
+        <ul><li>A system built on Karpenter launches EC2 instances when pods ask for capacity.</li><li>The instances run Bottlerocket AMIs, with add-ons such as the EBS CSI driver already in place.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">2.2</span><span class="m-title">How it compares with the other two</span><span class="m-sum">The difference is who manages the scaling and how flexible the nodes can be.</span></summary>
+        <ul><li><strong>Cluster Autoscaler</strong>: you manage the node groups by hand, and each node group makes nodes of one instance type only.</li><li><strong>Self-managed Karpenter</strong>: works with the EC2 Fleet API and can launch different instance types, but you run it.</li><li><strong>Auto Mode</strong>: all scaling happens on its own, through managed NodePools and NodeClasses.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">2.3</span><span class="m-title">What changes day to day</span><span class="m-sum">Scaling follows the pods, with no node group setup.</span></summary>
+        <ul><li>Managed load balancer controllers are built in. They create an ALB or NLB from your Ingress resources.</li><li>Pod identity comes set up as part of the security features.</li><li>A node runs for at most 21 days, then it is replaced.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">2.4</span><span class="m-title">Cost, and what you still own</span><span class="m-sum">You pay normal EC2 prices, plus a management fee only on the nodes that Auto Mode manages.</span></summary>
+        <ul><li>One cluster can hold both Auto Mode nodes and self-managed nodes.</li><li>You still manage the cluster version. An upgrade you start rolls through the worker nodes.</li><li>Auto Mode is for teams that want Kubernetes and EKS but less work on upgrades, autoscaling, load balancing and storage.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">2.5</span><span class="m-title">Auto Mode, Karpenter and moving over</span><span class="m-sum">Auto Mode includes Karpenter&#x27;s autoscaling, fully managed. The one operational difference is that you do not deploy, scale or upgrade the Karpenter pods.</span></summary>
+        <ul><li>NodePools and NodeClasses work the same as in open-source Karpenter.</li><li>Managed node groups can run next to Auto Mode nodes in one cluster. This is common while you migrate.</li><li>You can turn on Auto Mode in an existing cluster. Afterwards, uninstall anything it now manages, such as Karpenter or the AWS Load Balancer Controller.</li><li>Make sure your installed add-ons are up to date.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">2.6</span><span class="m-title">The two NodePools a new cluster gets</span><span class="m-sum">A new cluster comes with <code>general-purpose</code> and <code>system</code> NodePools. You can add your own.</span></summary>
+        <ul><li><strong>general-purpose</strong>: On-Demand capacity, C, M or R instance types, instance generation 4, AMD architecture and Linux, as the guide lists them.</li><li>It lets at most 10% of nodes be disrupted at a time, and consolidates only nodes that are empty or underused.</li><li><strong>system</strong>: like general-purpose, but it also allows ARM nodes.</li><li>It taints its nodes <code>NoSchedule</code> unless a pod tolerates <code>CriticalAddonsOnly</code>. It is meant for EKS add-ons.</li><li>Custom NodePools are described in the Karpenter documentation.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">2.7</span><span class="m-title">AMIs, agents and what runs where</span><span class="m-sum">The only AMIs supported are the Bottlerocket ones from Amazon. You cannot customise them.</span></summary>
+        <ul><li>Host-level software, such as a security scanner, goes on as a DaemonSet.</li><li>In a cluster made with eksctl or the console, the only pods running are the Kubernetes Metrics Server.</li><li>AWS runs these off the cluster: Karpenter, the AWS Load Balancer Controller, the VPC CNI, cluster DNS, kube-proxy, the EBS CSI driver, the EKS Pod Identity Agent and the EKS Node Monitoring Agent.</li><li>You do not see their logs as you would when you run them yourself. To troubleshoot them, open an AWS Support ticket.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+  <section class="wrap blog" id="karpenter" data-stop data-c="#FFB3CF" data-icon="nodes" data-title="Karpenter: what it does and how to run it" data-say="Karpenter watches for pods that cannot be placed and launches nodes that fit them." data-say2="Run its controller somewhere it does not manage itself." style="--c:#FFB3CF">
+    <div class="blog-head">
+      <h2>Karpenter: what it does and how to run it</h2>
+      <p>Why Karpenter, and the practices for Karpenter itself. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/karpenter.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">3.1</span><span class="m-title">What Karpenter does</span><span class="m-sum">Karpenter is an open-source project that adds and removes nodes based on what pods need to be scheduled.</span></summary>
+        <ul><li>It watches for pods the scheduler cannot place for lack of resources.</li><li>It reads their requirements: resource requests, node selectors, affinities, tolerations and so on.</li><li>It launches nodes that meet them, and removes nodes that are no longer needed.</li><li>A NodePool sets limits on what it may launch: taints, labels, requirements such as instance types and zones, and a cap on total resources.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.2</span><span class="m-title">Why use it</span><span class="m-sum">Before Karpenter, people scaled with EC2 Auto Scaling groups and the Cluster Autoscaler (CAS).</span></summary>
+        <ul><li>You do not need dozens of node groups to get a wide mix of nodes. One flexible NodePool can cover many workloads.</li><li>It is less tied to Kubernetes versions than CAS, and you do not switch between AWS and Kubernetes APIs.</li><li>One system handles instance orchestration, and it knows about the cluster.</li><li>It launches nodes and schedules pods quickly at scale.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.3</span><span class="m-title">Pin the AMIs in production</span><span class="m-sum">The guide strongly recommends pinning known, tested AMIs on production clusters.</span></summary>
+        <ul><li>An <code>amiSelector</code> alias of <code>@latest</code>, or anything else that deploys new AMIs as they come out, risks failed workloads and downtime.</li><li>Test newer AMIs in non-production clusters first.</li><li>Example in the NodeClass: <code>amiSelectorTerms</code> with <code>alias: al2023@v20240807</code>.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.4</span><span class="m-title">When Karpenter fits, and when it does not</span><span class="m-sum">Karpenter suits workloads with high, spiky demand or with varied compute needs.</span></summary>
+        <ul><li>Auto Scaling groups and managed node groups scale on AWS-level metrics, such as EC2 CPU load. They suit steady, static workloads.</li><li>CAS bridges Kubernetes to those AWS abstractions, and loses some flexibility, such as scheduling for one Availability Zone.</li><li>You can mix nodes that Karpenter manages with statically managed ones.</li><li>If you need a feature Karpenter does not have yet, the guide says to consider other autoscaling projects for now.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.5</span><span class="m-title">Where the controller runs</span><span class="m-sum">A Helm chart installs the controller and a webhook pod as a Deployment. It has to be running before it can scale anything.</span></summary>
+        <ul><li>Keep at least one small node group with at least one worker node for it.</li><li>Or run it on Fargate, with a Fargate profile for the <code>karpenter</code> namespace. Every pod in that namespace then runs on Fargate.</li><li>Never run Karpenter on a node that Karpenter manages.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.6</span><span class="m-title">Launch templates and unwanted instance types</span><span class="m-sum">The v1 APIs do not support custom launch templates.</span></summary>
+        <ul><li>Instead, set custom user data or name custom AMIs in the EC2NodeClass.</li><li>Leave out instance types your workloads do not need, with the <code>node.kubernetes.io/instance-type</code> key and <code>NotIn</code>.</li><li>The guide&#x27;s example keeps out large Graviton types such as <code>m6g.16xlarge</code> and <code>c6g.16xlarge</code>.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.7</span><span class="m-title">Turn on interruption handling with Spot</span><span class="m-sum">Karpenter can handle involuntary events: Spot interruptions, scheduled maintenance, and instances being stopped or terminated.</span></summary>
+        <ul><li>When it sees one, it taints, drains and terminates the node early, so workloads clean up before the disruption.</li><li>A Spot interruption gives 2 minutes&#x27; notice. Karpenter starts a new node fast so pods can move first.</li><li>Turn it on with the <code>--interruption-queue</code> argument, set to the name of the SQS queue made for it.</li><li>Do not use it together with Node Termination Handler.</li><li>Pods that need those 2 minutes to checkpoint or drain should have it on.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.8</span><span class="m-title">Private clusters with no internet access</span><span class="m-sum">Meet the EKS private cluster requirements, then add the VPC endpoints Karpenter needs.</span></summary>
+        <ul><li><strong>STS</strong>: the controller uses IAM Roles for Service Accounts (IRSA), which gets credentials from the STS API. Without a regional STS endpoint it fails with a credentials timeout.</li><li><strong>SSM</strong>: to launch a node it reads launch template configs and an SSM parameter. Without an SSM endpoint you see launch template cache and SSM parameter errors.</li><li><strong>Pricing</strong>: the Price List Query API has no VPC endpoint, so pricing data goes stale.</li><li>Karpenter ships On-Demand prices in its binary, but they only update when you upgrade Karpenter. Failed price requests show up as errors in the log.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+  <section class="wrap blog" id="karpenter--nodepools" data-stop data-c="#FFB3CF" data-icon="nodes" data-title="Karpenter: NodePools" data-say="Make NodePools that do not overlap, or give them weights." data-say2="With Spot, let Karpenter choose from many instance types." style="--c:#FFB3CF">
+    <div class="blog-head">
+      <h2>Karpenter: NodePools</h2>
+      <p>How many NodePools to make, how to keep them apart, and how far to restrict them. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/karpenter.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">4.1</span><span class="m-title">When to make more than one</span><span class="m-sum">Make several NodePools when teams share a cluster but need different nodes, operating systems or instance types.</span></summary>
+        <ul><li>One team may want Bottlerocket and another Amazon Linux.</li><li>One team may use costly GPU hardware that another team does not need.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">4.2</span><span class="m-title">Keep them apart, or weight them</span><span class="m-sum">NodePools should be mutually exclusive or weighted. If several match a pod, Karpenter picks one at random.</span></summary>
+        <ul><li>A random pick gives results you did not expect.</li><li>Weighted or exclusive pools give the same scheduling result every time.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">4.3</span><span class="m-title">Example: a GPU pool only some pods may use</span><span class="m-sum">The guide&#x27;s GPU NodePool allows <code>p3.8xlarge</code> and <code>p3.16xlarge</code>, Linux, <code>amd64</code> and On-Demand capacity.</span></summary>
+        <ul><li>It taints its nodes with <code>nvidia.com/gpu</code> and effect <code>NoSchedule</code>.</li><li>Only a Deployment with a matching toleration lands on those costly nodes.</li><li>It consolidates with <code>WhenEmptyOrUnderutilized</code> after <code>1m</code>, and sets <code>expireAfter: Never</code>.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">4.4</span><span class="m-title">Example: a pool for one team</span><span class="m-sum">A general NodePool can label its nodes, for example <code>billing-team: my-team</code>.</span></summary>
+        <ul><li>That team&#x27;s Deployment then uses node affinity on <code>billing-team</code> to land on those nodes.</li><li>The guide&#x27;s example pool allows a list of M5, C5, C5a and R5 sizes, On-Demand only.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">4.5</span><span class="m-title">Use timers to remove nodes</span><span class="m-sum">Timers can delete nodes that have no workload pods left, or that have reached an expiry time.</span></summary>
+        <ul><li>Expiry can be a way to upgrade: old nodes retire and updated ones replace them.</li><li>Node expiry is set under <code>spec.template.spec</code>. The Karpenter docs explain it.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">4.6</span><span class="m-title">With Spot, do not narrow the instance types too far</span><span class="m-sum">For Spot, Karpenter uses the Price Capacity Optimized allocation strategy. The more types it may use, the longer your Spot instances tend to run.</span></summary>
+        <ul><li>EC2 picks the deepest pools with the lowest risk of interruption, then EC2 Fleet takes the cheapest of those.</li><li>By default Karpenter may use every instance type EC2 offers in your cluster&#x27;s Region and zones. It still matches the pod, so a pod with no GPU need does not get a GPU instance.</li><li>Not sure which types fit? <code>ec2-instance-selector</code> takes memory, vCPUs, architecture and Region and lists matching instances.</li><li>Too few types can leave pods pending when that capacity is reclaimed and nothing else fits.</li><li>Spot pools differ by zone, so spreading across Availability Zones lowers the risk of capacity errors.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+  <section class="wrap blog" id="karpenter--scheduling" data-stop data-c="#FFB3CF" data-icon="nodes" data-title="Karpenter: scheduling pods" data-say="Karpenter sizes nodes from pod requests, so the requests have to be right." data-say2="Put limits on NodePools and set billing alarms, or the cluster can grow without bound." style="--c:#FFB3CF">
+    <div class="blog-head">
+      <h2>Karpenter: scheduling pods</h2>
+      <p>Practices for pods on Karpenter nodes, plus CoreDNS and the Karpenter Blueprints. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/karpenter.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">5.1</span><span class="m-title">High availability</span><span class="m-sum">For highly available apps, follow the EKS reliability recommendations for applications.</span></summary>
+        <ul><li>Use topology spread to place pods across nodes and zones.</li><li>Use disruption budgets to keep a minimum number of pods up when something tries to evict or delete them.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.2</span><span class="m-title">Layered constraints</span><span class="m-sum">NodePool constraints and pod constraints combine, so pods land on the best match.</span></summary>
+        <ul><li>A pod may need to run in one zone, for example next to an EC2 instance it talks to, to cut cross-AZ traffic. Node selectors usually do this.</li><li>A pod may need a certain processor or other hardware, such as a GPU.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.3</span><span class="m-title">Put limits on NodePools</span><span class="m-sum">A limit caps how much compute a NodePool can create, like the maximum size of an Auto Scaling group.</span></summary>
+        <ul><li>There is no limit for the whole cluster. Limits apply per NodePool.</li><li>Example: <code>spec.limits</code> with <code>cpu: 1000</code> and <code>memory: 1000Gi</code>.</li><li>Karpenter stops adding capacity only once the limit is met or passed, and logs a message such as <code>memory resource usage of 1001 exceeds limit of 1000</code>.</li><li>If logs go to CloudWatch, a metric filter and a CloudWatch alarm can alert you on that message.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.4</span><span class="m-title">Watch what you spend</span><span class="m-sum">With no limits and no instance type rules, Karpenter keeps adding capacity, which can cost a lot. The guide recommends billing alarms.</span></summary>
+        <ul><li>A billing alarm tells you when estimated charges pass a threshold you set.</li><li>Cost Anomaly Detection uses machine learning to spot unusual spending.</li><li>An AWS Budgets action can send an email, post to an SNS topic, or message a chatbot such as Slack.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.5</span><span class="m-title">Stop Karpenter removing a node</span><span class="m-sum">Add the <code>karpenter.sh/do-not-disrupt</code> annotation to a pod that must not be cut off.</span></summary>
+        <ul><li>Examples: a long batch job or a stateful app on a node whose TTL has expired.</li><li>Karpenter keeps the node until the pod ends or the annotation is removed.</li><li>If a node only has job pods left (besides DaemonSets), Karpenter can remove it once those jobs have succeeded or failed.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.6</span><span class="m-title">Get resource requests right</span><span class="m-sum">Scheduling and consolidation compare pod requests with what a node can allocate. They ignore limits.</span></summary>
+        <ul><li>With consolidation, set requests equal to limits for every resource except CPU. Pods bursting past their memory requests together can be OOM-killed.</li><li>Kubernetes sets no default requests or limits. Use a LimitRange to give a namespace sensible defaults.</li><li>Karpenter picks the instance type from pod requests, so give every workload accurate requests.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.7</span><span class="m-title">CoreDNS and the Karpenter Blueprints</span><span class="m-sum">Karpenter adds and removes nodes quickly, so tune CoreDNS when it runs on those nodes.</span></summary>
+        <ul><li>Set the CoreDNS lameduck duration and readiness probe, as the Scalability chapter describes.</li><li>Then DNS queries do not go to a CoreDNS pod that is not ready or is already gone.</li><li>Karpenter Blueprints is a repository of common workload setups that follow these practices. It can build a test EKS cluster with Karpenter, and you can combine blueprints.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+  <section class="wrap blog" id="cas" data-stop data-c="#FFC777" data-icon="nodes" data-title="Cluster Autoscaler: how it works and setting it up" data-say="The Cluster Autoscaler adds nodes when pods cannot be placed and removes nodes that sit underused." data-say2="On AWS it works by changing the desired size of Auto Scaling groups." style="--c:#FFC777">
+    <div class="blog-head">
+      <h2>Cluster Autoscaler: how it works and setting it up</h2>
+      <p>The terms the guide uses, how to run the Cluster Autoscaler, its IAM role and its node groups. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/cas.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">6.1</span><span class="m-title">What it does</span><span class="m-sum">The Kubernetes Cluster Autoscaler is maintained by SIG Autoscaling. Its job is to have enough nodes to place every pod, and no more.</span></summary>
+        <ul><li>It looks for two things: pods the scheduler could not place, and nodes with little on them.</li><li>It simulates adding or removing nodes before it changes the cluster.</li><li>On AWS it sets the <code>.DesiredReplicas</code> field of your EC2 Auto Scaling groups.</li><li>There is no single best setup, only trade-offs between performance, scalability, cost and availability.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">6.2</span><span class="m-title">The four trade-offs</span><span class="m-sum">The guide uses four words in a narrow sense.</span></summary>
+        <ul><li><strong>Scalability</strong>: how well it copes as pods and nodes grow. Past its limits, it may stop adding or removing nodes.</li><li><strong>Performance</strong>: how fast it decides and acts, for example when a pod becomes unschedulable.</li><li><strong>Availability</strong>: pods get scheduled quickly and without disruption, including pods moved off a node being scaled down.</li><li><strong>Cost</strong>: set by scale-out and scale-in choices. An underused node, or a new node too big for the pods, wastes money. Ending pods too early can cost too.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">6.3</span><span class="m-title">Node groups</span><span class="m-sum">A node group is an abstraction in the Cluster Autoscaler, Cluster API and other tools, not a real Kubernetes resource.</span></summary>
+        <ul><li>Nodes in a group share properties such as labels and taints. A group can still span several zones or instance types.</li><li>EC2 Auto Scaling groups are one way to build node groups. Their instances join the cluster and set labels and taints on their Node.</li><li>EKS managed node groups are another. They hide the Auto Scaling group setup and add node version upgrades and graceful node termination.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">6.4</span><span class="m-title">Running it</span><span class="m-sum">It usually runs as a Deployment. Leader election keeps it available, but only one replica works at a time.</span></summary>
+        <ul><li>It does not scale horizontally.</li><li>Match its version to the cluster version. Mixing versions is not tested or supported.</li><li>Turn on Auto Discovery, unless an advanced use case rules it out.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">6.5</span><span class="m-title">Least privilege for its IAM role</span><span class="m-sum">With Auto Discovery, limit <code>autoscaling:SetDesiredCapacity</code> and <code>autoscaling:TerminateInstanceInAutoScalingGroup</code> to the Auto Scaling groups of this cluster.</span></summary>
+        <ul><li>Then an autoscaler in one cluster cannot change node groups in another, even if <code>--node-group-auto-discovery</code> was not narrowed by tags.</li><li>The guide&#x27;s policy does this with conditions on <code>aws:ResourceTag/k8s.io/cluster-autoscaler/enabled</code> = <code>true</code> and <code>aws:ResourceTag/k8s.io/cluster-autoscaler/my-cluster</code> = <code>owned</code>.</li><li>The read-only calls, such as <code>autoscaling:DescribeAutoScalingGroups</code>, <code>ec2:DescribeInstanceTypes</code> and <code>eks:DescribeNodegroup</code>, stay on all resources.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">6.6</span><span class="m-title">Set up node groups the way it expects</span><span class="m-sum">The autoscaler makes some assumptions about node groups. Keep to them and it behaves.</span></summary>
+        <ul><li>Every node in a group has the same scheduling properties: labels, taints and resources.</li><li>In a MixedInstancePolicy, the instance types must have the same CPU, memory and GPU shape. The first type listed is the one it simulates.</li><li>Bigger types in the list can waste resources after a scale-out. Smaller ones can leave pods unable to fit.</li><li>Prefer a few node groups with many nodes over many small ones. This matters most for scalability.</li><li>Where EC2 and the autoscaler both offer a feature (such as Regions or MixedInstancePolicy), prefer the EC2 one.</li><li>The guide recommends EKS managed node groups, which bring Auto Scaling group discovery and graceful node termination.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+  <section class="wrap blog" id="cas--performance" data-stop data-c="#FFC777" data-icon="nodes" data-title="Cluster Autoscaler: performance and scale" data-say="The autoscaler holds the whole cluster in memory and simulates every node group on each scan." data-say2="Give it more resources, fewer node groups, or a longer scan interval." style="--c:#FFC777">
+    <div class="blog-head">
+      <h2>Cluster Autoscaler: performance and scale</h2>
+      <p>How to keep the autoscaler working in large clusters, and the parameters you can tune. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/cas.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">7.1</span><span class="m-title">What makes it slow</span><span class="m-sum">Knowing how its work grows helps you tune it for clusters of more than 1,000 nodes.</span></summary>
+        <ul><li>It loads all Pods, Nodes and Node Groups into memory.</li><li>On each scan it finds unschedulable pods and simulates scheduling for each node group.</li><li>The knobs you control are its resources, the scan interval and the number of node groups.</li><li>Scheduling plugin complexity and pod count matter too, but they come from the workload and are hard to tune.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">7.2</span><span class="m-title">Give it more resources</span><span class="m-sum">The simplest fix for a big cluster is to raise the CPU and memory requests of its Deployment.</span></summary>
+        <ul><li>It keeps every pod and node in memory, which can pass a gigabyte in some cases.</li><li>This is usually done by hand. If that becomes a burden, try the Addon Resizer or the Vertical Pod Autoscaler.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">7.3</span><span class="m-title">Use fewer node groups</span><span class="m-sum">One node group per team or per app works in Kubernetes, but it is an anti-pattern for the autoscaler and hurts scalability.</span></summary>
+        <ul><li>Isolate pods with namespaces, not node groups. This may not work in low-trust multi-tenant clusters.</li><li>Set pod resource requests and limits so pods do not fight over resources.</li><li>Larger instance types pack pods better and lower system pod overhead.</li><li>Use node taints or node selectors as the exception, not the rule.</li><li>Define a regional resource as one Auto Scaling group across several Availability Zones.</li><li>Spot or GPUs are fair reasons for more groups, but there is often a design with only a few.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">7.4</span><span class="m-title">Scan less often</span><span class="m-sum">The default scan interval is 10 seconds. Each scan makes many calls to the Kubernetes API and to the Auto Scaling group or managed node group APIs.</span></summary>
+        <ul><li>Those calls can cause rate limiting, or even make the control plane unavailable.</li><li>On AWS, a new instance takes much longer than 10 seconds to launch, so a longer interval costs little.</li><li>The guide&#x27;s example: if a node takes 2 minutes to launch, a 1-minute interval means 6x fewer API calls for scale-ups that are 38% slower.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">7.5</span><span class="m-title">Sharding, as a last resort</span><span class="m-sum">You can run several autoscalers, each on its own set of node groups. This allows very many node groups, at a cost.</span></summary>
+        <ul><li>It was not designed for this. Shards do not talk to each other, so several may scale out for the same pod.</li><li>The extra nodes scale back in after <code>scale-down-delay</code>.</li><li>Point each shard at its own set of Auto Scaling groups, for example with <code>--nodes=1:10:k8s-worker-asg-1</code>.</li><li>Put each shard in its own namespace, so leader election does not clash.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">7.6</span><span class="m-title">Timing parameters and their defaults</span><span class="m-sum">Many parameters tune the autoscaler. The full list is in its FAQ on GitHub.</span></summary>
+        <ul><li><code>scan-interval</code>: how often the cluster is checked for scaling. Default 10 seconds.</li><li><code>scale-down-delay-after-add</code>: 10 minutes. <code>scale-down-delay-after-delete</code>: defaults to the scan interval. <code>scale-down-delay-after-failure</code>: 3 minutes.</li><li><code>scale-down-unneeded-time</code>: how long a node must be unneeded before it can go. Default 10 minutes. For an unready node, <code>scale-down-unready-time</code> is 20 minutes.</li><li><code>scale-down-utilization-threshold</code>: 0.5. Utilisation is the sum of requested resources divided by capacity; below this, a node may be scaled down.</li><li><code>max-scale-down-parallelism</code>: how many nodes, empty or needing a drain, can be deleted at once. Default 10. It replaced <code>--max-empty-bulk-delete</code> in v1.32.0; older versions still use the old flag.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">7.7</span><span class="m-title">Scale-down candidate parameters</span><span class="m-sum">These set how many non-empty nodes it considers for scale-down per pass. Lower values respond faster but may scale down more slowly; higher values can slow it in clusters of hundreds of nodes.</span></summary>
+        <ul><li><code>scale-down-non-empty-candidates-count</code>: default 30. A value of zero or less turns the limit off.</li><li><code>scale-down-candidates-pool-ratio</code>: default 0.1. Extra candidates used when earlier ones are no longer valid. 1.0 turns the heuristic off.</li><li><code>scale-down-candidates-pool-min-count</code>: default 50. The pool size is <code>max(#nodes * scale-down-candidates-pool-ratio, scale-down-candidates-pool-min-count)</code>.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+  <section class="wrap blog" id="cas--cost" data-stop data-c="#FFC777" data-icon="nodes" data-title="Cluster Autoscaler: cost, availability and special cases" data-say="Spot, priorities and spare capacity trade cost against how fast pods get a node." data-say2="Zonal storage, accelerators and scaling from zero each need a little extra setup." style="--c:#FFC777">
+    <div class="blog-head">
+      <h2>Cluster Autoscaler: cost, availability and special cases</h2>
+      <p>Spot, expanders, overprovisioning and eviction, then EBS volumes, co-scheduling, accelerators and scaling from zero. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/cas.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">8.1</span><span class="m-title">Spot Instances</span><span class="m-sum">Spot can save up to 90% off the On-Demand price, but EC2 can take the instance back at any time.</span></summary>
+        <ul><li>An Insufficient Capacity Error means the Auto Scaling group cannot grow for lack of capacity.</li><li>Choosing many instance families taps more Spot pools. You reach your scale more often and interruptions hurt less.</li><li>Mixed Instance Policies add that variety without adding node groups.</li><li>If you need guaranteed resources, use On-Demand instead.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">8.2</span><span class="m-title">Mixing types, and keeping Spot apart</span><span class="m-sum">All types in a Mixed Instance Policy need similar capacity, because the simulator uses the first one.</span></summary>
+        <ul><li>M4, M5, M5a and M5n have similar CPU and memory, so they mix well. The EC2 Instance Selector helps find such types.</li><li>Put On-Demand and Spot in separate Auto Scaling groups, rather than using a base capacity strategy.</li><li>Spot nodes are often tainted, so pods must tolerate preemption. That gives them different scheduling properties.</li><li>The <code>--expander=least-waste</code> expander is a good general default. With several Spot groups, it scales the group that would be best used afterwards.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">8.3</span><span class="m-title">Prefer one node group over another</span><span class="m-sum"><code>--expander=priority</code> tries node groups in priority order. If one cannot scale, it moves to the next.</span></summary>
+        <ul><li>Example: prefer P3 GPU instances, with P2 as the fallback.</li><li>The ConfigMap <code>cluster-autoscaler-priority-expander</code> in <code>kube-system</code> gives <code>p3-node-group</code> priority 50 and <code>p2-node-group</code> priority 10. The higher number is tried first.</li><li>It falls back if the first group has not scaled within <code>--max-node-provision-time</code>, 15 minutes by default.</li><li>You can lower that value to switch faster, but too low causes needless scale-outs.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">8.4</span><span class="m-title">Overprovisioning</span><span class="m-sum">Adding nodes only when needed saves money, but pods then wait minutes for a node. Overprovisioning pays for spare room to cut that wait.</span></summary>
+        <ul><li>Temporary pods with negative priority hold space. Real pods with higher priority preempt them.</li><li>The evicted placeholders become unschedulable, so the autoscaler adds new spare nodes.</li><li>Spare room also helps <code>preferredDuringSchedulingIgnoredDuringExecution</code> affinity, such as spreading an app across zones with anti-affinity.</li><li>To size it, compare how often you need a new node with how long one takes. If you need one every 30 seconds and EC2 takes 30 seconds, one spare node saves 30 seconds of wait for the cost of one instance.</li><li>For better zone choices, keep as many spare nodes as the group has Availability Zones.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">8.5</span><span class="m-title">Protect pods that are costly to evict</span><span class="m-sum">The autoscaler tries to scale down any node under <code>scale-down-utilization-threshold</code>, which interrupts its pods.</span></summary>
+        <ul><li>Big data analysis, machine learning tasks and test runners must start over if interrupted.</li><li>Give such pods the annotation <code>cluster-autoscaler.kubernetes.io/safe-to-evict=false</code>.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">8.6</span><span class="m-title">EBS volumes and co-scheduling</span><span class="m-sum">EBS volumes are tied to one zone. A stateful app can stay available if it is sharded across zones, with a volume in each.</span></summary>
+        <ul><li>Set <code>balance-similar-node-groups=true</code>, and make the node groups identical except for zone and EBS volumes.</li><li>Distributed ML training gains from low latency in one zone. Use pod affinity, or node affinity with <code>topologyKey: topology.kubernetes.io/zone</code>, and the autoscaler scales out that zone.</li><li>One Auto Scaling group per zone lets the whole co-scheduled workload fail over.</li><li>With both regional and zonal node groups, use node affinity to keep each kind of pod on its own kind of group. Zonal pods on regional groups unbalance capacity.</li><li>If zonal workloads can be moved, pod preemption lets regional pods push them to a less busy zone.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">8.7</span><span class="m-title">Accelerators</span><span class="m-sum">A new GPU node&#x27;s device plugin can take minutes to report the GPU. Until then pods cannot land, and the autoscaler may scale out again for nothing.</span></summary>
+        <ul><li>A node with an idle accelerator but high CPU or memory use is also not scaled down, which is costly.</li><li>Have the kubelet label GPU nodes before they join, with <code>--node-labels k8s.amazonaws.com/accelerator=$ACCELERATOR_TYPE</code>. The autoscaler then applies its accelerator rules.</li><li>Accelerator nodes must still follow the identical-scheduling-properties rule.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">8.8</span><span class="m-title">Scaling to and from zero</span><span class="m-sum">The autoscaler can scale a node group to zero and back, which can save a lot. It learns CPU, memory and GPU from the instance type in the launch configuration or launch template.</span></summary>
+        <ul><li>Some needs cannot be read from there, such as <code>WindowsENI</code>, <code>PrivateIPv4Address</code>, node selectors or taints.</li><li>Put them in tags on the Auto Scaling group, under <code>k8s.io/cluster-autoscaler/node-template/</code> followed by <code>resources/</code>, <code>label/</code> or <code>taint/</code> and the name.</li><li>At zero, the capacity goes back to EC2 and may not be there later.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <footer class="wrap" id="contact" data-stop data-c="#FFB3CF" data-icon="mail" data-title="End of the road" data-say="Thanks for making it this far. If any of this helped you, drop me a line at morteza.kiadi@gmail.com." data-say2="More of my work is on my about-me page.">
+    <div class="foot">
+      <div>
+        <h2>Let's talk</h2>
+        <p>If you're working on agents, LLM infrastructure or Kubernetes, I'd like to hear about it. Email is the best way to reach me: <a href="mailto:morteza.kiadi@gmail.com">morteza.kiadi@gmail.com</a>.</p>
+      </div>
+      <a class="note" href="https://mortezakiadi.github.io/aboutme/">
+        <span class="note-title">More of my work</span>
+        <span class="note-body">AI research notes, Kubernetes deep dives and platform designs.</span>
+        <span class="note-cta">Visit my page</span>
+      </a>
+    </div>
+    <p class="fine">Morteza Kiadi, 2026. A summary in my own words of the <a href="https://docs.aws.amazon.com/eks/latest/best-practices/introduction.html">AWS Amazon EKS Best Practices Guide</a>. The source for this site lives in the <a href="https://github.com/mortezakiadi/EKS-Best-Practice">EKS-Best-Practice repo</a>.</p>
+  </footer>
+</main>
+
+<div class="triplog off" aria-live="polite"><span class="face tl-face" aria-hidden="true"><img src="../assets/avatar.png" width="360" height="360" alt=""><img class="blink" src="../assets/avatar-blink.png" width="360" height="360" alt=""></span><span class="tl-num"></span><span class="tl-title"></span><span class="tl-body"></span></div>
+<script src="../assets/road.js"></script>
+
+<script>
+  // Open all and Close all buttons for each branch
+  document.querySelectorAll(".tree-tools").forEach(function (t) {
+    var list = t.nextElementSibling;
+    t.querySelector("[data-open]").onclick = function () { list.querySelectorAll("details").forEach(function (d) { d.open = true; }); };
+    t.querySelector("[data-close]").onclick = function () { list.querySelectorAll("details").forEach(function (d) { d.open = false; }); };
+  });
+</script>
+</body>
+</html>
