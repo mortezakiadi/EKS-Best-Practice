@@ -10,6 +10,7 @@ A plain-words summary of the [AWS Amazon EKS Best Practices Guide](https://docs.
 
 | Chapter | Guide pages | What it covers |
 |---|---|---|
+| [Security](security/index.html) | 16 | Pod security first, then IAM, tenants, logs, networks, data, runtime, infrastructure, compliance, incidents, images, accounts, access and SCPs |
 
 ## How it is built
 
