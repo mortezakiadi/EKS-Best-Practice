@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cluster upgrades | Amazon EKS best practices</title>
+<meta name="description" content="A plain-words summary of the Cluster upgrades chapter of the AWS Amazon EKS Best Practices Guide.">
+<meta property="og:title" content="Amazon EKS best practices">
+<meta property="og:description" content="A plain-words summary of the AWS Amazon EKS Best Practices Guide, one page per chapter.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#F5F7F9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='4' width='24' height='24' fill='%23FFE873' transform='rotate(-7 16 16)'/%3E%3Cpath d='M9 13h13M9 18h9' stroke='%231F2A4D' stroke-width='2' stroke-linecap='round' transform='rotate(-7 16 16)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+
+<main>
+  <nav class="wrap menu" aria-label="Site">
+    <a href="../index.html">All chapters</a>
+    <a href="https://mortezakiadi.github.io/aboutme/">About me</a>
+    <a href="https://github.com/mortezakiadi/EKS-Best-Practice">Source on GitHub</a>
+    <a href="#contact">Contact me</a>
+  </nav>
+
+  <header class="wrap hero page-hero">
+    <div>
+      <a class="back" href="../index.html">&larr; Back to EKS best practices</a>
+      <h1>EKS best practices: Cluster upgrades</h1>
+      <svg class="underline" viewBox="0 0 400 22" aria-hidden="true">
+        <path class="draw" pathLength="1" style="--d:.15s" d="M4 13 C 70 6, 150 17, 230 10 S 350 5, 396 11"/>
+      </svg>
+      <p class="lede">A summary, in my own words, of the Cluster upgrades chapter of the <a href="https://docs.aws.amazon.com/eks/latest/best-practices/introduction.html">AWS Amazon EKS Best Practices Guide</a>. Each branch is one page of the guide and links back to it. Click a line to see the details.</p>
+    </div>
+  </header>
+
+  <section class="wrap blog" id="cluster-upgrades" data-stop data-c="#A6DCF7" data-icon="wrench" data-title="Upgrading a cluster" data-say="AWS upgrades the control plane when you ask. The nodes, add-ons and workloads are your part." data-say2="Stay on supported versions, upgrade at least once a year, and go one minor version at a time." style="--c:#A6DCF7">
+    <div class="blog-head">
+      <h2>Upgrading a cluster</h2>
+      <p>How versions work, the support policy, who does what, and the order of an in-place upgrade. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/cluster-upgrades.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">1.1</span><span class="m-title">What a version covers</span><span class="m-sum">A Kubernetes version spans the control plane and the data plane. Both should run the same minor version, such as 1.24.</span></summary>
+        <ul><li>The API server sets the control plane version. AWS manages it, and you start its upgrade through the AWS API.</li><li>The data plane version is the kubelet version on each node. Nodes in one cluster can run different versions; <code>kubectl get nodes</code> shows them.</li><li>The guide covers self-managed nodes, managed node groups, Karpenter nodes and Fargate. It does not cover EKS Anywhere, self-managed Kubernetes, Outposts or Local Zones.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">1.2</span><span class="m-title">Before you upgrade</span><span class="m-sum">Put a few policies, tools and habits in place first.</span></summary>
+        <ul><li>Learn the Kubernetes deprecation policy. New versions often drop APIs and features that running apps use.</li><li>Read the Kubernetes change log and the EKS version notes for breaking changes.</li><li>Check add-on compatibility. EKS does not update add-ons on its own, not even after a cluster upgrade.</li><li>Turn on control plane logging to catch errors during the upgrade. Test upgrades outside production, or with automated tests in CI.</li><li>Consider eksctl, which upgrades the control plane, add-ons and nodes. Use Auto Mode or managed node groups to automate node upgrades.</li><li>The <code>kubectl convert</code> plugin moves manifests between API versions.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">1.3</span><span class="m-title">The support policy</span><span class="m-sum">EKS usually offers three active Kubernetes versions. A minor version has 14 months of standard support from release, then 12 months of extended support.</span></summary>
+        <ul><li>Deprecation notices come at least 60 days before standard support ends.</li><li>A cluster on a version past its full 26 months is upgraded to the next version automatically. You can turn extended support off.</li><li>An automatic upgrade could disrupt your workloads, so upgrade before it happens.</li><li>EKS generally releases three minor versions a year, each supported for about 14 months. Check the EKS release calendar and the upstream release pages.</li><li>Write runbooks and tools for your upgrade process, and upgrade every cluster at least once a year.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">1.4</span><span class="m-title">Who does what</span><span class="m-sum">You start the upgrade of both the control plane and the data plane. AWS then upgrades the control plane.</span></summary>
+        <ul><li>You upgrade the data plane, including Fargate pods and add-ons.</li><li>You also plan and check that workloads keep running and stay available after the upgrade.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">1.5</span><span class="m-title">Upgrade in place, one version at a time</span><span class="m-sum">An in-place upgrade keeps the cluster&#x27;s resources and config, such as the API endpoint, OIDC, ENIs and load balancers.</span></summary>
+        <ul><li>It disrupts users less. Workloads stay put, and nothing external such as DNS or storage has to move.</li><li>You can only go up one minor version per upgrade, for example 1.24 to 1.25.</li><li>Skipping several versions means a series of upgrades. That is harder to plan and riskier, so look at blue/green clusters instead.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">1.6</span><span class="m-title">The order of steps</span><span class="m-sum">Upgrade the control plane first, then the data plane.</span></summary>
+        <ul><li>Read the Kubernetes and EKS release notes. Back up the cluster if you want to.</li><li>Find and fix uses of deprecated and removed APIs.</li><li>Make sure managed node groups are on the control plane&#x27;s version.</li><li>Upgrade the control plane with the console or CLI. Then upgrade add-ons and custom controllers as needed, and update kubectl.</li><li>Upgrade nodes to the cluster&#x27;s new minor version.</li><li>With EKS Auto Mode there is no data plane step. Auto Mode updates its nodes bit by bit after the control plane, respecting pod disruption budgets. Watch those updates.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="cluster-upgrades--prepare" data-stop data-c="#A6DCF7" data-icon="wrench" data-title="Upgrading a cluster: checks before the control plane" data-say="Before the control plane moves, check add-ons, IP addresses, the cluster role and any removed APIs." data-say2="Cluster Insights and a few open source scanners find most of what will break." style="--c:#A6DCF7">
+    <div class="blog-head">
+      <h2>Upgrading a cluster: checks before the control plane</h2>
+      <p>The checklist, add-ons, account requirements, finding removed APIs and converting manifests. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/cluster-upgrades.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">2.1</span><span class="m-title">Build a checklist</span><span class="m-sum">The EKS version docs list the changes in each version. Make a checklist for every upgrade from them.</span></summary>
+        <ul><li>There are separate release notes for versions on standard support and on extended support.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">2.2</span><span class="m-title">List what uses the Kubernetes API</span><span class="m-sum">Take stock of your cluster components and their versions, and find the ones that call the Kubernetes API directly.</span></summary>
+        <ul><li>These include monitoring and logging agents, cluster autoscalers, storage drivers such as EBS CSI and EFS CSI, ingress controllers and CD tools.</li><li>Critical ones often live in a <code>*-system</code> namespace; <code>kubectl get ns | grep &#x27;-system&#x27;</code> finds them.</li><li>Check each one&#x27;s docs for compatibility. Some need an upgrade or config change before the cluster upgrade.</li><li>Always check CoreDNS, kube-proxy, the VPC CNI and storage drivers.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">2.3</span><span class="m-title">Common add-ons</span><span class="m-sum">Each common add-on has its own upgrade docs, and some have rules worth knowing.</span></summary>
+        <ul><li>The VPC CNI has a recommended version per cluster version. As an EKS add-on, it moves only one minor version at a time.</li><li>The AWS Load Balancer Controller must match your EKS version.</li><li>The Cluster Autoscaler is tied closely to the scheduler. Upgrade it with every cluster upgrade by changing its image to the release for your minor version.</li><li>kube-proxy, CoreDNS, the EBS and EFS CSI drivers, the Metrics Server and Karpenter each have upgrade guides.</li><li>Auto Mode&#x27;s compute autoscaling, block storage and load balancing need no manual upgrade.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">2.4</span><span class="m-title">Account requirements</span><span class="m-sum">Without certain resources in your account, the control plane cannot be upgraded.</span></summary>
+        <ul><li>EKS needs up to five free IP addresses in the subnets you chose at cluster creation. <code>aws ec2 describe-subnets</code> shows <code>AvailableIpAddressCount</code>.</li><li>If they are running out, update the cluster subnets with <code>UpdateClusterConfiguration</code> first. New subnets must be in the same AZs and VPC as at creation.</li><li>If the VPC CIDR itself is full, add CIDR blocks (RFC 1918, or non-RFC 1918 if needed). Let the VPC refresh finish before EKS can use them.</li><li>The control plane IAM role must still exist with the right permissions and trust <code>eks.amazonaws.com</code>.</li><li>With secret encryption on, the cluster role needs permission to use the AWS KMS key.</li><li>The VPC CNI Metrics Helper can build a CloudWatch dashboard of VPC metrics.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">2.5</span><span class="m-title">Move to EKS add-ons</span><span class="m-sum">EKS installs the VPC CNI, kube-proxy and CoreDNS in every cluster. As EKS add-ons, managed through the EKS API, they update with a single command.</span></summary>
+        <ul><li><code>aws eks update-addon</code> updates one. <code>aws eks list-addons</code> shows which you have.</li><li>EKS add-ons are not upgraded with the control plane. You start each update and pick the version.</li><li>Choosing a compatible version is your job, and they move only one minor version at a time.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">2.6</span><span class="m-title">Find removed APIs with Cluster Insights</span><span class="m-sum">Find uses of removed APIs before upgrading the control plane. Cluster Insights gives EKS-managed findings on what may block an upgrade, with fixes.</span></summary>
+        <ul><li>Run <code>aws eks list-insights</code>, or open the Upgrade Insights tab in the console. <code>aws eks describe-insight</code> gives details.</li><li>Insights in the <code>UPGRADE_READINESS</code> category check, for example, for deprecated APIs that a version removes.</li><li>Fix any insight with status <code>ERROR</code> before you upgrade. The details list affected resources, the replacement API and the version that stops serving the old one.</li><li>Deprecated does not mean removed. Read the deprecation policy to see how a removal affects you.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">2.7</span><span class="m-title">Scanners, metrics and logs</span><span class="m-sum">Tools can check a live cluster or static manifests. Manifests give more accurate results; live clusters can give false positives.</span></summary>
+        <ul><li><code>kubent</code> (Kube-no-trouble) scans the cluster in your current kubeconfig context and reports APIs to be deprecated and removed. It also scans manifests and Helm packages, so run it in CI.</li><li>Pluto does the same for live clusters, manifests and Helm charts, and has a GitHub Action.</li><li>The metric <code>apiserver_requested_deprecated_apis</code>, there since Kubernetes v1.19, shows deprecated API calls.</li><li>Audit log events with <code>k8s.io/deprecated</code> set to <code>true</code> show them too. A CloudWatch Logs query can find them.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">2.8</span><span class="m-title">Update the manifests</span><span class="m-sum">Some fixes change the resource type, such as moving from PodSecurityPolicies to Pod Security Standards. That needs new specs and some research.</span></summary>
+        <ul><li>If only the API version changes, <code>kubectl-convert</code> rewrites the file, for example an old Deployment to <code>apps/v1</code>.</li><li>The form is <code>kubectl-convert -f &lt;file&gt; --output-version &lt;group&gt;/&lt;version&gt;</code>.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="cluster-upgrades--data-plane" data-stop data-c="#A6DCF7" data-icon="wrench" data-title="Upgrading a cluster: the data plane" data-say="Nodes are upgraded by replacing them, so workloads need budgets and spread to move without a gap." data-say2="Managed node groups and Karpenter do most of the work; Fargate needs a redeploy." style="--c:#A6DCF7">
+    <div class="blog-head">
+      <h2>Upgrading a cluster: the data plane</h2>
+      <p>Keeping workloads up, version skew, node upgrades by node type, backups and Fargate. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/cluster-upgrades.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">3.1</span><span class="m-title">Keep workloads up during node upgrades</span><span class="m-sum">Give workloads the right PodDisruptionBudgets and <code>topologySpreadConstraints</code> so they stay available while nodes are replaced.</span></summary>
+        <ul><li>Not every workload needs the same availability, so check each one&#x27;s scale and needs.</li><li>Spreading across Availability Zones and hosts makes it likelier pods move to new nodes without incident.</li><li>The guide&#x27;s example keeps 80% of 10 replicas available, with <code>maxSkew</code> 2 across both hostname and zone.</li><li>AWS Resilience Hub now supports EKS, to define, check and track how resilient your apps are.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.2</span><span class="m-title">Mind the version skew</span><span class="m-sum">Check that managed node groups, self-managed nodes and the control plane are compatible before you upgrade. The allowed gap depends on the version.</span></summary>
+        <ul><li>From 1.28, the kubelet can be up to three minor versions behind the API server (n-3). A 1.28 control plane works with kubelets as old as 1.25.</li><li>Before 1.28 the skew is n-2. A 1.27 control plane works with kubelets back to 1.25.</li><li>Both rules apply to Fargate, managed node groups and self-managed nodes.</li><li>Still keep AMIs current. Old kubelets may carry CVEs, which can outweigh any benefit of staying behind.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.3</span><span class="m-title">Managed node groups and Karpenter</span><span class="m-sum">Both make node upgrades simpler, in different ways.</span></summary>
+        <ul><li>Managed node groups handle provisioning and lifecycle. You create, update or end nodes in one operation.</li><li>By default, Karpenter makes nodes from the latest compatible EKS optimized AMI, and picks up new AMIs and cluster versions on its own.</li><li>With custom AMIs in Karpenter, the kubelet version is your job.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.4</span><span class="m-title">Karpenter node expiry</span><span class="m-sum">Node expiry replaces nodes after a set age, which cuts upgrade planning. The guide names the provisioner setting <code>ttlSecondsUntilExpired</code>.</span></summary>
+        <ul><li>Nodes of that age are drained and deleted safely, even if in use, and replaced with nodes on the latest EKS optimized AMI.</li><li>The setting also applies to nodes that already belong to the provisioner.</li><li>Karpenter adds no jitter to the value. Set a pod disruption budget to avoid too much disruption.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.5</span><span class="m-title">Karpenter drift</span><span class="m-sum">Drift keeps Karpenter nodes in step with the control plane. By default Karpenter uses the latest EKS optimized AMI for the cluster&#x27;s major and minor version.</span></summary>
+        <ul><li>The guide says drift must be turned on with a feature gate.</li><li>After a cluster upgrade, drift sees nodes on the old version&#x27;s AMI, then cordons, drains and replaces them.</li><li>Set resource quotas and PDBs. Karpenter starts replacement nodes first, sized from pod requests, and respects PDBs.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.6</span><span class="m-title">Self-managed node groups</span><span class="m-sum">These are EC2 instances in your account, joined to the cluster outside the EKS service. Upgrade them with the tool that deployed them.</span></summary>
+        <ul><li>eksctl, for example, can delete and drain self-managed nodes.</li><li>Common tools are eksctl, kOps and EKS Blueprints.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.7</span><span class="m-title">Back up first</span><span class="m-sum">You can roll back an upgrade within 7 days, but the guide still recommends a backup before upgrading.</span></summary>
+        <ul><li>Use AWS Backup, a managed service, or Velero, an open source tool.</li><li>You can only create clusters on versions EKS still supports. If your version is supported and an upgrade fails, make a new cluster on it and restore.</li><li>AWS resources, including IAM, are not in the backup. You must recreate them.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.8</span><span class="m-title">Restart Fargate workloads</span><span class="m-sum">To upgrade Fargate nodes, redeploy the workloads on them after the control plane upgrade.</span></summary>
+        <ul><li>List pods with <code>-o wide</code>. Any pod on a node whose name starts with <code>fargate-</code> needs a redeploy.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="cluster-upgrades--ahead" data-stop data-c="#A6DCF7" data-icon="wrench" data-title="Upgrading a cluster: blue/green and thinking ahead" data-say="A second cluster lets you jump versions and switch back, at a price." data-say2="Look past the next version, because some removals take a long time to prepare for." style="--c:#A6DCF7">
+    <div class="blog-head">
+      <h2>Upgrading a cluster: blue/green and thinking ahead</h2>
+      <p>Blue/green clusters, tracking big changes, three past removals and two helper tools. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/cluster-upgrades.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">4.1</span><span class="m-title">Blue/green clusters</span><span class="m-sum">Some customers build a new cluster instead of upgrading in place. It has upsides and downsides.</span></summary>
+        <ul><li><strong>Upsides</strong>: jump several versions at once (such as 1.23 to 1.25), switch back to the old cluster, manage the new one with newer tools such as Terraform, and move workloads one by one.</li><li><strong>Downsides</strong>: the API endpoint and OIDC change, so kubectl and CI/CD must be updated. Two clusters run side by side, which costs more and can strain region capacity.</li><li>Workloads that must move together need more coordination. Load balancers and external DNS do not span clusters easily.</li><li>It costs more and takes longer than in place, so plan it with care. GitOps and other automation make it easier.</li><li>Back up stateful workloads&#x27; data and move it to the new cluster.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">4.2</span><span class="m-title">Look past the next version</span><span class="m-sum">Review each new Kubernetes release as it comes out and note the big changes, not only the next version&#x27;s.</span></summary>
+        <ul><li>For example, Kubernetes 1.24 removed Dockershim, the CRI support for Docker. Apps that used the Docker API directly needed time to prepare.</li><li>For the version you upgrade to, read every documented change, note the steps needed, and note anything specific to EKS.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">4.3</span><span class="m-title">Dockershim in 1.25</span><span class="m-sum">The EKS optimized AMI for 1.25 no longer supports Dockershim. Remove any dependency on it, such as a mounted Docker socket, before moving nodes to 1.25.</span></summary>
+        <ul><li>To find them, the guide recommends Detector for Docker Socket (DDS), a kubectl plugin.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">4.4</span><span class="m-title">PodSecurityPolicy in 1.25</span><span class="m-sum"><code>PodSecurityPolicy</code> was deprecated in 1.21 and removed in 1.25. Move to Pod Security Standards or a policy-as-code tool before upgrading to 1.25.</span></summary>
+        <ul><li>Otherwise your workloads may be interrupted.</li><li>AWS has an FAQ on the removal in the EKS docs, and the security chapter covers PSS and Pod Security Admission.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">4.5</span><span class="m-title">In-tree storage in 1.23</span><span class="m-sum">CSI drivers replace Kubernetes&#x27; in-tree storage drivers. EBS CSI migration is on by default from EKS 1.23.</span></summary>
+        <ul><li>If pods run on a 1.22 or older cluster, install the Amazon EBS CSI driver before upgrading to 1.23, or service may be interrupted.</li><li>The EKS docs have an FAQ on the EBS CSI migration.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">4.6</span><span class="m-title">Helper tools</span><span class="m-sum">Two more tools can help.</span></summary>
+        <ul><li>ClowdHaus EKS Upgrade Guidance (<code>eksup</code>) is a CLI that analyses a cluster for issues to fix before an upgrade.</li><li>GoNoGo is an alpha-stage tool that judges how safe your cluster add-ons are to upgrade.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="rollback-cluster-upgrades" data-stop data-c="#BDEBA3" data-icon="wrench" data-title="Rolling back a cluster version" data-say="For 7 days after an in-place upgrade, you can take the control plane back one minor version." data-say2="Plan the upgrade so that path stays open, and treat rollback as a safety net, not a habit." style="--c:#BDEBA3">
+    <div class="blog-head">
+      <h2>Rolling back a cluster version</h2>
+      <p>Who does what, planning for rollback, readiness insights, nodes, Auto Mode, monitoring and IaC. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/rollback-cluster-upgrades.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">5.1</span><span class="m-title">What rollback is, and who does what</span><span class="m-sum">EKS version rollback returns the control plane to the previous minor version, within 7 days of an in-place upgrade. EKS rolls back the control plane.</span></summary>
+        <ul><li><strong>EKS</strong> rolls back the API server and other control plane parts, and on Auto Mode clusters the worker nodes too.</li><li><strong>You</strong> roll back managed node groups, self-managed nodes and hybrid nodes.</li><li>You also check add-on compatibility, and that apps, custom controllers and third-party tools work on the old version.</li><li>The EKS User Guide has the prerequisites, steps and API reference.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.2</span><span class="m-title">Plan upgrades so rollback stays open</span><span class="m-sum">Design the upgrade so the rollback window stays usable.</span></summary>
+        <ul><li>Without Auto Mode, upgrade the control plane first and let it bake before upgrading nodes. Nodes on N-1 keep the kubelet skew insight passing, so you need not roll nodes back first.</li><li>Before the upgrade, move every add-on, managed or not, to a version that works on both the current and target versions. Managed add-ons get rollback readiness checks.</li><li>Do not override a managed add-on&#x27;s version outside its EKS lifecycle. Insights trust the managed config and will not see your drift.</li><li>Avoid APIs or features that only the new version has during the 7 days. Anything using them must go before a rollback.</li><li>With rollback there, you can upgrade soon after a release. That gives more time to test and cuts extended support charges.</li><li>After an auto-upgrade at the end of extended support, rollback is not possible. After one at the end of standard support it is, once you set the upgrade policy to <code>EXTENDED</code>.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.3</span><span class="m-title">Rollback readiness insights</span><span class="m-sum">EKS shows point-in-time checks under the <code>ROLLBACK_READINESS</code> category of cluster insights. They are your main way to judge if a rollback is safe.</span></summary>
+        <ul><li>Look at them right after upgrading, not only when something breaks.</li><li>Fix <code>ERROR</code> insights early, while the window is open. The longer you wait, the more the cluster drifts and new blockers show up.</li><li>They check EKS managed add-on versions, API usage, version skew and cluster health.</li><li>They do not check self-managed add-ons, custom controllers, CRDs or app compatibility. Check those yourself, for example cluster-autoscaler, ingress controllers, operators and monitoring agents.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.4</span><span class="m-title">Nodes without Auto Mode</span><span class="m-sum">With managed node groups, self-managed nodes or Fargate, you make sure nodes fit the version you roll back to.</span></summary>
+        <ul><li><strong>Managed node groups</strong>: roll them back first, with <code>UpdateNodegroupVersion</code> and the previous version. It respects your update settings, such as <code>maxUnavailable</code> and the update strategy.</li><li><strong>Self-managed and hybrid nodes</strong>: move their AMIs or config to the previous version before the control plane rollback.</li><li><strong>Fargate</strong>: rollback is not supported. Delete Fargate pods on the control plane&#x27;s version first, or use <code>--force</code> past the skew insight, which may cause odd behaviour until pods are replaced.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.5</span><span class="m-title">Auto Mode disruption controls</span><span class="m-sum">On Auto Mode, rolling back nodes can be the longest part, and your disruption controls set its speed.</span></summary>
+        <ul><li>A NodePool disruption budget of 0 raises an <code>ERROR</code> insight that blocks rollback forever. Tight budgets and PDBs raise warnings and slow it. Fix errors before you start.</li><li>You can loosen NodePool budgets and PDBs with <code>kubectl</code> during the rollback, so more nodes are replaced at once.</li><li>The <code>karpenter.sh/do-not-disrupt</code> annotation on a node blocks rollback forever. Remove it from nodes that should be replaced.</li><li>Follow progress with <code>kubectl get nodes -l karpenter.sh/nodepool=&lt;nodepool-name&gt; -o wide</code>.</li><li>If it takes too long or causes more trouble, use <code>CancelUpdate</code>. Nodes then return to the current version.</li><li><code>timeoutMinutes</code> in <code>rollbackConfig</code> defaults to 720 minutes (12 hours). Raise it for conservative budgets, and match your IaC tool&#x27;s timeout.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.6</span><span class="m-title">Watching the rollback</span><span class="m-sum"><code>describe-update</code> shows the rollback status: <code>InProgress</code>, <code>Successful</code>, <code>Failed</code> or <code>Cancelled</code>.</span></summary>
+        <ul><li>Its <code>cancellation</code> object tracks a cancel.</li><li>EKS checks insights again before rolling back the control plane, after node rollback on Auto Mode. Look for new errors.</li><li>On Auto Mode the cluster stays <code>ACTIVE</code> while nodes roll back, and shows <code>UPDATING</code> only for the control plane part. So use <code>DescribeUpdate</code>, not the cluster status.</li><li>Track node versions on Auto Mode, and the node group update status for managed node groups.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.7</span><span class="m-title">Clusters managed by IaC</span><span class="m-sum">IaC tool timeouts can be shorter than an Auto Mode rollback.</span></summary>
+        <ul><li>CloudFormation allows up to 36 hours per resource. Past that it treats the rollback as a no-op, and the template may no longer match the cluster version.</li><li>Terraform Enterprise and Cloud time out after about 24 hours; client-side timeouts vary.</li><li>Set <code>timeoutMinutes</code> so the IaC tool does not give up before EKS finishes.</li><li>For Auto Mode clusters with tight budgets, consider starting rollback from the CLI or API, and use <code>CancelUpdate</code> directly if IaC times out.</li><li>A failed CloudFormation stack update that reverts the template does not roll back the cluster version. You must start that yourself.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.8</span><span class="m-title">A safety net, not a routine</span><span class="m-sum">Rollback helps you recover from problems after an upgrade. It works best alongside your usual upgrade practice.</span></summary>
+        <ul><li>It does not replace testing. Keep using insights, non-production tests and staged rollouts; rollback catches what only shows in production.</li><li>You need not rely only on etcd snapshots or custom scripts to recover from an upgrade.</li><li>Insights are best effort and taken when you start the rollback. Later changes, such as resources on new APIs, are missed.</li><li>EKS reverts the control plane safely, but checking apps, config and dependencies on the old version is your job.</li><li>In place plus rollback can replace blue/green when the aim was only a way back. It costs less, keeps the same endpoint, OIDC provider and ENIs, and is simpler.</li><li>Blue/green still suits jumping several versions, testing migrations at length, or keeping traffic fully apart during checks.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <footer class="wrap" id="contact" data-stop data-c="#FFB3CF" data-icon="mail" data-title="End of the road" data-say="Thanks for making it this far. If any of this helped you, drop me a line at morteza.kiadi@gmail.com." data-say2="More of my work is on my about-me page.">
+    <div class="foot">
+      <div>
+        <h2>Let's talk</h2>
+        <p>If you're working on agents, LLM infrastructure or Kubernetes, I'd like to hear about it. Email is the best way to reach me: <a href="mailto:morteza.kiadi@gmail.com">morteza.kiadi@gmail.com</a>.</p>
+      </div>
+      <a class="note" href="https://mortezakiadi.github.io/aboutme/">
+        <span class="note-title">More of my work</span>
+        <span class="note-body">AI research notes, Kubernetes deep dives and platform designs.</span>
+        <span class="note-cta">Visit my page</span>
+      </a>
+    </div>
+    <p class="fine">Morteza Kiadi, 2026. A summary in my own words of the <a href="https://docs.aws.amazon.com/eks/latest/best-practices/introduction.html">AWS Amazon EKS Best Practices Guide</a>. The source for this site lives in the <a href="https://github.com/mortezakiadi/EKS-Best-Practice">EKS-Best-Practice repo</a>.</p>
+  </footer>
+</main>
+
+<div class="triplog off" aria-live="polite"><span class="face tl-face" aria-hidden="true"><img src="../assets/avatar.png" width="360" height="360" alt=""><img class="blink" src="../assets/avatar-blink.png" width="360" height="360" alt=""></span><span class="tl-num"></span><span class="tl-title"></span><span class="tl-body"></span></div>
+<script src="../assets/road.js"></script>
+
+<script>
+  // Open all and Close all buttons for each branch
+  document.querySelectorAll(".tree-tools").forEach(function (t) {
+    var list = t.nextElementSibling;
+    t.querySelector("[data-open]").onclick = function () { list.querySelectorAll("details").forEach(function (d) { d.open = true; }); };
+    t.querySelector("[data-close]").onclick = function () { list.querySelectorAll("details").forEach(function (d) { d.open = false; }); };
+  });
+</script>
+</body>
+</html>
