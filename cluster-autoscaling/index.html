@@ -86,7 +86,7 @@
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">2.7</span><span class="m-title">AMIs, agents and what runs where</span><span class="m-sum">The only AMIs supported are the Bottlerocket ones from Amazon. You cannot customise them.</span></summary>
-        <ul><li>Host-level software, such as a security scanner, goes on as a DaemonSet.</li><li>In a cluster made with eksctl or the console, the only pods running are the Kubernetes Metrics Server.</li><li>AWS runs these off the cluster: Karpenter, the AWS Load Balancer Controller, the VPC CNI, cluster DNS, kube-proxy, the EBS CSI driver, the EKS Pod Identity Agent and the EKS Node Monitoring Agent.</li><li>You do not see their logs as you would when you run them yourself. To troubleshoot them, open an AWS Support ticket.</li></ul>
+        <ul><li>Host-level software, such as a security scanner, goes on as a DaemonSet.</li><li>In a cluster made with eksctl or the console, the only pods running are the Kubernetes Metrics Server.</li><li>Auto Mode deploys and manages Karpenter, the AWS Load Balancer Controller, the VPC CNI, cluster DNS, kube-proxy, the EBS CSI driver, the EKS Pod Identity Agent and the EKS Node Monitoring Agent.</li><li>Karpenter, the AWS Load Balancer Controller and the EBS CSI driver run off the cluster.</li><li>You do not see their logs as you would when you run them yourself. To troubleshoot them, open an AWS Support ticket.</li></ul>
       </details></li>
     </ul>
   </section>
