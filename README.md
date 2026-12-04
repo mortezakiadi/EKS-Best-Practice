@@ -13,6 +13,7 @@ A plain-words summary of the [AWS Amazon EKS Best Practices Guide](https://docs.
 | [Security](security/index.html) | 16 | Pod security first, then IAM, tenants, logs, networks, data, runtime, infrastructure, compliance, incidents, images, accounts, access and SCPs |
 | [Cluster autoscaling](cluster-autoscaling/index.html) | 4 | How nodes are added and removed: EKS Auto Mode, Karpenter and Cluster Autoscaler |
 | [Reliability](reliability/index.html) | 4 | Reliable applications, the control plane and the data plane |
+| [Networking](networking/index.html) | 12 | VPC and subnets, the VPC CNI, IP exhaustion, IPv6, custom networking, prefix mode, security groups per pod, load balancing, monitoring and nftables |
 
 ## How it is built
 

@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Networking | Amazon EKS best practices</title>
+<meta name="description" content="A plain-words summary of the Networking chapter of the AWS Amazon EKS Best Practices Guide.">
+<meta property="og:title" content="Amazon EKS best practices">
+<meta property="og:description" content="A plain-words summary of the AWS Amazon EKS Best Practices Guide, one page per chapter.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#F5F7F9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='4' width='24' height='24' fill='%23FFE873' transform='rotate(-7 16 16)'/%3E%3Cpath d='M9 13h13M9 18h9' stroke='%231F2A4D' stroke-width='2' stroke-linecap='round' transform='rotate(-7 16 16)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+
+<main>
+  <nav class="wrap menu" aria-label="Site">
+    <a href="../index.html">All chapters</a>
+    <a href="https://mortezakiadi.github.io/aboutme/">About me</a>
+    <a href="https://github.com/mortezakiadi/EKS-Best-Practice">Source on GitHub</a>
+    <a href="#contact">Contact me</a>
+  </nav>
+
+  <header class="wrap hero page-hero">
+    <div>
+      <a class="back" href="../index.html">&larr; Back to EKS best practices</a>
+      <h1>EKS best practices: Networking</h1>
+      <svg class="underline" viewBox="0 0 400 22" aria-hidden="true">
+        <path class="draw" pathLength="1" style="--d:.15s" d="M4 13 C 70 6, 150 17, 230 10 S 350 5, 396 11"/>
+      </svg>
+      <p class="lede">A summary, in my own words, of the Networking chapter of the <a href="https://docs.aws.amazon.com/eks/latest/best-practices/introduction.html">AWS Amazon EKS Best Practices Guide</a>. Each branch is one page of the guide and links back to it. Click a line to see the details.</p>
+    </div>
+  </header>
+
+  <section class="wrap blog" id="networking" data-stop data-c="#A6DCF7" data-icon="doc" data-title="Networking overview" data-say="Pod networking sits at the center of Kubernetes networking, and on EKS the default plugin for it is the Amazon VPC CNI." data-say2="The rest of the chapter goes through its modes, its parts and what to do with them." style="--c:#A6DCF7">
+    <div class="blog-head">
+      <h2>Networking overview</h2>
+      <p>What Kubernetes asks of the network, how CNI plugins answer it, and where the VPC CNI fits. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/networking.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">1.1</span><span class="m-title">The VPC CNI is the focus</span><span class="m-sum">You need to understand Kubernetes networking to run a cluster well. Pod networking, also called cluster networking, is its core, and Kubernetes hands it to CNI plugins.</span></summary>
+        <ul><li>EKS officially supports the Amazon VPC CNI plugin for pod networking. It is the default, so the guide is about it.</li><li>It runs in <strong>underlay mode</strong>: pods and hosts sit on the same network layer and share the network namespace.</li><li>So a pod has the same IP address whether you look from the cluster or from the VPC.</li><li>EKS runs upstream Kubernetes and is certified conformant. You can use other CNI plugins, but the guide gives no advice on them. The EKS Alternate CNI docs list partners.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">1.2</span><span class="m-title">What Kubernetes requires</span><span class="m-sum">The Kubernetes network model sets three rules that any compatible network must meet.</span></summary>
+        <ul><li>Pods on the same node talk to other pods with no NAT.</li><li>System daemons on a node, such as the kubelet, can reach the pods on that node.</li><li>Pods on the host network can reach every pod on every other node with no NAT.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">1.3</span><span class="m-title">How a CNI plugin gets used</span><span class="m-sum">CNI is a specification, current version 1.0.0, plus libraries for writing plugins. It only deals with connecting containers and cleaning up what it gave them when they are deleted.</span></summary>
+        <ul><li>The kubelet turns it on with <code>--network-plugin=cni</code>.</li><li>It reads its config from <code>--cni-conf-dir</code>, by default <code>/etc/cni/net.d</code>, and uses it to set up each pod&#x27;s network.</li><li>The config must follow the specification, at least v0.4.0. Plugins it names must sit in <code>--cni-bin-dir</code>, by default <code>/opt/cni/bin</code>.</li><li>With several config files in the folder, the kubelet uses the one that sorts first by name.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">1.4</span><span class="m-title">The VPC CNI&#x27;s two parts</span><span class="m-sum">The VPC CNI add-on is installed by default on new EKS clusters and runs on the worker nodes. It is made of the CNI binary and the IP address management plugin, ipamd.</span></summary>
+        <ul><li>The CNI binary gives each pod an IP address from the VPC network.</li><li>ipamd manages the ENIs on each node and keeps a warm pool of IPs.</li><li>Settings for pre-allocating ENIs and IPs make pods start faster.</li><li>EKS recommends cluster subnets in at least two Availability Zones. Pods get their IPs from the node subnets, so check those subnets have free addresses.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">1.5</span><span class="m-title">Secondary IP mode and pod density</span><span class="m-sum">By default the CNI takes a warm pool of ENIs and secondary IPs from the subnet of the node&#x27;s primary ENI. This is secondary IP mode.</span></summary>
+        <ul><li>How many pods a node can hold depends on how many ENIs its instance type allows and how many IPs each ENI takes.</li><li>The default suits small clusters with smaller instance types.</li><li>If you hit pod density limits, look at prefix mode, which gives each ENI prefixes instead of single IPs.</li><li>Because it is native to the VPC, you keep using VPC flow logs, VPC routing policies and security groups.</li><li>Pods get the security group of the node&#x27;s primary ENI. Turn on security groups for pods when a pod needs its own rules.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">1.6</span><span class="m-title">When IPv4 runs out</span><span class="m-sum">Large clusters with thousands of workloads often run short of IPv4 addresses. Custom networking is one fix; the guide prefers IPv6.</span></summary>
+        <ul><li>You can add secondary CIDRs to the VPC. Custom networking then lets pods use a different subnet range from the nodes.</li><li>A CIDR from <code>100.64.0.0/10</code> (shared address space, RFC 6598) means pods take no RFC1918 addresses from your VPC.</li><li>Custom networking adds operational work. AWS recommends IPv6 clusters instead, and moving to them if the VPC&#x27;s IPv4 space is fully used.</li><li>EKS IPv6 is aimed at IP exhaustion, so it puts IPv6-only pods ahead of dual-stack pods. Pods may reach IPv4 resources but get no IPv4 address from the VPC range.</li><li>Pod IPv6 addresses come from the VPC&#x27;s AWS-managed IPv6 CIDR block.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">1.7</span><span class="m-title">The subnet calculator</span><span class="m-sum">The guide ships an Excel subnet calculator. It simulates how many IPs a workload uses under settings such as <code>WARM_IP_TARGET</code> and <code>WARM_ENI_TARGET</code>.</span></summary>
+        <ul><li>It has two sheets, one for warm ENI mode and one for warm IP mode.</li><li>You enter the subnet CIDR size, a warm ENI or warm IP target, and a list of instances with their type, count and pods per instance.</li><li>It tells you the total pods, subnet IPs used and left, and warm and active IPs or ENIs per instance.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="subnets" data-stop data-c="#BDEBA3" data-icon="net" data-title="VPC and subnets: how nodes reach the control plane" data-say="An EKS cluster spans two VPCs: one AWS runs for the control plane and one you own for the nodes." data-say2="The endpoint setting decides which path the nodes take between them." style="--c:#BDEBA3">
+    <div class="blog-head">
+      <h2>VPC and subnets: how nodes reach the control plane</h2>
+      <p>The two VPCs of a cluster, the cross-account ENIs, and the three endpoint modes. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/subnets.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">2.1</span><span class="m-title">Two VPCs</span><span class="m-sum">Running EKS needs AWS VPC networking as well as Kubernetes networking. Learn how the control plane talks to nodes before you design a VPC.</span></summary>
+        <ul><li>An <strong>AWS-managed VPC</strong> hosts the control plane. It does not show up in your account.</li><li>A <strong>customer-managed VPC</strong> hosts the nodes, the containers and things like the cluster&#x27;s load balancers. It is in your account.</li><li>You create your VPC before the cluster. <code>eksctl</code> makes one if you do not give it one.</li><li>Nodes must reach the API server endpoint to register and to get pods to run.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">2.2</span><span class="m-title">Cross-account ENIs</span><span class="m-sum">Nodes reach the control plane through the public endpoint or through cross-account ENIs (X-ENIs) that EKS manages.</span></summary>
+        <ul><li>You give at least two VPC subnets when you create a cluster. These are the cluster subnets.</li><li>EKS puts an X-ENI in each cluster subnet.</li><li>The API server uses the X-ENIs to talk to nodes in your VPC.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">2.3</span><span class="m-title">How a node joins</span><span class="m-sum">At boot the EKS bootstrap script runs, the node config files go in, and the container runtime, kubelet and node agents start.</span></summary>
+        <ul><li>The kubelet contacts the cluster endpoint, either the public one outside the VPC or the private one inside it.</li><li>From then on it takes API instructions and sends status and heartbeats on a regular basis.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">2.4</span><span class="m-title">Public endpoint only</span><span class="m-sum">This is the default for new clusters. You can turn on the public endpoint, the private one or both, and change it at any time in the console or API.</span></summary>
+        <ul><li>API calls from inside the VPC, such as node to control plane, leave the VPC but stay on Amazon&#x27;s network.</li><li>To reach the control plane, nodes need a public IP and a route to an internet gateway, or a route to a NAT gateway whose public IP they use.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">2.5</span><span class="m-title">Public and private</span><span class="m-sum">Both endpoints are turned on at once.</span></summary>
+        <ul><li>Calls from inside the VPC go to the control plane through the X-ENIs in your VPC.</li><li>The API server can still be reached from the internet.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">2.6</span><span class="m-title">Private endpoint only</span><span class="m-sum">The API server cannot be reached from the internet. All traffic to it must come from the cluster&#x27;s VPC or a connected network.</span></summary>
+        <ul><li>Nodes talk to the API server through the X-ENIs.</li><li>Your cluster management tools need access to the private endpoint.</li><li>Public DNS resolves the endpoint to a private IP from the VPC. In the past it only resolved from inside the VPC.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="subnets--design" data-stop data-c="#BDEBA3" data-icon="net" data-title="VPC and subnets: designing the VPC" data-say="Pick CIDR sizes, keep cluster subnets small and separate, and choose public, private or mixed subnets." data-say2="Shared VPCs and links between VPCs need a little extra care." style="--c:#BDEBA3">
+    <div class="blog-head">
+      <h2>VPC and subnets: designing the VPC</h2>
+      <p>CIDR blocks, cluster subnets, public and private layouts, links between VPCs, shared VPCs and the default security group. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/subnets.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">3.1</span><span class="m-title">CIDR blocks</span><span class="m-sum">A VPC must have an IPv4 CIDR block, and EKS uses IPv4 by default. You can add more IPv4 blocks and IPv6 blocks.</span></summary>
+        <ul><li>A new VPC&#x27;s IPv4 block comes from the RFC 1918 private ranges. It can be from <code>/16</code> (65,536 addresses) down to <code>/28</code> (16 addresses).</li><li>A new VPC can take one IPv6 block; an existing VPC can have up to five.</li><li>The VPC IPv6 block can be <code>/44</code> to <code>/60</code>, and IPv6 subnets <code>/44</code> to <code>/64</code>. You can ask for one from Amazon&#x27;s IPv6 pool.</li><li>You choose IPv6 when you create the cluster. IPv6 clusters need dual-stack VPCs and subnets.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.2</span><span class="m-title">Cluster subnets</span><span class="m-sum">You must give at least two subnets in two different Availability Zones. EKS creates 2&#x2013;4 X-ENIs in them.</span></summary>
+        <ul><li>EKS always uses the X-ENIs for admin traffic such as log delivery, exec and proxy.</li><li>Nodes can run in the cluster subnets, but that is not recommended.</li><li>During cluster upgrades EKS adds ENIs in the cluster subnets, and a growing cluster can eat their IPs.</li><li>So consider dedicated cluster subnets with a <code>/28</code> netmask.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.3</span><span class="m-title">Public and private subnets</span><span class="m-sum">A subnet is public if its route table sends traffic to an internet gateway, and private if not. Nodes can run in either.</span></summary>
+        <ul><li>Traffic coming in to the nodes is ingress; traffic leaving from them is egress.</li><li>Nodes with public or Elastic IPs in a subnet with an internet gateway can take ingress from outside the VPC.</li><li>Private subnets usually route to a NAT gateway, which lets traffic out but blocks ingress from outside.</li><li>In IPv6 every address is public and routable. Private subnets use an egress-only internet gateway (EIGW), which allows outbound and blocks all inbound.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.4</span><span class="m-title">Three ways to lay out subnets</span><span class="m-sum">Public only, public and private, or private only.</span></summary>
+        <ul><li><strong>Public only</strong>: nodes and load balancers share public subnets. Tag them <code>kubernetes.io/role/elb</code> for internet-facing load balancers. Any endpoint mode works.</li><li><strong>Public and private</strong>: nodes in private subnets, ingress in public ones. Node traffic goes through the NAT gateway or the ENI, depending on the endpoint mode.</li><li><strong>Private only</strong>: nodes and ingress both private. Tag subnets <code>kubernetes.io/role/internal-elb</code> for internal load balancers.</li><li>Private only also needs a VPN to reach the endpoint, PrivateLink for EC2 and for all ECR and S3 repositories, and only the private endpoint turned on. Read the EKS private cluster requirements first.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.5</span><span class="m-title">Talking across VPCs</span><span class="m-sum">Often you need several VPCs, each with its own cluster. Amazon VPC Lattice connects services across VPCs and accounts without peering, PrivateLink or Transit Gateway.</span></summary>
+        <ul><li>VPC Lattice works in the link-local address space for IPv4 and IPv6, so it can join services whose IPv4 ranges overlap.</li><li>Even so, AWS strongly recommends putting clusters and nodes on IP ranges that do not overlap.</li><li>If VPCs do overlap, use a Private NAT Gateway, or the VPC CNI in custom networking mode with a transit gateway. Both keep RFC1918 addresses routable.</li><li>To share a Kubernetes service or ingress (ALB or NLB) with customer VPCs in other accounts, consider AWS PrivateLink, also called an endpoint service.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.6</span><span class="m-title">Sharing one VPC across accounts</span><span class="m-sum">Many companies share VPCs with AWS Resource Access Manager (RAM) to simplify network admin, cut cost and improve security across an AWS Organization.</span></summary>
+        <ul><li>You can put clusters, managed node groups, load balancers, security groups and endpoints in subnets another account shares with you.</li><li>The central network team keeps the VPCs and subnets; app or platform teams run clusters in their own accounts.</li><li>All shared subnets must be in the same VPC. EKS does not support one cluster across several VPCs.</li><li>Create the cluster and pod security groups in the participant (application) account. Their rules can allow traffic to and from security groups in the central VPC account.</li><li>Create the IAM roles and policies for the cluster, its nodes and its Fargate pods in the participant account too.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.7</span><span class="m-title">Shared VPCs: reaching other accounts</span><span class="m-sum">Pods can reach resources such as S3 buckets or DynamoDB tables in other accounts in two ways.</span></summary>
+        <ul><li><strong>Resource-based policy</strong>: if the service supports resource policies, allow the pod&#x27;s IAM role from the other account. The OIDC provider, roles and policies stay in the application account.</li><li><strong>OIDC provider</strong>: create the OIDC provider, roles and trust policies in the account that owns the resources, and give those roles to pods in the application account.</li><li>Load balancers (ALB or NLB) can live in the application account or the central networking account. The central option gives that account full control of their security settings.</li><li>With custom networking, build each <code>ENIConfig</code> from the AZ ID mappings of the central networking account, because AZ names map to physical zones at random per account.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.8</span><span class="m-title">The cluster security group</span><span class="m-sum">EKS uses security groups to manage traffic between the control plane and nodes. At cluster creation it makes one named <code>eks-cluster-sg-my-cluster-uniqueID</code>.</span></summary>
+        <ul><li>EKS attaches it to the managed ENIs and to the nodes.</li><li>Its default rules let all traffic flow between the cluster and nodes, and all outbound traffic go anywhere.</li><li>You can give your own security groups at creation. Follow the EKS security group recommendations if you do.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="subnets--recommendations" data-stop data-c="#BDEBA3" data-icon="net" data-title="VPC and subnets: recommendations" data-say="Spread across zones, keep nodes in private subnets, and use both endpoints with a short allow list." data-say2="Set security groups by hand with care, and give each zone its own NAT gateway." style="--c:#BDEBA3">
+    <div class="blog-head">
+      <h2>VPC and subnets: recommendations</h2>
+      <p>The guide&#x27;s advice for zones, subnets, the endpoint, security groups and NAT gateways. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/subnets.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">4.1</span><span class="m-title">Use several Availability Zones</span><span class="m-sum">Zones in a Region are physically separate and joined by fast, redundant links, so apps can fail over between them. EKS strongly recommends spreading clusters across zones, with subnets in at least two.</span></summary>
+        <ul><li>The kubelet labels each node with its zone and Region, for example <code>topology.kubernetes.io/region=us-west-2</code>.</li><li>Use those labels with pod topology spread constraints so one zone failure does not take the whole workload down.</li><li>If you give no subnets when you create nodes, they go into the cluster subnets.</li><li>Managed node groups spread nodes across zones by available capacity. Karpenter scales nodes into the zones that a workload&#x27;s spread rules ask for.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">4.2</span><span class="m-title">Load balancers need two zones</span><span class="m-sum">The AWS Load Balancer Controller makes an ALB for each Ingress and an NLB for each Service of type LoadBalancer.</span></summary>
+        <ul><li>It finds subnets by their tags.</li><li>It needs at least two zones to create an ingress, so give subnets in at least two zones.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">4.3</span><span class="m-title">Put nodes in private subnets</span><span class="m-sum">A VPC with both private and public subnets is the ideal setup. Use at least two public and two private subnets in two different zones.</span></summary>
+        <ul><li>Public subnets route to an internet gateway. Pods reach the internet through a NAT gateway.</li><li>In IPv6, private subnets use egress-only internet gateways.</li><li>Nodes in private subnets give you the most control over their traffic and suit most apps.</li><li>Load balancers sit in public subnets and send traffic to pods in the private ones.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">4.4</span><span class="m-title">Private only, for strict isolation</span><span class="m-sum">Use three private subnets in different zones. Nothing in them can reach the internet, and the internet cannot reach them.</span></summary>
+        <ul><li>Apps reach other AWS services through PrivateLink interfaces or gateway endpoints.</li><li>Use internal load balancers from the AWS Load Balancer Controller to send traffic to pods.</li><li>Tag the subnets <code>kubernetes.io/role/internal-elb: 1</code> so the controller can create them.</li><li>Set the cluster endpoint to private, or nodes cannot register. See the private cluster guide for the full list.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">4.5</span><span class="m-title">Use public and private endpoint mode</span><span class="m-sum">The default is public only. AWS recommends public and private, so in-VPC calls such as node to control plane stay inside the VPC.</span></summary>
+        <ul><li>The API server can still be reached from the internet in this mode.</li><li>AWS strongly recommends limiting which CIDR blocks may use the public endpoint.</li><li>When you need security and network isolation, use the private endpoint only, and connect to it with one of the options in the EKS user guide.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">4.6</span><span class="m-title">Set security groups with care</span><span class="m-sum">Custom security groups must let nodes and the control plane talk. If your company does not allow open traffic, check the port requirements and write the rules by hand.</span></summary>
+        <ul><li>EKS puts the custom groups you give at creation on the X-ENIs, but not straight away on the nodes.</li><li>So attach them yourself when you create node groups. For Karpenter, use <code>securityGroupSelectorTerms</code> so it finds them.</li><li>AWS strongly recommends one security group that allows all traffic between nodes.</li><li>Nodes need outbound internet at bootstrap to reach the cluster endpoint. Plan for other outbound needs too, such as on-premises links and container registries.</li><li>Test connections in a development environment before changing production.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">4.7</span><span class="m-title">A NAT gateway in each zone</span><span class="m-sum">With nodes in private subnets, IPv4 or IPv6, consider one NAT gateway per Availability Zone.</span></summary>
+        <ul><li>That keeps each zone independent and cuts cross-zone costs.</li><li>Each NAT gateway is already redundant within its zone.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="vpc-cni" data-stop data-c="#FFB3CF" data-icon="net" data-title="Amazon VPC CNI: how it hands out IPs" data-say="The VPC CNI gives every pod a real VPC address, taken from ENIs attached to the node." data-say2="A warm pool of spare addresses makes pods start fast, and three settings size that pool." style="--c:#FFB3CF">
+    <div class="blog-head">
+      <h2>Amazon VPC CNI: how it hands out IPs</h2>
+      <p>The plugin&#x27;s parts, ENIs and the warm pool, the warm pool settings, and how many pods a node can hold. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/vpc-cni.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">5.1</span><span class="m-title">What it is</span><span class="m-sum">The VPC CNI gives pods the same IP address they have on the VPC network. All containers in a pod share one network namespace and can talk over local ports.</span></summary>
+        <ul><li>The <strong>CNI binary</strong> sets up the pod network for pod-to-pod traffic. It sits on the node&#x27;s root file system, and the kubelet calls it when a pod is added to or removed from the node.</li><li><strong>ipamd</strong> is a long-running IP address management daemon on each node. It manages the node&#x27;s ENIs and keeps a warm pool of IPs or prefixes.</li><li>It runs as a DaemonSet called <code>aws-node</code>.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.2</span><span class="m-title">ENIs and the warm pool</span><span class="m-sum">EC2 gives each new instance a primary ENI in a primary subnet, public or private. The CNI then puts a pool of slots on it, and a slot is an IP or a prefix.</span></summary>
+        <ul><li>Pods in <code>hostNetwork</code> mode use the primary ENI&#x27;s main IP and share the host&#x27;s network namespace.</li><li>The pool is the <strong>warm pool</strong>, and the instance type sets its size.</li><li>As slots get used, the CNI attaches secondary ENIs, each with its own slots. It keeps going until the node cannot take another ENI.</li><li>Each instance type has a maximum number of ENIs and of slots per ENI. Along with CPU and memory, that limits how many pods a node can run.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.3</span><span class="m-title">Secondary IP mode</span><span class="m-sum">Secondary IP mode is the default. Prefix mode, security groups per pod and custom networking change how ipamd hands out addresses.</span></summary>
+        <ul><li>The CNI takes ENIs and secondary IPs from the subnet of the node&#x27;s primary ENI.</li><li>By default ipamd tries to attach one extra ENI. It does so once a single pod is placed and takes a secondary IP from the primary ENI.</li><li>That spare, warm ENI makes the next pods start faster.</li><li>When the secondary IPs run out, the CNI adds another ENI.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.4</span><span class="m-title"><code>WARM_ENI_TARGET</code></span><span class="m-sum">How many warm ENIs to keep. An ENI is warm when it is attached as a secondary ENI but none of its IPs belongs to a pod. Values above 0 turn it on.</span></summary>
+        <ul><li>Example: 2 ENIs with 5 IPs each and a target of 1. With exactly 5 IPs in use, the first ENI is full and the second is warm.</li><li>A 6th pod takes an IP from the second ENI, which is then in use, so the CNI attaches a 3rd ENI to keep one warm.</li><li>Warm ENIs still use up IPs from your VPC CIDR, even though no pod has them yet.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.5</span><span class="m-title"><code>WARM_IP_TARGET</code> and <code>MINIMUM_IP_TARGET</code></span><span class="m-sum">The warm IP target is how many free IPs to keep on attached ENIs. The minimum IP target is how many IPs to hold at all times. Values above 0 turn each on.</span></summary>
+        <ul><li>Warm IP example: one ENI with 20 IPs, a warm IP target of 5 and a warm ENI target of 0. Only one ENI is attached until the 16th IP is needed. Then a second ENI takes 20 more addresses from the subnet.</li><li>Minimum IP example: a new instance whose ENIs take 10 IPs each and a target of 100. It attaches 9 more ENIs at once, for 100 addresses, whatever the warm settings say.</li><li>The minimum is often used to load several ENIs up front at launch.</li><li><code>aws-node</code> checks often that enough ENIs are attached to meet these targets. If not, it calls EC2 for more, up to the <code>MAX_ENI</code> limit.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.6</span><span class="m-title">When a pod comes and goes</span><span class="m-sum">On an add-pod request, the CNI binary asks ipamd for a free IP, gives it to the pod and wires the host and pod networks together.</span></summary>
+        <ul><li>By default a pod gets the same security groups as the primary ENI, but pods can be given other groups.</li><li>When a pod is deleted, its IP waits in a 30-second cool-down cache and is not handed to new pods.</li><li>That gives kube-proxy on every node time to finish updating its iptables rules. Then the IP goes back to the warm pool.</li><li>When IPs or ENIs go beyond the warm pool settings, ipamd gives them back to the VPC.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.7</span><span class="m-title">How many pods fit on a node</span><span class="m-sum">Each pod uses one IP, so the limit comes from the instance type&#x27;s ENIs and IPs per ENI. The CNI reads these from a limits file.</span></summary>
+        <ul><li>Max pods = (ENIs for the instance type &#xD7; (IPs per ENI &#x2212; 1)) + 2.</li><li>The +2 is for host-network pods that EKS needs on each node: kube-proxy and the VPC CNI.</li><li>Pods using <code>hostNetwork</code> are left out of the count. To run more host-network pods, raise max-pods, for example to 110 through kubelet extra args in the launch template user data.</li><li>AWS suggests setting max pods as the EKS user guide says, so pods do not exhaust the node&#x27;s CPU and memory. <code>eni-max-pods.txt</code> on GitHub lists the limit per instance type.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.8</span><span class="m-title">A worked example</span><span class="m-sum">Three c5.large nodes (3 ENIs, at most 10 IPs per ENI) and 2 CoreDNS pods: at start-up the CNI uses 50 IPs and keeps 43 of them warm.</span></summary>
+        <ul><li>Nodes 1 and 2 each run a CoreDNS pod and have 2 ENIs, so 20 IPs.</li><li>Take off 2 primary IPs and 1 for CoreDNS, and each has 17 warm.</li><li>Node 3 has no pod and 1 ENI: 10 IPs, less 1 primary, leaves 9 warm.</li><li>17 + 17 + 9 = 43.</li><li>Infrastructure pods, often DaemonSets, also count towards max pods: CoreDNS, the Elastic Load Balancer and metrics-server, for example. Plan for them.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="vpc-cni--add-on" data-stop data-c="#FFB3CF" data-icon="net" data-title="Amazon VPC CNI: the managed add-on and updates" data-say="Run the CNI as an EKS managed add-on, and know which of its fields EKS will overwrite." data-say2="Updates are yours to start: back up first and go one minor version at a time." style="--c:#FFB3CF">
+    <div class="blog-head">
+      <h2>Amazon VPC CNI: the managed add-on and updates</h2>
+      <p>Auto Mode, the managed add-on and its drift control, moving to it, and keeping the CNI current. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/vpc-cni.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">6.1</span><span class="m-title">Auto Mode handles it</span><span class="m-sum">In an EKS Auto Mode cluster AWS manages the VPC CNI configuration.</span></summary>
+        <ul><li>You do not install or upgrade networking add-ons.</li><li>Make sure your workloads work with the managed CNI configuration.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">6.2</span><span class="m-title">Use the managed add-on</span><span class="m-sum">EKS installs the VPC CNI on every new cluster anyway. AWS highly recommends running it, with the other add-ons, as an EKS managed add-on.</span></summary>
+        <ul><li>Managed add-ons carry the latest security patches and bug fixes, and AWS checks they work with EKS.</li><li>They take less effort to install, configure and update.</li><li>You add, update or delete them through the EKS API, the console, the AWS CLI or <code>eksctl</code>.</li><li>See which fields are managed with <code>kubectl get daemonset aws-node --show-managed-fields -n kube-system -o yaml</code>.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">6.3</span><span class="m-title">What EKS overwrites</span><span class="m-sum">To stop drift, a managed add-on rewrites its config every 15 minutes. Changes you make through the Kubernetes API after creation get overwritten, and reset to defaults when the add-on is updated.</span></summary>
+        <ul><li>The managed fields are listed under <code>managedFields</code> with manager EKS.</li><li>They include the service account, image, image URL, liveness and readiness probes, labels, volumes and volume mounts.</li><li>The common settings <code>WARM_ENI_TARGET</code>, <code>WARM_IP_TARGET</code> and <code>MINIMUM_IP_TARGET</code> are not managed. Your changes to them survive add-on updates.</li><li>Test a configuration&#x27;s add-on behaviour on non-production clusters before updating production.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">6.4</span><span class="m-title">Moving to the managed add-on</span><span class="m-sum">With a self-managed CNI, version compatibility and security patches are yours, and updates go through the Kubernetes APIs. AWS recommends moving existing clusters to the managed add-on.</span></summary>
+        <ul><li>Back up your current CNI settings first, for example with <code>kubectl apply view-last-applied daemonset aws-node -n kube-system</code> saved to a file.</li><li>EKS resets any managed field to its default, so do not change managed fields.</li><li>It does not reconcile the warm settings or the CNI modes.</li><li>Pods and apps keep running during the move.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">6.5</span><span class="m-title">Back up before every update</span><span class="m-sum">The CNI runs on your nodes, so EKS does not update it, managed or not, when a new version comes out or when you move the cluster to a new minor version.</span></summary>
+        <ul><li>Start the update yourself with the update-addon API or the update now link for add-ons in the console.</li><li>Update one minor version at a time. From <code>1.9</code> to <code>1.11</code>, go first to the latest patch of <code>1.10</code>, then to the latest patch of <code>1.11</code>.</li><li>Inspect the <code>aws-node</code> DaemonSet and back up its settings before you update. On the managed add-on, check you have not changed anything EKS might override.</li><li>Add a post-update hook to your automation, or a manual apply step after the update.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">6.6</span><span class="m-title">Updating a self-managed CNI</span><span class="m-sum">Compare your backup with the releases on GitHub to see the versions and what changes in the one you are moving to.</span></summary>
+        <ul><li>AWS recommends Helm with values files to manage self-managed add-ons and apply settings.</li><li>Any update that deletes the DaemonSet takes your apps down, so avoid it.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">6.7</span><span class="m-title">Upgrade the CNI routinely</span><span class="m-sum">The VPC CNI is backward compatible: the latest version works with every Kubernetes version EKS supports.</span></summary>
+        <ul><li>EKS add-ons orchestrate upgrades, but they do not upgrade the CNI on their own, because it runs on the data plane.</li><li>You upgrade the VPC CNI add-on after you upgrade your managed and self-managed nodes.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="vpc-cni--node" data-stop data-c="#FFB3CF" data-icon="net" data-title="Amazon VPC CNI: permissions and node settings" data-say="The CNI needs high privileges on the node, so give it its own IAM role instead of the node&#x27;s." data-say2="A few node settings, such as probe timeouts and the iptables forward policy, keep it healthy." style="--c:#FFB3CF">
+    <div class="blog-head">
+      <h2>Amazon VPC CNI: permissions and node settings</h2>
+      <p>The CNI&#x27;s security context, a separate IAM role, probe failures, the support script and custom AMIs. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/vpc-cni.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">7.1</span><span class="m-title">Know its security context</span><span class="m-sum">The CNI binary runs on the node with access to the root file system. It is privileged because it works with iptables on the node.</span></summary>
+        <ul><li>The <code>aws-node</code> DaemonSet runs in <code>hostNetwork</code> mode. It can reach the loopback device and see the network activity of other pods on the node.</li><li>Its init container is privileged and mounts the CRI socket, so it can watch the IPs pods use. EKS is working on removing that privilege.</li><li>It runs with <code>NET_ADMIN</code> to update NAT entries and load the iptables modules.</li><li>EKS recommends the security policies in the <code>aws-node</code> manifest and keeping the CNI up to date. Open a GitHub issue for a specific security need.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">7.2</span><span class="m-title">Give the CNI its own IAM role</span><span class="m-sum">The CNI needs IAM permissions. By default it inherits the EKS node IAM role, and AWS <strong>strongly</strong> recommends a separate role.</span></summary>
+        <ul><li>Without one, the CNI pods get the node role&#x27;s permissions and can reach the node&#x27;s instance profile.</li><li><code>AmazonEKS_CNI_Policy</code> is an AWS managed policy for IPv4 clusters only. IPv6 clusters need a separate policy you create.</li><li>Set up the policy before the role can be used.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">7.3</span><span class="m-title">How to switch the role</span><span class="m-sum">The plugin uses a service account called <code>aws-node</code>, bound by default to the node role with the CNI policy.</span></summary>
+        <ul><li>Create a new service account with the CNI policy attached, then redeploy the CNI pods to use it.</li><li>For new clusters, consider giving <code>--service-account-role-arn</code> to the managed add-on.</li><li>Remove the CNI policy, IPv4 and IPv6, from the node role.</li><li>Also block access to instance metadata to shrink the blast radius of a breach.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">7.4</span><span class="m-title">Liveness and readiness probe failures</span><span class="m-sum">On EKS 1.20 and later, AWS advises raising the probe timeouts (default <code>timeoutSeconds: 10</code>), so failing probes do not leave your pods stuck in containerCreating.</span></summary>
+        <ul><li>This has shown up on data-heavy and batch clusters.</li><li>High CPU makes the <code>aws-node</code> health probes fail, and pod CPU requests go unmet.</li><li>Also check the CPU request for <code>aws-node</code> (default <code>CPU: 25m</code>) is set right.</li><li>Do not change these unless the node is having problems.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">7.5</span><span class="m-title">The support script</span><span class="m-sum">When you work with EKS support, run <code>sudo bash /opt/cni/bin/aws-cni-support.sh</code> on the node.</span></summary>
+        <ul><li>It helps look at the kubelet logs and memory use on the node.</li><li>Install the SSM Agent on worker nodes so you can run it.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">7.6</span><span class="m-title">Custom AMIs: the iptables forward policy</span><span class="m-sum">On a custom AMI, set the iptables forward policy to ACCEPT in <code>kubelet.service</code>. Many systems set it to DROP.</span></summary>
+        <ul><li>You can build a custom AMI with HashiCorp Packer and the build spec and scripts in the Amazon EKS AMI repository on GitHub.</li><li>Update <code>kubelet.service</code> there and follow the AWS knowledge center steps for a custom AMI.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="ip-opt" data-stop data-c="#FFC777" data-icon="net" data-title="Running out of IP addresses" data-say="Every pod takes a VPC address, so a growing cluster can run a subnet dry." data-say2="IPv6 avoids the problem; on IPv4, plan for growth, add address space and tune the warm pool." style="--c:#FFC777">
+    <div class="blog-head">
+      <h2>Running out of IP addresses</h2>
+      <p>How to use fewer IPs per node and what to do before a VPC runs out. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/ip-opt.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">8.1</span><span class="m-title">Why IPs run out</span><span class="m-sum">The VPC CNI gives each pod an IP from the VPC&#x27;s CIDRs. That makes pod addresses visible in tools such as VPC Flow Logs, but it can use a lot of IPs.</span></summary>
+        <ul><li>App modernisation means more and more nodes and pods.</li><li>Optimise IP use at the VPC level and at the node level. That eases exhaustion and lets each node hold more pods.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">8.2</span><span class="m-title">Fewer IPs per node: prefix delegation</span><span class="m-sum">Prefix delegation is a VPC feature that assigns IPv4 or IPv6 prefixes to EC2 instances. Each ENI then holds more addresses.</span></summary>
+        <ul><li>More pods fit on each node, so compute is used better.</li><li>It also works with custom networking.</li><li>See the prefix mode sections for Linux and Windows below.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">8.3</span><span class="m-title">Use IPv6 first</span><span class="m-sum">AWS strongly recommends IPv6 as the first choice. It is the easiest way around the RFC1918 limits, and the address space is far larger.</span></summary>
+        <ul><li>Clusters use IPv4 by default. You choose IPv6 when you create the cluster.</li><li>Pods and services get IPv6 addresses, and IPv4 endpoints can still reach services on IPv6 clusters, and the other way round.</li><li>Pod-to-pod traffic in the cluster is always IPv6.</li><li>In a <code>/56</code> VPC, IPv6 subnets are fixed at <code>/64</code>, which is 2^64 addresses, about 18 quintillion.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">8.4</span><span class="m-title">On IPv4, plan for growth</span><span class="m-sum">For those who cannot move to IPv6 yet, the first defence is to size VPCs and subnets for growth. With no free IPs left you cannot create new pods or nodes.</span></summary>
+        <ul><li>Work back from the scale you need. <code>eksctl</code> creates <code>/19</code> subnets by default, more than 8000 addresses, which suits most workloads.</li><li>Load balancers, RDS databases and other in-VPC services use IPs too.</li><li>EKS can create up to 4 X-ENIs for the control plane, and during upgrades it makes new ones before deleting the old. So give cluster subnets at least <code>/28</code> (16 addresses).</li><li>Use the sample EKS subnet calculator to check a subnet is big enough.</li><li>If subnets run out, AWS suggests a new subnet from the VPC&#x27;s original CIDR blocks. EKS now lets you change a cluster&#x27;s subnets and security groups.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">8.5</span><span class="m-title">Add address space with custom networking</span><span class="m-sum">The most common fix among EKS customers is to add non-routable secondary CIDRs to the VPC and have the CNI give pods IPs from there.</span></summary>
+        <ul><li>Custom networking puts pods in dedicated extra subnets and saves routable IPs.</li><li>It accepts any valid VPC range, but AWS recommends <code>100.64.0.0/10</code> (RFC 6598), which companies use less than RFC1918 ranges.</li><li>For example, add <code>100.64.0.0/16</code> as a secondary CIDR.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">8.6</span><span class="m-title">Enhanced subnet discovery</span><span class="m-sum">A simpler option: tag new subnets so the VPC CNI finds them. Current pods stay where they are, and new pods can go on the new subnets.</span></summary>
+        <ul><li>Associate a new CIDR block with the VPC.</li><li>Create a subnet in it and tag it <code>kubernetes.io/role/cni</code> = <code>1</code>.</li><li>Set <code>ENABLE_SUBNET_DISCOVERY</code> on the VPC CNI add-on to <code>true</code>, the default since version 1.18.0.</li><li>New ENIs then get attached to the nodes from the new subnets.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">8.7</span><span class="m-title">Shrink the warm pool</span><span class="m-sum">By default the CNI keeps a whole ENI and its IPs warm, which can be many IPs on large instances. With few free IPs, look at <code>WARM_IP_TARGET</code>, <code>MINIMUM_IP_TARGET</code> and <code>WARM_ENI_TARGET</code>.</span></summary>
+        <ul><li>Set <code>MINIMUM_IP_TARGET</code> close to the pods you expect per node, so new pods get IPs without an EC2 API call.</li><li>A very low <code>WARM_IP_TARGET</code> means more EC2 API calls and possible throttling. On large clusters, pair it with <code>MINIMUM_IP_TARGET</code>.</li><li>For batch work, raise <code>WARM_ENI_TARGET</code> to match the pod scale, so the warm pool is ready and jobs are not delayed.</li><li>You can change them live without downtime. The guide warns they reset to defaults on a CNI update, so back up and reapply.</li><li>Treat this as a stopgap once IPv6 and secondary CIDRs are ruled out. Wrong values can disrupt the cluster.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">8.8</span><span class="m-title">Watch the IP inventory</span><span class="m-sum">The CNI Metrics Helper tracks subnet IP use. Set CloudWatch alarms to warn you when a subnet is running low.</span></summary>
+        <ul><li>Metrics include the most ENIs the cluster can take, ENIs already allocated, IPs assigned to pods, and total and maximum available IPs.</li><li>Make sure <code>DISABLE_METRICS</code> on the VPC CNI is false.</li><li>Patterns outside EKS help too: links across VPCs and sharing one VPC across accounts both limit IPv4 use.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="ipv6" data-stop data-c="#FFE873" data-icon="net" data-title="IPv6 clusters: how they work" data-say="An IPv6 cluster gives pods and services IPv6 addresses, so the cluster stops running out of IPs." data-say2="Pods can still reach IPv4 endpoints through a node-only IPv4 address and NAT." style="--c:#FFE873">
+    <div class="blog-head">
+      <h2>IPv6 clusters: how they work</h2>
+      <p>What IPv6 mode solves, the dual-stack VPC, prefixes, reaching IPv4, services and the control plane. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/ipv6.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">9.1</span><span class="m-title">What IPv6 mode solves</span><span class="m-sum">It targets IPv4 exhaustion, which comes from the small IPv4 address space and shows up in large clusters. It is not the same thing as the Kubernetes IPv4/IPv6 dual-stack feature.</span></summary>
+        <ul><li>IPv6 CIDRs also make it easier to join network boundaries with less chance of CIDR overlap, so it helps both inside and across clusters.</li><li>Pods and services get IPv6 addresses but still work with IPv4. Outside IPv4 endpoints can reach services in the cluster, and pods can reach outside IPv4 endpoints.</li><li>Creating a cluster in IPv6 mode (<code>--ip-family ipv6</code>) cannot be undone. The cluster stays IPv6 for its whole life.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">9.2</span><span class="m-title">The dual-stack VPC</span><span class="m-sum">EKS IPv6 uses the VPC&#x27;s own IPv6 support. Each VPC gets an IPv4 prefix (<code>/16</code> to <code>/28</code>) and a fixed, unique <code>/56</code> IPv6 prefix from Amazon&#x27;s GUA (Global Unicast Address) range.</span></summary>
+        <ul><li>You can give each subnet a <code>/64</code> prefix.</li><li>Route tables, network ACLs, peering and DNS resolution work as they do with IPv4.</li><li>Every IPv6 address is internet routable. By default the VPC takes its IPv6 CIDR from the public GUA range.</li><li>Since August 2024 you can also use private IPv6 addresses for VPCs and subnets with Amazon VPC IP Address Manager (IPAM).</li><li>Nodes and pods get public IPv6 addresses.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">9.3</span><span class="m-title">Prefix mode, Nitro only</span><span class="m-sum">EKS IPv6 only works in the VPC CNI&#x27;s prefix mode. Prefixes only work on Nitro-based EC2 instances, so the data plane must use Nitro instances.</span></summary>
+        <ul><li>A <code>/80</code> IPv6 prefix per node gives about 10^14 addresses. The limit becomes how many pods the node&#x27;s resources can hold, not IPs.</li><li>The prefix is assigned only when the node boots.</li><li>That avoids a known IPv4 problem: with high pod churn, ipamd&#x27;s calls for private IPv4 addresses get throttled and slow down scheduling.</li><li>It also makes the warm and minimum IP and ENI settings unnecessary.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">9.4</span><span class="m-title">Reaching IPv4 endpoints</span><span class="m-sum">Each node gets IPv4 and IPv6 addresses with DNS entries, but uses only one IPv4 address from the dual-stack subnet. Pods reach IPv4 endpoints through an egress-only IPv4 model.</span></summary>
+        <ul><li>A host-local CNI plugin, next to the VPC CNI, gives each pod a non-routable IPv4 address from <code>169.254.172.0/22</code>. That range has up to 1024 addresses, enough for large instance types.</li><li>The address is unique to the node and is never advertised outside it.</li><li>When a pod&#x27;s DNS lookup returns an IPv4 A record, the pod&#x27;s address is translated (SNAT) to the private IPv4 address of the node&#x27;s primary network interface.</li><li>For an internet IPv4 endpoint, the IPv4 NAT gateway then translates that node address to its own public IPv4 address.</li><li>This needs DNS64 turned off on the pod subnets. With DNS64 on, traffic can go through the NAT gateway&#x27;s NAT64 instead of staying in the VPC, which can add NAT gateway use and cost.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">9.5</span><span class="m-title">Pods, services and load balancers</span><span class="m-sum">Pod-to-pod traffic across nodes always uses IPv6. The VPC CNI sets iptables to handle IPv6 and block IPv4 connections.</span></summary>
+        <ul><li>Services get only IPv6 ClusterIPs, taken from Unique Local IPv6 Unicast Addresses (ULA).</li><li>EKS assigns the ULA service CIDR when it creates the cluster. Unlike IPv4, you cannot set it or change it.</li><li>An AWS load balancer exposes services to the internet with public IPv4 and IPv6 addresses (dual-stack). It translates IPv4 clients to IPv6.</li><li>EKS recommends nodes and pods in private subnets, behind public load balancers in public subnets. That needs the most recent AWS Load Balancer Controller.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">9.6</span><span class="m-title">Control plane to nodes</span><span class="m-sum">EKS creates the cross-account ENIs (X-ENIs) in dual-stack mode, and node components such as the kubelet and kube-proxy support dual stack.</span></summary>
+        <ul><li>The kubelet and kube-proxy run on the host network and bind to both addresses on the node&#x27;s primary interface.</li><li>The API server reaches pods and node components through the X-ENIs over IPv6.</li><li>Pods reach the API server through the X-ENIs, always over IPv6.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="ipv6--recommendations" data-stop data-c="#FFE873" data-icon="net" data-title="IPv6 clusters: recommendations" data-say="On IPv6, CPU and memory set the pod limit, not IP addresses." data-say2="Rethink custom networking, size subnets for Fargate, and use the AWS Load Balancer Controller." style="--c:#FFE873">
+    <div class="blog-head">
+      <h2>IPv6 clusters: recommendations</h2>
+      <p>Max pods, custom networking, Fargate and load balancers on an IPv6 cluster. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/ipv6.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">10.1</span><span class="m-title">Schedule by compute resources</span><span class="m-sum">One IPv6 prefix is enough for many pods on a node, so ENI and IP limits no longer cap max pods.</span></summary>
+        <ul><li>On smaller instances such as m5.large you will likely run out of CPU and memory well before IPs.</li><li>Set the EKS recommended max pods by hand on self-managed node groups, or on managed node groups with a custom AMI ID.</li><li>The formula is ((ENIs for the instance type &#xD7; (prefixes per ENI &#x2212; 1)) &#xD7; 16) + 2. The guide&#x27;s example with 3 ENIs and 10 secondary IPs per ENI comes to 460.</li><li>Managed node groups work it out for you. Keep EKS&#x27;s recommended value, or pods may fail to schedule for lack of resources.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">10.2</span><span class="m-title">Rethink custom networking</span><span class="m-sum">If custom networking is on, EKS recommends checking whether you still need it with IPv6.</span></summary>
+        <ul><li>If you used it for IPv4 exhaustion, IPv6 makes it unnecessary.</li><li>If you used it for a security need, such as separate networks for nodes and pods, submit an EKS roadmap request.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">10.3</span><span class="m-title">Fargate pods</span><span class="m-sum">EKS supports IPv6 for Fargate pods. Each one uses both an IPv6 address and a VPC-routable private IPv4 address from the VPC ranges.</span></summary>
+        <ul><li>So Fargate pod density across the cluster is limited by the free IPv4 and IPv6 addresses.</li><li>Size dual-stack subnets and VPC CIDRs for growth.</li><li>With no free IPv4 address in the subnet, new Fargate pods cannot be scheduled, however many IPv6 addresses are free.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">10.4</span><span class="m-title">Use the AWS Load Balancer Controller</span><span class="m-sum">The upstream in-tree Kubernetes service controller does not support IPv6.</span></summary>
+        <ul><li>AWS recommends the most recent version of the AWS Load Balancer Controller add-on.</li><li>It creates a dual-stack NLB or ALB only for a service or ingress annotated with <code>alb.ingress.kubernetes.io/ip-address-type: dualstack</code> and <code>alb.ingress.kubernetes.io/target-type: ip</code>.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="custom-networking" data-stop data-c="#A6DCF7" data-icon="blueprint" data-title="Custom networking: how it works" data-say="Custom networking gives pods IPs from a secondary VPC range instead of the node&#x27;s own subnet." data-say2="An ENIConfig resource names that subnet and the pods&#x27; security groups." style="--c:#A6DCF7">
+    <div class="blog-head">
+      <h2>Custom networking: how it works</h2>
+      <p>Why custom networking exists, the ENIConfig resource, and an example setup. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/custom-networking.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">11.1</span><span class="m-title">The problem it solves</span><span class="m-sum">By default the VPC CNI gives pods IPs from the primary subnet, the one the primary ENI is in, which is usually the node&#x27;s subnet.</span></summary>
+        <ul><li>If that subnet is too small, the CNI may not get enough secondary IPs for your pods.</li><li>This is common on EKS IPv4 clusters, and custom networking is one fix.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">11.2</span><span class="m-title">The ENIConfig resource</span><span class="m-sum">Custom networking takes node and pod IPs from secondary VPC address ranges. It uses a custom resource called ENIConfig.</span></summary>
+        <ul><li>An ENIConfig holds another subnet range, cut from a secondary VPC CIDR, and the security groups the pods will belong to.</li><li>With custom networking on, the CNI creates secondary ENIs in that subnet and gives pods IPs from it.</li><li>The primary ENI is no longer used for pods, so a node can run fewer pods.</li><li>Host-network pods still use the primary ENI&#x27;s address. The primary ENI also does the source NAT and routes pod traffic out of the node.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">11.3</span><span class="m-title">Which range to use</span><span class="m-sum">Any valid VPC range works as the secondary CIDR, but AWS recommends <code>100.64.0.0/10</code> (shared address space, RFC 6598). Companies use it less often than RFC1918 ranges.</span></summary>
+        <ul><li>For example, add <code>100.64.0.0/16</code> as a secondary CIDR.</li><li>In the guide&#x27;s diagram the primary ENI stays on the primary range, <code>10.0.0.0/16</code>, and the secondary ENIs use <code>100.64.0.0/16</code>.</li><li>Check the VPC docs on IPv4 CIDR block association restrictions for which ranges are allowed.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">11.4</span><span class="m-title">Turning it on</span><span class="m-sum">Set <code>AWS_VPC_K8S_CNI_CUSTOM_NETWORK_CFG</code> to <code>true</code> on the <code>aws-node</code> DaemonSet, for example with <code>kubectl set env</code>.</span></summary>
+        <ul><li>The CNI then gives pods IPs from the subnet named in an <code>ENIConfig</code>.</li><li>The guide&#x27;s example ENIConfig is named after the zone, <code>us-west-2a</code>, and sets <code>securityGroups</code> and <code>subnet</code> in its spec.</li><li>After you create the ENIConfigs, create new nodes and drain the old ones. Existing nodes and pods are not affected.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="custom-networking--recommendations" data-stop data-c="#A6DCF7" data-icon="blueprint" data-title="Custom networking: recommendations" data-say="Use custom networking for IPv4 exhaustion when IPv6 is not an option yet, or for separate pod networks." data-say2="Plan for fewer pods per node, and replace nodes rather than change them in place." style="--c:#A6DCF7">
+    <div class="blog-head">
+      <h2>Custom networking: recommendations</h2>
+      <p>When to use it, when to pick something else, and how to set it up and size it. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/custom-networking.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">12.1</span><span class="m-title">When to use it</span><span class="m-sum">Consider it if IPv4 is running out and you cannot use IPv6 yet. EKS support for RFC6598 space lets pods grow past RFC1918 limits.</span></summary>
+        <ul><li>Add prefix delegation to fit more pods on a node.</li><li>Use it when pods must run on a different network with different security groups. Pods then use the ENIConfig&#x27;s subnet or security groups, not the node&#x27;s primary interface.</li><li>It suits many clusters and apps that connect to on-premises data center services. RFC1918 addresses go to things like load balancers and NAT gateways, and pods use non-routable CG-NAT space.</li><li>With a transit gateway and a shared services VPC, with NAT gateways in several zones, traffic flows stay scalable and predictable.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">12.2</span><span class="m-title">When to avoid it</span><span class="m-sum">Custom networking adds operational work. If you run a dual-stack VPC or plan for IPv6, build IPv6 clusters instead and move your apps.</span></summary>
+        <ul><li>In an IPv6 cluster, Kubernetes and pods get IPv6 addresses and can talk to IPv4 and IPv6 endpoints both ways.</li><li>If you already use CG-NAT CIDRs, or cannot add a secondary CIDR to the VPC, look at other options such as an alternate CNI or IPv6 clusters.</li><li>With an alternate CNI, AWS strongly recommends commercial support, or in-house skill to debug and patch the open source plugin.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">12.3</span><span class="m-title">Overlapping CIDRs: use a private NAT gateway</span><span class="m-sum">A private NAT gateway lets instances in private subnets reach other VPCs and on-premises networks whose CIDRs overlap. Custom networking alone cannot fix overlap.</span></summary>
+        <ul><li>In the blog design, clusters and nodes sit in the non-routable <code>100.64.0.0/16</code> secondary range, and the NAT gateways sit in routable RFC1918 ranges.</li><li>A transit gateway joins VPCs whose non-routable ranges overlap.</li><li>To reach VPCs that do not overlap, VPC peering also works. Data moving within one zone over a peering connection is now free, which can save money.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">12.4</span><span class="m-title">A separate network for nodes and pods</span><span class="m-sum">If security needs nodes and pods on their own network, put them in a subnet from a larger secondary CIDR, such as <code>100.64.0.0/8</code>. This does not use custom networking.</span></summary>
+        <ul><li>Add the new CIDR to the VPC, deploy a new node group on it, and drain the old nodes so pods move over.</li><li>The control plane stays on the original subnets while nodes and pods move to the secondary ones.</li><li>The guide calls this one more, if unconventional, way to lower the risk of IP exhaustion.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">12.5</span><span class="m-title">Pick the ENIConfig by zone label</span><span class="m-sum">Kubernetes can apply the right ENIConfig for each node&#x27;s zone on its own. With one secondary subnet per zone, EKS recommends naming each ENIConfig after its zone.</span></summary>
+        <ul><li>Kubernetes labels nodes with <code>topology.kubernetes.io/zone</code>. The old <code>failure-domain.beta.kubernetes.io/zone</code> is deprecated.</li><li>On <code>aws-node</code>, set <code>AWS_VPC_K8S_CNI_CUSTOM_NETWORK_CFG</code> to <code>true</code> and <code>ENI_CONFIG_LABEL_DEF</code> to <code>topology.kubernetes.io/zone</code>.</li><li>With several secondary subnets per zone, set <code>ENI_CONFIG_LABEL_DEF</code> to <code>k8s.amazonaws.com/eniConfig</code> and label nodes with your own names, such as <code>k8s.amazonaws.com/eniConfig=us-west-2a-subnet-1</code>.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">12.6</span><span class="m-title">Replace nodes when you turn it on</span><span class="m-sum">Turning on custom networking does not change existing nodes, and it is disruptive.</span></summary>
+        <ul><li>Instead of rolling every node afterwards, AWS suggests adding a custom resource to the EKS Getting Started CloudFormation template. It calls a Lambda function that sets the variable on <code>aws-node</code> before nodes are created.</li><li>Nodes that already ran pods should be cordoned, drained and then terminated.</li><li>Only new nodes that match the ENIConfig label or annotations use custom networking and give pods secondary CIDR IPs.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">12.7</span><span class="m-title">Work out max pods</span><span class="m-sum">Without the primary ENI for pods, each instance type fits fewer pods. Prefix assignment works around this: each secondary IP on secondary ENIs becomes a <code>/28</code> prefix.</span></summary>
+        <ul><li>For an m5.large without prefixes, the formula (3 ENIs &#x2212; 1) &#xD7; (10 IPs per ENI &#x2212; 1) + 2 gives 20. The guide&#x27;s text says 29.</li><li>With prefixes, (3 &#x2212; 1) &#xD7; ((10 &#x2212; 1) &#xD7; 16) + 2 gives 290.</li><li>AWS still suggests max-pods 110 there, because the instance has few vCPUs. On bigger instances EKS recommends 250.</li><li>On small instances, CPU and memory can run out well before IPs.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">12.8</span><span class="m-title">Prefixes need contiguous space</span><span class="m-sum">A <code>/28</code> prefix must be one contiguous block of IPs. In a badly fragmented subnet, attaching a prefix can fail.</span></summary>
+        <ul><li>Avoid it with a new dedicated VPC for the cluster, or by reserving a set of subnet CIDRs only for prefixes.</li><li>See the VPC docs on subnet CIDR reservations.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="prefix-mode-linux" data-stop data-c="#BDEBA3" data-icon="nodes" data-title="Prefix mode on Linux: how it works" data-say="In prefix mode the VPC CNI puts a block of 16 addresses in each ENI slot instead of one address." data-say2="Same number of ENIs, far more IPs, so far more pods per node." style="--c:#BDEBA3">
+    <div class="blog-head">
+      <h2>Prefix mode on Linux: how it works</h2>
+      <p>Prefixes instead of single IPs, how slots are counted, and the warm pool settings. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/prefix-mode-linux.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">13.1</span><span class="m-title">What prefix mode is</span><span class="m-sum">The VPC CNI assigns network prefixes to EC2 network interfaces, so nodes get more IPs and can hold more pods. From version 1.9.0 it can assign IPv4 and IPv6 CIDRs instead of single secondary IPs.</span></summary>
+        <ul><li>On IPv6 clusters prefix mode is on by default and is the only option. The CNI puts a <code>/80</code> IPv6 prefix in an ENI slot.</li><li>On IPv4, the number of ENIs per instance type does not change, but each slot can hold a <code>/28</code> prefix (16 addresses) instead of one address.</li><li>With <code>ENABLE_PREFIX_DELEGATION</code> set to true, the CNI gives pods IPs from the prefixes on an ENI. The EKS user guide has the steps to turn it on.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">13.2</span><span class="m-title">How slots are counted</span><span class="m-sum">The instance type sets how many IPs an interface can have, and each prefix counts as one of them.</span></summary>
+        <ul><li>A <code>c5.large</code> allows <code>10</code> IPv4 addresses per interface, and each interface has a primary IPv4 address.</li><li>With no secondary IPv4 addresses, an interface can take up to 9 prefixes.</li><li>Each extra secondary IPv4 address you add leaves room for one prefix fewer.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">13.3</span><span class="m-title">The warm pool settings</span><span class="m-sum">When a node starts, the CNI assigns one or more prefixes to the primary ENI and keeps a warm pool so pods start fast. Environment variables size the pool.</span></summary>
+        <ul><li><code>WARM_PREFIX_TARGET</code>: how many prefixes to hold beyond what is in use.</li><li><code>WARM_IP_TARGET</code>: how many IPs to hold beyond what is in use.</li><li><code>MINIMUM_IP_TARGET</code>: the fewest IPs to have available at any time.</li><li>If set, <code>WARM_IP_TARGET</code> and <code>MINIMUM_IP_TARGET</code> override <code>WARM_PREFIX_TARGET</code>.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">13.4</span><span class="m-title">When more pods arrive</span><span class="m-sum">The CNI first tries to add a new prefix to an existing ENI. If that ENI is full, it tries to attach a new ENI.</span></summary>
+        <ul><li>New ENIs keep coming until the instance type&#x27;s ENI limit is reached.</li><li>On each new ENI, ipamd adds as many prefixes as the three warm settings need.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="prefix-mode-linux--recommendations" data-stop data-c="#BDEBA3" data-icon="nodes" data-title="Prefix mode on Linux: recommendations" data-say="Use prefix mode when nodes run short of pod IPs, as long as the subnet has room for whole prefixes." data-say2="Raise max pods, keep node groups uniform, reserve subnet space and move by replacing nodes." style="--c:#BDEBA3">
+    <div class="blog-head">
+      <h2>Prefix mode on Linux: recommendations</h2>
+      <p>When to use prefix mode, how to size and protect it, and how to move to it. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/prefix-mode-linux.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">14.1</span><span class="m-title">When to use it</span><span class="m-sum">Use prefix mode when nodes hit pod density limits. First check the subnets have contiguous blocks free for <code>/28</code> prefixes, or the CNI will error.</span></summary>
+        <ul><li>For backward compatibility the max-pods limit is set for secondary IP mode.</li><li>To fit more pods, give the kubelet a <code>max-pods</code> value and <code>--use-max-pods=false</code> in the node user data. The EKS user guide has example user data.</li><li>The <code>max-pods-calculator.sh</code> script can work out the value for an instance type with prefix delegation on.</li><li>It helps most with custom networking, where the primary ENI is not used for pods. Nearly every Nitro instance type can still attach more IPs.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">14.2</span><span class="m-title">When to avoid it</span><span class="m-sum">Avoid prefix mode if the subnet is badly fragmented and lacks free space for <code>/28</code> prefixes. A busy subnet with scattered secondary IPs can make prefix attachment fail.</span></summary>
+        <ul><li>A new subnet with a prefix reservation avoids this.</li><li>In prefix mode, pods share the worker nodes&#x27; security group. If apps with different network security needs share nodes for compliance, consider security groups for pods.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">14.3</span><span class="m-title">Keep instance types alike in a node group</span><span class="m-sum">A node group can mix instance types, but the lowest max pod count of any type in the group applies to every node in it.</span></summary>
+        <ul><li>Use similar instance types in a node group so nodes are used fully.</li><li>With Karpenter, set <code>node.kubernetes.io/instance-type</code> in the requirements of the provisioner API.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">14.4</span><span class="m-title"><code>WARM_PREFIX_TARGET</code> to save IPv4</span><span class="m-sum">The install manifest sets <code>WARM_PREFIX_TARGET</code> to 1. In most cases that recommended value balances fast pod launches with few unused IPs.</span></summary>
+        <ul><li>To save more IPv4 per node, use <code>WARM_IP_TARGET</code> and <code>MINIMUM_IP_TARGET</code>, which override it.</li><li>A <code>WARM_IP_TARGET</code> under 16 stops the CNI from keeping a whole spare prefix attached.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">14.5</span><span class="m-title">New prefixes beat new ENIs</span><span class="m-sum">Adding a prefix to an existing ENI is a faster EC2 API call than creating and attaching a new ENI. It is quicker and still careful with IPv4.</span></summary>
+        <ul><li>A prefix usually attaches in under a second; a new ENI can take up to 10 seconds.</li><li>In prefix mode most nodes need only one ENI.</li><li>If you can live with up to 15 unused IPs per node in the worst case, AWS strongly recommends prefix mode.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">14.6</span><span class="m-title">Reserve subnet space for prefixes</span><span class="m-sum">EC2 needs a contiguous block of the subnet for each <code>/28</code> prefix. In a fragmented subnet the attachment can fail with an <code>InsufficientCidrBlocks</code> error in the CNI logs.</span></summary>
+        <ul><li>VPC subnet CIDR reservations set aside space in a subnet for prefixes only.</li><li>The CNI then gets its prefixes from the reserved space automatically.</li><li>AWS recommends a new subnet with space reserved for prefixes and prefix mode on for its nodes.</li><li>If that subnet holds only pods of this cluster with prefix mode on, you can skip the reservation.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">14.7</span><span class="m-title">Do not downgrade the CNI</span><span class="m-sum">Prefix mode works with VPC CNI 1.9.0 and later.</span></summary>
+        <ul><li>Once it is on and ENIs have prefixes, never take the add-on below 1.9.0.</li><li>If you decide to downgrade anyway, you must delete and recreate the nodes.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">14.8</span><span class="m-title">Replace every node to switch</span><span class="m-sum">AWS highly recommends new node groups, not a rolling replacement of the current nodes.</span></summary>
+        <ul><li>Cordon and drain all current nodes to evict pods safely.</li><li>Use Pod Disruption Budgets for critical production workloads to avoid outages.</li><li>Pods on the new nodes get IPs from prefixes.</li><li>Once the pods run, delete the old nodes and node groups. Managed node groups have their own delete steps.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="prefix-mode-win" data-stop data-c="#FFB3CF" data-icon="nodes" data-title="Prefix mode on Windows: how it works" data-say="A Windows node has only one ENI, so single IPs per slot cap its pods early." data-say2="Prefix delegation fills each slot with 16 addresses instead." style="--c:#FFB3CF">
+    <div class="blog-head">
+      <h2>Prefix mode on Windows: how it works</h2>
+      <p>Why Windows nodes run short of pod IPs, how to turn on prefix delegation, and how the warm pool works. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/prefix-mode-win.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">15.1</span><span class="m-title">One ENI per Windows host</span><span class="m-sum">By default the VPC resource controller gives each Windows pod a secondary IP, a VPC-routable address from the host&#x27;s subnet.</span></summary>
+        <ul><li>On Linux each attached ENI has several slots, each holding a secondary IP or a <code>/28</code> prefix.</li><li>Windows hosts support only one ENI and its slots.</li><li>With secondary IPs only, that can cap pods on a Windows host even when plenty of IPs are free.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">15.2</span><span class="m-title">Turning on prefix delegation</span><span class="m-sum">To fit more pods, especially on smaller instances, turn on prefix delegation. ENI slots then get <code>/28</code> IPv4 prefixes, not secondary IPs.</span></summary>
+        <ul><li>Add <code>enable-windows-prefix-delegation: "true"</code> to the <code>amazon-vpc-cni</code> config map.</li><li>That is the same config map where <code>enable-windows-ipam: "true"</code> turns on Windows support.</li><li>The EKS user guide has the steps.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">15.3</span><span class="m-title">Slots and addresses</span><span class="m-sum">The instance type and size set the slots per interface, and each prefix uses one slot.</span></summary>
+        <ul><li>A <code>c5.large</code> has <code>10</code> slots per interface. The interface&#x27;s primary IP always takes the first, leaving 9.</li><li>With prefixes in those 9 slots, the node supports 144 IPs (9 &#xD7; 16).</li><li>With secondary IPs in them, it supports only 9.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">15.4</span><span class="m-title">The warm pool</span><span class="m-sum">When a node starts, the VPC Resource Controller puts one or more prefixes on the primary ENI and keeps a warm pool of IPs. Settings in the <code>amazon-vpc-cni</code> config map size it.</span></summary>
+        <ul><li><code>warm-prefix-target</code>: prefixes to hold beyond what is in use.</li><li><code>warm-ip-target</code>: IPs to hold beyond what is in use.</li><li><code>minimum-ip-target</code>: the fewest IPs available at any time.</li><li>If set, <code>warm-ip-target</code> or <code>minimum-ip-target</code> override <code>warm-prefix-target</code>.</li><li>For a new pod, the controller first tries an IPv4 address from the node&#x27;s current prefixes. If none is free, it asks for a new prefix, as long as the subnet has room.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="prefix-mode-win--recommendations" data-stop data-c="#FFB3CF" data-icon="nodes" data-title="Prefix mode on Windows: recommendations" data-say="Turn on prefix delegation for Windows pod density, and keep a whole node in one mode." data-say2="Switch modes by moving pods to new nodes, not by flipping a running node." style="--c:#FFB3CF">
+    <div class="blog-head">
+      <h2>Prefix mode on Windows: recommendations</h2>
+      <p>When to use it, tuning, subnet reservations, switching modes and debugging. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/prefix-mode-win.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">16.1</span><span class="m-title">When to use it, and when not</span><span class="m-sum">Use prefix delegation when Windows nodes hit pod density limits. First check the subnets have contiguous free blocks for <code>/28</code> prefixes.</span></summary>
+        <ul><li>Windows nodes default to <code>max-pods</code> of <code>110</code>, enough for most instance types.</li><li>To change it, add <code>-KubeletExtraArgs &#x27;--max-pods=example-value&#x27;</code> to the bootstrap command in the user data.</li><li>Avoid prefix mode in a badly fragmented subnet without room for <code>/28</code> prefixes. A new subnet with a prefix reservation avoids the problem.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">16.2</span><span class="m-title">Tune the settings to save IPv4</span><span class="m-sum"><code>warm-prefix-target</code>, <code>warm-ip-target</code> and <code>minimum-ip-target</code> tune how prefixes scale ahead of time and on demand.</span></summary>
+        <ul><li>The defaults are <code>warm-ip-target: "1"</code> and <code>minimum-ip-target: "3"</code>.</li><li>Tuning them trades saving IPs against lower pod latency from IP assignment.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">16.3</span><span class="m-title">Reserve subnet space</span><span class="m-sum">Each <code>/28</code> prefix must be a contiguous block. In a fragmented subnet the attachment can fail, and the node shows an <code>InsufficientCidrBlocks</code> event.</span></summary>
+        <ul><li>VPC subnet CIDR reservations keep space for prefixes only. Reserved IPs are not given to other resources, so the VPC Resource Controller can find prefixes.</li><li>AWS recommends a new subnet with reserved space and prefix mode on for its nodes.</li><li>If the subnet holds only this cluster&#x27;s prefix-mode pods, you can skip the reservation.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">16.4</span><span class="m-title">Replace nodes to switch modes</span><span class="m-sum">Going from secondary IP mode to prefix delegation, or back, AWS highly recommends new node groups over a rolling replacement.</span></summary>
+        <ul><li><strong>Self-managed</strong>: add capacity so new nodes can take the workloads, turn the feature on or off, cordon and drain the old nodes, then delete them once pods run.</li><li>Use Pod Disruption Budgets on critical production workloads while you drain.</li><li><strong>Managed node groups</strong>: turn the feature on or off, then update the node group. EKS runs similar steps for you.</li><li>Pods on new nodes get IPv4 addresses from the ENI&#x27;s prefixes.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">16.5</span><span class="m-title">Keep a node in one mode</span><span class="m-sum">Avoid running Windows pods in both modes on a node at the same time. It can happen when you switch modes with workloads running.</span></summary>
+        <ul><li>Running pods are fine, but the node&#x27;s reported IP capacity can be wrong.</li><li>Example: a t3.xlarge has 14 slots for secondary IPv4 addresses, and 10 pods use 10 of them.</li><li>After you turn on prefix delegation, the API server is told the capacity of all 14 slots at 16 addresses each. The real capacity is the 4 free slots, 64 addresses.</li><li>Running more pods than there are real addresses can then cause problems.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">16.6</span><span class="m-title">What happens to IPs when you switch</span><span class="m-sum">With the migration steps above, pods keep running normally while you switch.</span></summary>
+        <ul><li><strong>To prefix mode</strong>: running pods keep their secondary IPs. Free slots get prefixes. A slot and its IP are freed when its pod ends.</li><li><strong>Back to secondary IPs</strong>: a prefix is freed once no pod holds any IP in it, and kept until then.</li><li>The VPC resource controller&#x27;s troubleshooting guide on GitHub helps debug prefix delegation problems on Windows.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="sgpp" data-stop data-c="#FFC777" data-icon="wrench" data-title="Security groups per pod: how they work" data-say="By default every pod on a node shares the node&#x27;s security groups, which is too coarse." data-say2="Security groups for pods give a pod its own groups through a branch network interface." style="--c:#FFC777">
+    <div class="blog-head">
+      <h2>Security groups per pod: how they work</h2>
+      <p>Why node-wide security groups are too coarse, how trunk and branch interfaces work, and the two enforcing modes. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/sgpp.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">17.1</span><span class="m-title">The default is too coarse</span><span class="m-sum">A security group is a virtual firewall for inbound and outbound traffic. By default the VPC CNI uses the primary ENI&#x27;s groups, and every ENI on the instance gets the same ones.</span></summary>
+        <ul><li>So every pod on a node has the node&#x27;s security groups.</li><li>If an RDS database lets in the node security group, every app pod on those nodes can reach it.</li><li>Security groups for pods split workloads at the network level, which is a key part of defence in depth.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">17.2</span><span class="m-title">What you gain</span><span class="m-sum">Apps with different network security needs can share the same nodes, so compute is used better.</span></summary>
+        <ul><li>You define rules such as pod to pod and pod to AWS services in one place, as EC2 security groups.</li><li>You apply them to workloads with Kubernetes native APIs.</li><li>In the RDS example, only the pod with the right group can reach the database.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">17.3</span><span class="m-title">Trunk and branch interfaces</span><span class="m-sum">Set <code>ENABLE_POD_ENI=true</code> on the VPC CNI. The VPC Resource Controller, which EKS runs on the control plane, then attaches a trunk interface called <code>aws-k8s-trunk-eni</code> to the node.</span></summary>
+        <ul><li>The trunk acts like a standard network interface on the instance.</li><li>Add the <code>AmazonEKSVPCResourceController</code> managed policy to the cluster role so it can manage trunks.</li><li>The controller also creates branch interfaces called <code>aws-k8s-branch-eni</code> on the trunk.</li><li>A <code>SecurityGroupPolicy</code> custom resource gives pods their security groups, and each such pod gets a branch interface.</li><li>Check the prerequisites in the EKS User Guide section on security groups for pods.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">17.4</span><span class="m-title">Pods per node</span><span class="m-sum">Branch interfaces come on top of the instance type&#x27;s limit for secondary IPs. Pods with security groups are not in the max-pods formula.</span></summary>
+        <ul><li>So raise max-pods, or accept fewer pods than the node could hold.</li><li>An m5.large can have up to 9 branch interfaces and up to 27 secondary IPs on its standard interfaces.</li><li>Its default max-pods is 29, and EKS counts pods with security groups towards that maximum.</li><li>The EKS user guide shows how to change max-pods.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">17.5</span><span class="m-title">With custom networking</span><span class="m-sum">Security groups for pods can be used together with custom networking.</span></summary>
+        <ul><li>A pod then uses the security group from security groups for pods, not the one in the ENIConfig.</li><li>So check carefully which group applies when custom networking is on.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">17.6</span><span class="m-title">The enforcing mode setting</span><span class="m-sum">VPC CNI 1.11 added <code>POD_SECURITY_GROUP_ENFORCING_MODE</code>. It decides which security groups apply to the pod and whether source NAT is on. It is strict or standard.</span></summary>
+        <ul><li><strong>Strict</strong> is the default and matches the earlier behaviour with <code>ENABLE_POD_ENI</code> set to <code>true</code>. Only the branch ENI groups apply, and source NAT is off.</li><li><strong>Standard</strong> applies the groups of both the primary ENI and the pod&#x27;s branch ENI. Traffic must pass both.</li><li>A mode change affects only new pods. Existing pods keep the mode they started with, so recycle them to change their traffic.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">17.7</span><span class="m-title">Strict mode isolates pod traffic</span><span class="m-sum">Use strict mode when pod traffic must be fully separate from the rest of the node&#x27;s traffic. Source NAT is off so the branch ENI&#x27;s outbound groups can be used.</span></summary>
+        <ul><li>All outbound traffic from the pod leaves the node into the VPC.</li><li>Even traffic between pods on the same node goes over the VPC.</li><li>That adds VPC traffic and limits node-based features. NodeLocal DNSCache does not work in strict mode.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">17.8</span><span class="m-title">When to use standard mode</span><span class="m-sum">Set <code>POD_SECURITY_GROUP_ENFORCING_MODE</code> to <code>standard</code> in three cases.</span></summary>
+        <ul><li><strong>Containers must see the client source IP.</strong> Standard mode lets NodePort and LoadBalancer services use instance targets with <code>externalTrafficPolicy</code> set to <code>Local</code>. That keeps the client IP and skips a second hop.</li><li><strong>Pods use NodeLocal DNSCache.</strong> It runs a DNS cache on each node as a DaemonSet, so pods with the highest DNS query rates get lower latency.</li><li><strong>You use network policy</strong> with pods that have security groups.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="sgpp--recommendations" data-stop data-c="#FFC777" data-icon="wrench" data-title="Security groups per pod: recommendations" data-say="Use pod security groups for traffic to AWS services, and network policies for traffic between pods." data-say2="Pods with security groups need private subnets, external SNAT for the internet, and a non-zero grace period." style="--c:#FFC777">
+    <div class="blog-head">
+      <h2>Security groups per pod: recommendations</h2>
+      <p>Probes, when to use pod security groups or network policies, what is not supported, load balancers, NAT, cleanup and Fargate. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/sgpp.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">18.1</span><span class="m-title">Turn off TCP early demux for probes</span><span class="m-sum">With liveness or readiness probes, turn off TCP early demux so the kubelet can reach pods on branch interfaces over TCP. This is only needed in strict mode.</span></summary>
+        <ul><li>Edit the DaemonSet with <code>kubectl edit daemonset aws-node -n kube-system</code>.</li><li>In the <code>initContainer</code> section, set <code>DISABLE_TCP_EARLY_DEMUX</code> to <code>true</code>.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">18.2</span><span class="m-title">Reuse the security groups you have</span><span class="m-sum">Security groups make it easy to limit access to VPC resources such as RDS databases or EC2 instances. Pod security groups let you reuse the groups you already built.</span></summary>
+        <ul><li>If security groups already act as your firewall for AWS services, apply them to pods through branch ENIs.</li><li>This fits well when you move apps from EC2 to EKS and limit their access to AWS services with security groups.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">18.3</span><span class="m-title">Security groups for AWS services, policies between pods</span><span class="m-sum">AWS strongly recommends pod security groups to limit access to AWS services outside the cluster, such as an RDS database in the VPC. Policy engines that use a CIDR or DNS name fit worse for AWS endpoints inside a VPC.</span></summary>
+        <ul><li>Kubernetes network policies control ingress and egress inside and outside the cluster, at OSI layers 3 and 4.</li><li>Use them for traffic between pods (East/West), and when an app depends on few AWS services. Egress rules by CIDR range can stand in for security groups.</li><li>EKS supports policy engines such as Calico and Cilium. None is installed by default.</li><li>Enterprise versions of these engines can filter by DNS hostname, which helps with resources outside AWS and with AWS services that do not support security groups.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">18.4</span><span class="m-title">Where it does not work</span><span class="m-sum">Windows nodes and non-Nitro instances do not support security groups for pods.</span></summary>
+        <ul><li>Instances must be tagged with <code>isTrunkingEnabled</code> to use them.</li><li>If your pods do not depend on AWS services inside or outside the VPC, control pod-to-pod access with network policies instead.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">18.5</span><span class="m-title">Tag one group for the load balancer controller</span><span class="m-sum">When a pod has several security groups, EKS recommends tagging one of them <code>kubernetes.io/cluster/$name</code> with shared or owned.</span></summary>
+        <ul><li>The tag lets the AWS Load Balancer Controller update that group&#x27;s rules to route traffic to the pods.</li><li>With only one group on the pod, the tag is optional.</li><li>Security group rules add up, so one tagged group is enough, and it helps you stay within the default security group quotas.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">18.6</span><span class="m-title">NAT and private subnets</span><span class="m-sum">Source NAT is off for outbound traffic from pods with security groups.</span></summary>
+        <ul><li>If those pods need the internet, run their nodes in private subnets with a NAT gateway or NAT instance.</li><li>Then turn on external SNAT in the CNI: set <code>AWS_VPC_K8S_CNI_EXTERNALSNAT</code> to <code>true</code> on <code>aws-node</code>.</li><li>Pods with security groups must run on nodes in private subnets. In public subnets they cannot reach the internet.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">18.7</span><span class="m-title">Keep the grace period above zero</span><span class="m-sum">Keep <code>terminationGracePeriodSeconds</code> in the pod spec above zero. The default is 30 seconds. The VPC CNI needs it to delete the pod network from the node.</span></summary>
+        <ul><li>At zero, the CNI does not remove the pod network from the host.</li><li>The branch ENI is then not cleaned up properly.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">18.8</span><span class="m-title">On Fargate</span><span class="m-sum">Pod security groups on Fargate work much as on EC2 nodes. Create the group before you name it in the SecurityGroupPolicy for the Fargate pod.</span></summary>
+        <ul><li>A Fargate pod with no SecurityGroupPolicy gets the cluster security group. The <code>describe-cluster</code> API returns its ID.</li><li>The simple option is to add the cluster group to the pod&#x27;s policy. Otherwise your group needs the minimum rules, which let Fargate pods reach kube-apiserver, the kubelet and CoreDNS.</li><li>Also add rules for traffic to and from other pods and VPC resources, and for pulling images from Amazon ECR or registries such as DockerHub.</li><li>The <code>fargate.amazonaws.com/pod-sg</code> annotation on the pod gives the ENI ID, and <code>aws ec2 describe-network-interfaces</code> shows its groups.</li><li>New groups only apply to Fargate pods that are deleted and recreated, for example with <code>kubectl rollout restart</code>.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="load-balancing" data-stop data-c="#FFE873" data-icon="cloud" data-title="Load balancing: choosing and creating load balancers" data-say="A Service of type LoadBalancer gets an NLB at layer 4; an Ingress gets an ALB at layer 7." data-say2="Create them with the AWS Load Balancer Controller, not the legacy in-tree controller." style="--c:#FFE873">
+    <div class="blog-head">
+      <h2>Load balancing: choosing and creating load balancers</h2>
+      <p>ALB or NLB, and which controller should create them. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/load-balancing.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">19.1</span><span class="m-title">What a load balancer does here</span><span class="m-sum">It takes incoming traffic and spreads it across the app&#x27;s targets in the cluster, which makes the app more resilient.</span></summary>
+        <ul><li>The AWS Load Balancer Controller creates and manages Elastic Load Balancers for the cluster.</li><li>A Service of type LoadBalancer gets a Network Load Balancer (NLB), which balances at layer 4 of the OSI model.</li><li>An Ingress gets an Application Load Balancer (ALB), which balances at layer 7.</li><li>ELB also offers Gateway and Classic Load Balancers. The guide covers only ALB and NLB, the two that matter most for EKS. Pick by what the workload needs.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">19.2</span><span class="m-title">ALB for HTTP and HTTPS</span><span class="m-sum">If the workload needs layer 7 balancing, the controller can create an ALB. The Ingress resource configures it, and it routes HTTP or HTTPS traffic to different pods.</span></summary>
+        <ul><li>You can change its routing algorithm.</li><li>The default is round robin. Least outstanding requests is the other option.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">19.3</span><span class="m-title">NLB for TCP, UDP and client IPs</span><span class="m-sum">An NLB works at layer 4, the transport layer.</span></summary>
+        <ul><li>It suits TCP and UDP workloads.</li><li>By default it keeps the client&#x27;s source IP when it passes traffic to the pod.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">19.4</span><span class="m-title">NLB when clients cannot use DNS</span><span class="m-sum">An NLB&#x27;s IPs are static and stay the same for its whole life.</span></summary>
+        <ul><li>Clients should use DNS to find a load balancer&#x27;s IPs.</li><li>If a client app cannot resolve DNS and only takes hard-coded IPs, an NLB fits better.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">19.5</span><span class="m-title">The legacy service controller</span><span class="m-sum">By default the in-tree Kubernetes Service Controller handles Services of type LoadBalancer. It is built into the AWS Cloud Provider, which acts as the cloud controller manager.</span></summary>
+        <ul><li>It is legacy and only gets critical bug fixes now.</li><li>It creates a Classic Load Balancer by default, or an NLB with the right annotation.</li><li>It does not support Ingress resources or IPv6.</li><li>Annotations on the Service manifest configure the load balancer, and this controller uses different annotations from the AWS Load Balancer Controller.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">19.6</span><span class="m-title">Use the AWS Load Balancer Controller</span><span class="m-sum">AWS recommends the AWS Load Balancer Controller to reconcile Service and Ingress resources in EKS clusters.</span></summary>
+        <ul><li>Use the right annotations in the Service or Ingress manifest so this controller, not the Service Controller, owns the reconciliation.</li><li>On EKS Auto Mode the controller is already there, with nothing to install.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="load-balancing--targets" data-stop data-c="#FFE873" data-icon="cloud" data-title="Load balancing: targets and health checks" data-say="Register pods directly as IP targets, so traffic skips the node hop and health checks see the real pod." data-say2="Keep load balancer health checks on as a second safety net outside Kubernetes." style="--c:#FFE873">
+    <div class="blog-head">
+      <h2>Load balancing: targets and health checks</h2>
+      <p>Instance targets against IP targets, and why load balancer health checks still matter. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/load-balancing.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">20.1</span><span class="m-title">Two target types</span><span class="m-sum">An ALB or NLB sends traffic to the targets in a target group. In EKS a target is either Instance or IP.</span></summary>
+        <ul><li>The choice changes what gets registered and how traffic reaches the pod.</li><li>By default the AWS Load Balancer Controller registers Instance targets: the node&#x27;s IP and NodePort.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">20.2</span><span class="m-title">Instance targets cost extra hops</span><span class="m-sum">Traffic goes to the node on its NodePort, through kube-proxy&#x27;s iptables rules, to the Service ClusterIP, and then to a pod the Service picks at random.</span></summary>
+        <ul><li>That pod may be on another node, maybe in another zone, which adds latency.</li><li>The health check reaches the node&#x27;s NodePort, not the pod, and takes the same path.</li><li>Troubleshooting is harder: you must match the packet on the node to the ClusterIP and then the pod to see its whole path.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">20.3</span><span class="m-title">Use IP targets</span><span class="m-sum">AWS recommends IP targets. Traffic goes straight from the load balancer to the pod.</span></summary>
+        <ul><li>The path skips the node hop and the ClusterIP. Latency from cross-zone forwarding goes, and so does iptables work on the nodes.</li><li>The pod answers the health check itself, so healthy or unhealthy is the pod&#x27;s real state.</li><li>Any packet capture tool shows the load balancer and the pod directly as source and destination.</li><li>For an ALB, add <code>alb.ingress.kubernetes.io/target-type: ip</code> to the Ingress manifest.</li><li>For an NLB, add <code>service.beta.kubernetes.io/aws-load-balancer-nlb-target-type: ip</code> to the Service manifest.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">20.4</span><span class="m-title">Keep load balancer health checks</span><span class="m-sum">Kubernetes has its own health checks, but AWS recommends ELB health checks as well. They work outside the Kubernetes control plane.</span></summary>
+        <ul><li>They keep watching the app during control plane disruptions, slow probe runs and network partitions between the kubelet and the pod.</li><li>For critical workloads they are a safety net that works beside the Kubernetes checks, not instead of them.</li><li>Set and tune them with annotations in the Service or Ingress manifest, which the Service Controller or the AWS Load Balancer Controller reconciles.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="load-balancing--lifecycle" data-stop data-c="#FFE873" data-icon="cloud" data-title="Load balancing: no dropped requests during updates" data-say="During a rollout, Kubernetes and the load balancer can briefly disagree about which pods are ready." data-say2="Probes, readiness gates, a PreStop sleep and a disruption budget close those gaps." style="--c:#FFE873">
+    <div class="blog-head">
+      <h2>Load balancing: no dropped requests during updates</h2>
+      <p>Keeping Kubernetes and the load balancer in step as pods start and stop. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/load-balancing.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">21.1</span><span class="m-title">The problem</span><span class="m-sum">An app must keep serving requests through an upgrade. The hard part is keeping the Kubernetes view of which pods are available in step with outside infrastructure such as load balancers.</span></summary>
+        <ul><li>The guide explains it with EndpointSlices, the recommended replacement for Endpoints. The difference does not matter here.</li><li>The AWS Load Balancer Controller reads Endpoints by default. Turn on EndpointSlices with its <code>enable-endpoint-slice</code> flag.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">21.2</span><span class="m-title">Health checks and readiness probes</span><span class="m-sum">By default the kubelet checks that a container&#x27;s main process runs, and restarts it if not. Probes can also catch a deadlocked process or an app that did not start.</span></summary>
+        <ul><li>Probes can use exec, grpc, httpGet or tcpSocket. Depending on the probe and its result, the container may be restarted.</li><li>A pod counts as Ready once all its containers run, even if the app cannot serve yet, for example while it loads data or config.</li><li>A readiness probe keeps the pod out of the EndpointSlice until the probe succeeds, and takes it out again if it later fails.</li><li>Set it per container in the pod manifest. The kubelet on each node runs it.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">21.3</span><span class="m-title">Pod readiness gates</span><span class="m-sum">The readiness probe has no outside input. That is fine for traffic between services, but the load balancer for north-south traffic also needs an up-to-date target list.</span></summary>
+        <ul><li>With IP targets, the AWS Load Balancer Controller watches for changes, as kube-proxy does, and registers pod IPs through the ELB API.</li><li>In a rolling update the EndpointSlice changes faster than the ELB registers new targets. For a short time requests can be dropped: Kubernetes sees new pods as ready while the ELB does not.</li><li>A readiness gate adds a condition before a pod is Ready. The controller marks the pod Ready only once its ELB target is registered and Healthy.</li><li>So a rollout does not end old pods until the new ones are Healthy on the ELB.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">21.4</span><span class="m-title">Shut down gracefully</span><span class="m-sum">On SIGTERM the app should start a clean shutdown: save data, close files and database connections, finish in-flight requests and exit in time.</span></summary>
+        <ul><li>Set the grace period long enough for the cleanup to finish.</li><li>If the app cannot handle SIGTERM, ignores it or never gets it, use a PreStop hook. It runs just before SIGTERM is sent and can do any work without changes to app code.</li><li>Whatever happens, at the end of the grace period the containers are killed with SIGKILL.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">21.5</span><span class="m-title">The race on pod deletion</span><span class="m-sum">On creation, the kubelet updates the pod IP first and the EndpointSlice follows. On deletion, the API server tells the kubelet and the EndpointSlice controller at the same moment.</span></summary>
+        <ul><li>So the container may get SIGKILL well before kube-proxy on every node updates its iptables rules.</li><li>An app that drops in-flight work on SIGTERM gives clients 50x errors.</li><li>An app that finishes its in-flight work still gets new requests during the grace period, because iptables may not be updated yet. Connections made after SIGTERM are cut when SIGKILL arrives.</li><li>A longer grace period may help, but the right length is hard to guess. The most workable fix is a PreStop hook, such as <code>sleep 10</code>, that holds SIGTERM until iptables is updated.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">21.6</span><span class="m-title">The same race at the load balancer</span><span class="m-sum">With IP targets, the AWS Load Balancer Controller watches the EndpointSlice and deregisters the pod IP through the ELB API. Under load on either API this can lag far behind SIGTERM.</span></summary>
+        <ul><li>Once deregistration starts, the ELB stops sending new requests to the target.</li><li>It then waits out a deregistration delay, 300 seconds by default, while the target is <code>draining</code>.</li><li>When the delay ends, any requests still in flight to that target are dropped.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">21.7</span><span class="m-title">Use a Pod Disruption Budget</span><span class="m-sum">A PDB limits how many pods of a replicated app can be down at once from voluntary disruptions. It keeps a minimum number or share of a Deployment or StatefulSet running.</span></summary>
+        <ul><li>For example, a quorum app keeps enough replicas for quorum, or a web front end keeps a set share serving.</li><li>It protects against node drains and Deployment rollouts.</li><li>It does not protect against involuntary disruptions, such as a node OS failure or lost network.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">21.8</span><span class="m-title">The order of events</span><span class="m-sum">The guide&#x27;s appendix lists what happens as a pod starts and as it is deleted.</span></summary>
+        <ul><li><strong>Creation</strong>: the pod is created, kube-scheduler picks a node, the kubelet starts the containers and sets the pod Ready, the EndpointSlice controller adds the pod IP and port, and kube-proxy updates iptables on each node.</li><li><strong>Deletion</strong>: the API server sets <code>deletionTimestamp</code> and starts a grace period, 30 seconds by default (<code>terminationGracePeriodSeconds</code>).</li><li>The kubelet sends SIGTERM to PID 1 in each container. At the same time the EndpointSlice controller marks the endpoint terminating, and kube-proxy stops sending traffic to it.</li><li>When the grace period ends, the kubelet sends SIGKILL. The endpoint is removed, then the API server deletes the pod object.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="monitoring_eks_workloads_for_network_performance_issues" data-stop data-c="#A6DCF7" data-icon="chat" data-title="Watching for network performance problems: what to watch" data-say="Each instance has network allowances, and going over one drops or queues packets quietly." data-say2="The ENA driver counts those drops, so you can see DNS throttling and connection limits." style="--c:#A6DCF7">
+    <div class="blog-head">
+      <h2>Watching for network performance problems: what to watch</h2>
+      <p>DNS throttling, connection tracking and the other instance network allowance metrics. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/monitoring_eks_workloads_for_network_performance_issues.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">22.1</span><span class="m-title">DNS throttling</span><span class="m-sum">DNS-heavy workloads can see CoreDNS fail now and then because DNS is throttled. Apps may then get occasional <code>UnknownHostException</code> errors.</span></summary>
+        <ul><li>The CoreDNS Deployment has an anti-affinity rule that keeps replicas on different nodes.</li><li>So each replica&#x27;s traffic goes through a different ENI, and each ENI carries fewer DNS queries.</li><li>If queries hit the limit of 1024 packets per second, add CoreDNS replicas or use NodeLocal DNSCache.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">22.2</span><span class="m-title">Why it is hard to see</span><span class="m-sum">Packets drop within seconds, so the pattern is tricky to catch.</span></summary>
+        <ul><li>DNS queries are throttled at the ENI, so the throttled ones never show in query logs.</li><li>Flow logs miss some traffic, such as instances talking to the Amazon DNS server. Traffic to your own DNS server is all logged.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">22.3</span><span class="m-title">The link-local allowance metric</span><span class="m-sum">The easy way to spot DNS throttling on nodes is <code>linklocal_allowance_exceeded</code>. It counts packets dropped because traffic to local proxy services went over the interface&#x27;s packets-per-second limit.</span></summary>
+        <ul><li>It affects the DNS service, the Instance Metadata Service and the Amazon Time Sync Service.</li><li>Rather than watch it live, you can stream it to Amazon Managed Service for Prometheus and chart it in Amazon Managed Grafana.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">22.4</span><span class="m-title">Connection tracking</span><span class="m-sum"><code>conntrack_allowance_available</code> and <code>conntrack_allowance_exceeded</code> also help track CoreDNS throttling and query delays. The tracked connections allowance differs by instance.</span></summary>
+        <ul><li>Going over bandwidth or packets-per-second allowances mostly just slows TCP flows, because TCP congestion control resends lost packets.</li><li>Going over the tracked connections allowance is worse: no new connections open until some old ones close.</li><li><code>conntrack_allowance_available</code> is how many more tracked connections the instance can open before it hits that limit. It works on Nitro-based instances only.</li><li><code>conntrack_allowance_exceeded</code> counts packets dropped because the limit was hit and new connections could not open.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">22.5</span><span class="m-title">Bandwidth and packet rate</span><span class="m-sum">Three more metrics count packets queued or dropped when the instance goes over a limit. Each should ideally be zero.</span></summary>
+        <ul><li><code>bw_in_allowance_exceeded</code>: total inbound bandwidth went over the instance&#x27;s maximum.</li><li><code>bw_out_allowance_exceeded</code>: total outbound bandwidth went over it.</li><li><code>pps_allowance_exceeded</code>: packets per second, both ways, went over it.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="monitoring_eks_workloads_for_network_performance_issues--setup" data-stop data-c="#A6DCF7" data-icon="chat" data-title="Watching for network performance problems: collecting and alerting" data-say="Export the ethtool counters from each node, store them in Amazon Managed Service for Prometheus, and alert on them." data-say2="A Grafana dashboard that stays at zero means no packets were dropped." style="--c:#A6DCF7">
+    <div class="blog-head">
+      <h2>Watching for network performance problems: collecting and alerting</h2>
+      <p>The guide&#x27;s walk-through from node metrics to alerts and dashboards. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/monitoring_eks_workloads_for_network_performance_issues.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">23.1</span><span class="m-title">Where the numbers come from</span><span class="m-sum">The Elastic Network Adapter (ENA) driver publishes these metrics on instances where they are turned on. The CloudWatch agent can send them all to CloudWatch.</span></summary>
+        <ul><li>The guide&#x27;s own path stores them in Amazon Managed Service for Prometheus (AMP) and charts them in Amazon Managed Grafana.</li><li>You need <code>ethtool</code> on the nodes, an AMP workspace and an Amazon Managed Grafana workspace.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">23.2</span><span class="m-title">Export them with Node Exporter</span><span class="m-sum">A collector must gather the ethtool metrics and expose them in Prometheus format.</span></summary>
+        <ul><li>Add the <code>prometheus-community</code> Helm repository.</li><li>Install the <code>prometheus-node-exporter</code> chart with the ethtool collector on (<code>--collector.ethtool</code>), plus device and metric filters and Prometheus scrape annotations on port 9100.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">23.3</span><span class="m-title">Store them with the ADOT collector</span><span class="m-sum">The AWS Distro for OpenTelemetry (ADOT) collector scrapes the exporter and writes to AMP. Each cluster with ADOT needs an IAM role that lets it store metrics there.</span></summary>
+        <ul><li>Create it with IRSA: an <code>adot-collector</code> service account made by <code>eksctl create iamserviceaccount</code>.</li><li>Attach <code>AmazonPrometheusRemoteWriteAccess</code>, <code>AWSXrayWriteOnlyAccess</code> and <code>CloudWatchAgentServerPolicy</code>.</li><li>Download the sample <code>collector-config-amp.yaml</code>. Its default mode is deployment, which runs the collector like a standalone app.</li><li>Set the mode, service account, remote write endpoint, Region and name, then apply it.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">23.4</span><span class="m-title">Alert through Amazon SNS</span><span class="m-sum">The alert manager in AMP can send critical alerts to an Amazon SNS topic. The guide sets up the rules with the ACK controller for AMP, installed by Helm.</span></summary>
+        <ul><li>A <code>RuleGroupsNamespace</code> resource holds a recording rule and an alert for each metric: packets per second, bandwidth in and out, conntrack and link-local.</li><li>Each alert fires as critical when the metric&#x27;s rate over 30 seconds on <code>eth0</code> is above zero.</li><li>An <code>AlertManagerDefinition</code> resource routes alerts to your SNS topic ARN in your Region.</li><li>Fill in your workspace ID, and make sure the workspace may send messages to SNS.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">23.5</span><span class="m-title">Chart them in Grafana</span><span class="m-sum">Add AMP as a data source in Amazon Managed Grafana, then explore the ethtool metrics and build dashboards.</span></summary>
+        <ul><li>For example, chart the 30-second rate of the <code>linklocal_allowance_exceeded</code> counter on <code>eth0</code>. A value of zero means no packets were dropped.</li><li>Build the same for <code>conntrack_allowance_exceeded</code>. It also shows in CloudWatch if you run the CloudWatch agent.</li><li>On Nitro instances, chart <code>conntrack_allowance_available</code> to watch connections before they run out.</li><li>Grafana alerts can also notify Slack, SNS, PagerDuty and others.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="nftables" data-stop data-c="#BDEBA3" data-icon="wrench" data-title="Moving from iptables to nftables" data-say="In iptables mode, kube-proxy slows down as the number of services grows." data-say2="nftables mode keeps packet handling time almost flat, but you have to turn it on." style="--c:#BDEBA3">
+    <div class="blog-head">
+      <h2>Moving from iptables to nftables</h2>
+      <p>Why to run kube-proxy in nftables mode, what it needs, how to turn it on, and which versions to use. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/nftables.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">24.1</span><span class="m-title">The problem with iptables mode</span><span class="m-sum">Large clusters with more than 1,000 services that run kube-proxy in iptables mode often see network latency. nftables mode fixes it.</span></summary>
+        <ul><li>iptables mode checks its filter rules one by one for the first packet of every connection.</li><li>It installs one rule per Service, so processing time is O(n) and grows with the number of services.</li><li>nftables, the successor to iptables, uses verdict maps to send packets on in roughly O(1) time, whatever the cluster size.</li><li>Latency per packet stays almost flat even with tens of thousands of services.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">24.2</span><span class="m-title">Status and behaviour</span><span class="m-sum">The nftables backend is generally available since Kubernetes 1.33. It was alpha in 1.29 and beta in 1.31.</span></summary>
+        <ul><li>iptables is still the default mode, for compatibility, so you must opt in.</li><li>Unlike the IPVS backend, which was built as a load balancer, nftables has no scheduling algorithms to choose, such as round robin or least connections.</li><li>When a Service has several pods behind it, nftables picks one at random.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">24.3</span><span class="m-title">What it needs</span><span class="m-sum">Worker nodes need <strong>Linux kernel 5.13 or later</strong>. Amazon Linux 2023 and current Ubuntu versions meet that.</span></summary>
+        <ul><li>kube-proxy writes nftables rules straight through the kernel&#x27;s netfilter subsystem, so no extra userspace package such as <code>ipvsadm</code> or kernel module loading is needed.</li><li>Not every network plugin supports nftables mode. Check your CNI&#x27;s docs first.</li><li>The Amazon VPC CNI supports it from version <code>v1.23.0</code>.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">24.4</span><span class="m-title">Turning it on</span><span class="m-sum">Set the kube-proxy <code>mode</code> to <code>nftables</code>. The change is disruptive, so do it off-hours or when you first create the cluster.</span></summary>
+        <ul><li>With the kube-proxy EKS add-on on Kubernetes 1.33 or later, run <code>aws eks update-addon</code> with <code>--configuration-values &#x27;{"mode": "nftables"}&#x27;</code> and <code>--resolve-conflicts OVERWRITE</code>.</li><li>Or edit the <code>kube-proxy-config</code> ConfigMap in <code>kube-system</code> and change <code>mode</code> from its default, <code>iptables</code>, to <code>nftables</code>.</li><li>If nodes joined the cluster before the change, restart the DaemonSet with <code>kubectl -n kube-system rollout restart ds kube-proxy</code>.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">24.5</span><span class="m-title">Use kube-proxy 1.36 and a recent kernel</span><span class="m-sum">nftables mode is GA from <code>v1.33</code>, but AWS recommends it only from <code>v1.36</code>.</span></summary>
+        <ul><li>kube-proxy v1.36.0 builds nftables maps and rules with far fewer chains and <code>jump</code>/<code>goto</code> rules, so rules sync much faster at scale.</li><li>This matters most with many endpoints, the pods behind Services. Before v1.36.0, hundreds of thousands of endpoints can mean very slow syncs and CPU soft lockups, because the kernel checks the chains and jumps for loops.</li><li>The kernel side of the fix is in Linux <code>6.18</code> and is being backported to some older stable kernels. Older kernels can still sync slowly and lock up.</li><li>For large clusters, run a recent kernel with kube-proxy v1.36.0 or later.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <footer class="wrap" id="contact" data-stop data-c="#FFB3CF" data-icon="mail" data-title="End of the road" data-say="Thanks for making it this far. If any of this helped you, drop me a line at morteza.kiadi@gmail.com." data-say2="More of my work is on my about-me page.">
+    <div class="foot">
+      <div>
+        <h2>Let's talk</h2>
+        <p>If you're working on agents, LLM infrastructure or Kubernetes, I'd like to hear about it. Email is the best way to reach me: <a href="mailto:morteza.kiadi@gmail.com">morteza.kiadi@gmail.com</a>.</p>
+      </div>
+      <a class="note" href="https://mortezakiadi.github.io/aboutme/">
+        <span class="note-title">More of my work</span>
+        <span class="note-body">AI research notes, Kubernetes deep dives and platform designs.</span>
+        <span class="note-cta">Visit my page</span>
+      </a>
+    </div>
+    <p class="fine">Morteza Kiadi, 2026. A summary in my own words of the <a href="https://docs.aws.amazon.com/eks/latest/best-practices/introduction.html">AWS Amazon EKS Best Practices Guide</a>. The source for this site lives in the <a href="https://github.com/mortezakiadi/EKS-Best-Practice">EKS-Best-Practice repo</a>.</p>
+  </footer>
+</main>
+
+<div class="triplog off" aria-live="polite"><span class="face tl-face" aria-hidden="true"><img src="../assets/avatar.png" width="360" height="360" alt=""><img class="blink" src="../assets/avatar-blink.png" width="360" height="360" alt=""></span><span class="tl-num"></span><span class="tl-title"></span><span class="tl-body"></span></div>
+<script src="../assets/road.js"></script>
+
+<script>
+  // Open all and Close all buttons for each branch
+  document.querySelectorAll(".tree-tools").forEach(function (t) {
+    var list = t.nextElementSibling;
+    t.querySelector("[data-open]").onclick = function () { list.querySelectorAll("details").forEach(function (d) { d.open = true; }); };
+    t.querySelector("[data-close]").onclick = function () { list.querySelectorAll("details").forEach(function (d) { d.open = false; }); };
+  });
+</script>
+</body>
+</html>
