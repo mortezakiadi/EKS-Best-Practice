@@ -16,6 +16,7 @@ A plain-words summary of the [AWS Amazon EKS Best Practices Guide](https://docs.
 | [Networking](networking/index.html) | 12 | VPC and subnets, the VPC CNI, IP exhaustion, IPv6, custom networking, prefix mode, security groups per pod, load balancing, monitoring and nftables |
 | [Scalability](scalability/index.html) | 10 | Scaling the control plane, data plane, cluster services and workloads, scaling theory, control plane monitoring, node efficiency, upstream SLOs and known limits |
 | [Cluster upgrades](cluster-upgrades/index.html) | 2 | Upgrading a cluster and rolling a version back |
+| [Cost optimization](cost-optimization/index.html) | 7 | The cost framework, knowing what you spend, and compute, network, storage and observability cost |
 
 ## How it is built
 
