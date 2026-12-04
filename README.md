@@ -14,6 +14,7 @@ A plain-words summary of the [AWS Amazon EKS Best Practices Guide](https://docs.
 | [Cluster autoscaling](cluster-autoscaling/index.html) | 4 | How nodes are added and removed: EKS Auto Mode, Karpenter and Cluster Autoscaler |
 | [Reliability](reliability/index.html) | 4 | Reliable applications, the control plane and the data plane |
 | [Networking](networking/index.html) | 12 | VPC and subnets, the VPC CNI, IP exhaustion, IPv6, custom networking, prefix mode, security groups per pod, load balancing, monitoring and nftables |
+| [Scalability](scalability/index.html) | 10 | Scaling the control plane, data plane, cluster services and workloads, scaling theory, control plane monitoring, node efficiency, upstream SLOs and known limits |
 
 ## How it is built
 
