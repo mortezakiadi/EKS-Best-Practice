@@ -613,7 +613,7 @@
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">17.2</span><span class="m-title">What you gain</span><span class="m-sum">Apps with different network security needs can share the same nodes, so compute is used better.</span></summary>
-        <ul><li>You define rules such as pod to pod and pod to AWS services in one place, as EC2 security groups.</li><li>You apply them to workloads with Kubernetes native APIs.</li><li>In the RDS example, only the pod with the right group can reach the database.</li></ul>
+        <ul><li>You define rules such as pod to pod and pod to AWS services in one place, as EC2 security groups.</li><li>You apply them to workloads with Kubernetes native APIs.</li><li>In the RDS example, the pod with its own security group can now reach the database.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">17.3</span><span class="m-title">Trunk and branch interfaces</span><span class="m-sum">Set <code>ENABLE_POD_ENI=true</code> on the VPC CNI. The VPC Resource Controller, which EKS runs on the control plane, then attaches a trunk interface called <code>aws-k8s-trunk-eni</code> to the node.</span></summary>
