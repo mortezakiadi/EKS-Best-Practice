@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hybrid nodes | Amazon EKS best practices</title>
+<meta name="description" content="A plain-words summary of the Hybrid nodes chapter of the AWS Amazon EKS Best Practices Guide.">
+<meta property="og:title" content="Amazon EKS best practices">
+<meta property="og:description" content="A plain-words summary of the AWS Amazon EKS Best Practices Guide, one page per chapter.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#F5F7F9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='4' width='24' height='24' fill='%23FFE873' transform='rotate(-7 16 16)'/%3E%3Cpath d='M9 13h13M9 18h9' stroke='%231F2A4D' stroke-width='2' stroke-linecap='round' transform='rotate(-7 16 16)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+
+<main>
+  <nav class="wrap menu" aria-label="Site">
+    <a href="../index.html">All chapters</a>
+    <a href="https://mortezakiadi.github.io/aboutme/">About me</a>
+    <a href="https://github.com/mortezakiadi/EKS-Best-Practice">Source on GitHub</a>
+    <a href="#contact">Contact me</a>
+  </nav>
+
+  <header class="wrap hero page-hero">
+    <div>
+      <a class="back" href="../index.html">&larr; Back to EKS best practices</a>
+      <h1>EKS best practices: Hybrid nodes</h1>
+      <svg class="underline" viewBox="0 0 400 22" aria-hidden="true">
+        <path class="draw" pathLength="1" style="--d:.15s" d="M4 13 C 70 6, 150 17, 230 10 S 350 5, 396 11"/>
+      </svg>
+      <p class="lede">A summary, in my own words, of the Hybrid nodes chapter of the <a href="https://docs.aws.amazon.com/eks/latest/best-practices/introduction.html">AWS Amazon EKS Best Practices Guide</a>. Each branch is one page of the guide and links back to it. Click a line to see the details.</p>
+    </div>
+  </header>
+
+  <section class="wrap blog" id="hybrid" data-stop data-c="#A6DCF7" data-icon="doc" data-title="Hybrid nodes overview" data-say="This part of the guide is about running EKS in your own data centers or at the edge." data-say2="Its published guide so far is about hybrid nodes and network disconnections." style="--c:#A6DCF7">
+    <div class="blog-head">
+      <h2>Hybrid nodes overview</h2>
+      <p>What the hybrid part of the guide covers. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/hybrid.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">1.1</span><span class="m-title">Scope</span><span class="m-sum">This part covers running EKS on-premises or at the edge, with EKS Hybrid Nodes or EKS Anywhere.</span></summary>
+        <ul><li>So far its published guide is about EKS Hybrid Nodes and network disconnections.</li><li>The branches below follow that guide.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="hybrid-nodes-network-disconnections" data-stop data-c="#BDEBA3" data-icon="net" data-title="When the network drops" data-say="With hybrid nodes, the control plane is in AWS and the nodes are in your site." data-say2="So the big question is what happens when the link between them breaks." style="--c:#BDEBA3">
+    <div class="blog-head">
+      <h2>When the network drops</h2>
+      <p>What a stretched cluster is, and what the disconnection guide covers. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/hybrid-nodes-network-disconnections.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">2.1</span><span class="m-title">A stretched cluster</span><span class="m-sum">With EKS Hybrid Nodes, only the nodes are on-premises. The Kubernetes control plane stays in an AWS Region.</span></summary>
+        <ul><li>This makes a stretched, or extended, cluster.</li><li>People used to fully local clusters often ask what happens when the nodes lose the control plane.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">2.2</span><span class="m-title">Test your own apps</span><span class="m-sum">Each app can behave differently through a disconnection, so test yours.</span></summary>
+        <ul><li>The aws-samples/eks-hybrid-examples GitHub repo has test setups, steps and results to reuse.</li><li>It also details the tests behind the behaviour this guide describes.</li><li>The next branches cover stability, pod failover, app traffic and host credentials.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="hybrid-nodes-network-disconnection-best-practices" data-stop data-c="#FFB3CF" data-icon="net" data-title="Staying up through disconnections" data-say="Use redundant links, label zones, and watch the connection." data-say2="Then check your apps, your AWS dependencies and how pods fail over when the link is down." style="--c:#FFB3CF">
+    <div class="blog-head">
+      <h2>Staying up through disconnections</h2>
+      <p>Redundant links, zones, monitoring, local tools, app traffic, AWS dependencies and pod failover tuning. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/hybrid-nodes-network-disconnection-best-practices.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">3.1</span><span class="m-title">Redundant networking</span><span class="m-sum">The best way to avoid disconnections is redundant, resilient links between your site and AWS.</span></summary>
+        <ul><li>See the AWS Direct Connect Resiliency Toolkit and the Site-to-Site VPN docs on redundant connections.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.2</span><span class="m-title">Spread apps and label zones</span><span class="m-sum">Plan for your failure domains. Kubernetes can keep replicas across node, zone and regional domains.</span></summary>
+        <ul><li>Stateless apps can run many replicas. Use node selectors and topology spread constraints to spread them.</li><li>If every node in a zone is unreachable, Kubernetes cancels pod evictions for that zone.</li><li>Give each node a zone that matches its data center or location.</li><li>Hybrid nodes have no cloud-controller-manager to set the zone. Pass <code>--node-labels=topology.kubernetes.io/zone=dc1</code> in the kubelet flags of the <code>nodeadm</code> NodeConfig.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.3</span><span class="m-title">Watch the network</span><span class="m-sum">Direct Connect and Site-to-Site VPN give you CloudWatch alarms, logs and metrics for the link.</span></summary>
+        <ul><li>Alarm on <code>NodeNotReady</code> events from the node-lifecycle-controller. Turn on Controller Manager logs and add a CloudWatch metric filter for the node status change message with status NodeNotReady.</li><li>Alarm when Transit Gateway <code>BytesIn</code> and <code>BytesOut</code>, or Virtual Private Gateway <code>TunnelDataIn</code> and <code>TunnelDataOut</code>, drop below normal.</li><li>CloudWatch Network Monitor shows packet loss and latency, and helps tell whether a problem is in AWS or in your site.</li><li>For the cluster, use the EKS console observability dashboard, Amazon Managed Service for Prometheus, ADOT and CloudWatch.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.4</span><span class="m-title">Troubleshoot locally</span><span class="m-sum">Plan for times when regional AWS services cannot be reached.</span></summary>
+        <ul><li>Set up second monitoring and logging backends. The ADOT collector can send metrics and logs to several.</li><li>Use <code>crictl</code> on the host in place of kubectl.</li><li>Useful commands are <code>crictl pods</code>, <code>crictl ps</code>, <code>crictl images</code>, <code>crictl logs CONTAINER_NAME</code> and <code>crictl statsp</code>.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.5</span><span class="m-title">App traffic and AWS dependencies</span><span class="m-sum">Load balancing and ingress tools behave differently in a disconnection, so test yours before production.</span></summary>
+        <ul><li>With Cilium&#x27;s BGP Control Plane, BGP sessions may drop, because the Cilium agent keeps restarting without the control plane. Cilium v1.17 adds an opt-in improvement (CFP #31702).</li><li>ALB or NLB traffic that starts in the Region may stop while your site is cut off.</li><li>The sample repo uses MetalLB in L2 mode, which stays stable.</li><li>Amazon S3, Amazon RDS, Managed Service for Prometheus, CloudWatch, load balancers and ECR cannot be reached in a disconnection. Make sure losing them does not break your apps&#x27; static stability.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.6</span><span class="m-title">Tune pod failover</span><span class="m-sum">For apps that cannot move between hosts, or sites with no spare capacity, you can change how pods fail over.</span></summary>
+        <ul><li>In general, keep enough capacity for at least one copy of the app to move if a node fails.</li><li>Option 1, DaemonSets: they tolerate the unreachable taint on their own, so their pods stay on their nodes.</li><li>Option 2: set <code>tolerationSeconds</code> on a toleration for the unreachable taint with <code>NoExecute</code>. Pods stay bound until it runs out, but pods on unreachable hosts take longer to move.</li><li>Option 3: a custom controller watches for the unreachable <code>NoExecute</code> taint, checks app metrics, and removes the taint if the app is healthy.</li><li>The guide&#x27;s example tolerates <code>node.kubernetes.io/unreachable</code> for 1800 seconds, so pods are evicted only if a disconnection lasts longer than 30 minutes.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="hybrid-nodes-kubernetes-pod-failover" data-stop data-c="#FFC777" data-icon="helm" data-title="Pod failover" data-say="Taints, node leases and a few controller settings decide what happens to pods when nodes go quiet." data-say2="Most of these settings are fixed in EKS. Only the kubelet ones can change." style="--c:#FFC777">
+    <div class="blog-head">
+      <h2>Pod failover</h2>
+      <p>The taints, leases, components and settings that decide what happens to pods. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/hybrid-nodes-kubernetes-pod-failover.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">4.1</span><span class="m-title">Taints</span><span class="m-sum">When a node is unreachable, the node-lifecycle-controller adds the <code>node.kubernetes.io/unreachable</code> taint with NoSchedule, and with NoExecute if certain conditions are met.</span></summary>
+        <ul><li>The taint matches the node&#x27;s Ready condition being Unknown.</li><li>NoSchedule: no new pods without a matching toleration, and running pods stay.</li><li>NoExecute: pods without a toleration are evicted at once. A toleration without <code>tolerationSeconds</code> keeps pods bound forever. With it, they stay for that long.</li><li>This is upstream Kubernetes behaviour, so it applies to EKS and EKS Hybrid Nodes.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">4.2</span><span class="m-title">Node leases</span><span class="m-sum">Each kubelet heartbeat updates <code>spec.renewTime</code> on the node&#x27;s Lease object.</span></summary>
+        <ul><li>The control plane uses that time to judge whether the node is available.</li><li>A cut-off node cannot renew its Lease, so its Ready condition becomes Unknown.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">4.3</span><span class="m-title">Components</span><span class="m-sum">The kube-api-server, node-lifecycle-controller and kube-scheduler in the control plane, and the kubelet on each node.</span></summary>
+        <ul><li>The node-lifecycle-controller runs in the kube-controller-manager and responds to node problems.</li><li>The scheduler picks nodes for new pods. The kubelet keeps the containers in its pod specs running and healthy.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">4.4</span><span class="m-title">Settings and EKS defaults</span><span class="m-sum">In EKS only the kubelet settings can be changed.</span></summary>
+        <ul><li><code>default-unreachable-toleration-seconds</code> is 300. It is added to every pod that has no unreachable toleration of its own.</li><li><code>node-monitor-grace-period</code> is 40, the time a node can be unresponsive before it is marked unhealthy.</li><li><code>large-cluster-size-threshold</code> is 50 in Kubernetes but 100,000 in EKS. At or below it, <code>--secondary-node-eviction-rate</code> becomes 0.</li><li><code>unhealthy-zone-threshold</code> is 55%: that share of a zone Not Ready makes the zone unhealthy.</li><li>The kubelet <code>node-status-update-frequency</code> is 10. The kubelet <code>node-labels</code> can set <code>topology.kubernetes.io/zone</code> on hybrid nodes.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">4.5</span><span class="m-title">What a disconnection means</span><span class="m-sum">A cut-off kubelet cannot evict its pods, so they keep running unless something else stops them.</span></summary>
+        <ul><li>You get static stability, but you cannot change nodes or workloads until the link is back.</li><li>In every scenario, the cluster heals without help once the nodes reconnect.</li><li>The results assume Deployments with default settings on EKS, checked with one app and setup. Test your own.</li><li>Upstream issues #131294 and #131481 discuss this behaviour. They were closed without changes.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="hybrid-nodes-kubernetes-pod-failover--scenarios" data-stop data-c="#FFC777" data-icon="helm" data-title="Pod failover: five scenarios" data-say="How much of the cluster is cut off decides whether pods are evicted." data-say2="A small loss moves pods. A big loss leaves them where they are." style="--c:#FFC777">
+    <div class="blog-head">
+      <h2>Pod failover: five scenarios</h2>
+      <p>What happens to pods in a full cluster, full zone, majority zone or minority zone disruption, and after a node restart. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/hybrid-nodes-kubernetes-pod-failover.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">5.1</span><span class="m-title">Full cluster disruption</span><span class="m-sum">All nodes lose the control plane. Pods are not evicted and keep running.</span></summary>
+        <ul><li>The node-lifecycle-controller sees every node unreachable and cancels evictions.</li><li>All nodes show Not Ready. Pod status does not change, and no new pods are scheduled, during the outage or after it.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.2</span><span class="m-title">Full zone disruption</span><span class="m-sum">All nodes in one zone are cut off. The result depends on whether it is the only zone.</span></summary>
+        <ul><li>One zone, or no zone labels: it acts like a full cluster disruption. The controller enters master disruption mode and cancels evictions.</li><li>Several zones: evictions go ahead. Pods in the lost zone are evicted after 5 minutes (<code>default-unreachable-toleration-seconds</code>) and 40 seconds (<code>node-monitor-grace-period</code>), and new pods start in the other zones.</li><li>Nodes without <code>topology.kubernetes.io/zone</code> count as one zone, however many Availability Zones they are in.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.3</span><span class="m-title">Majority zone disruption</span><span class="m-sum">Most nodes in a zone are cut off. Pods are not evicted and keep running.</span></summary>
+        <ul><li>A majority is 55% or more, the <code>unhealthy-zone-threshold</code>. With no zones, the whole cluster counts.</li><li>Since EKS sets <code>large-cluster-size-threshold</code> to 100,000, evictions are canceled at that level.</li><li>Nodes show Not Ready, but pods do not change or move.</li><li>This applies only to clusters of more than three nodes. With three or fewer, pods are evicted and new ones start on healthy nodes.</li><li>Sometimes pods on exactly one node are still evicted. A node tainted before the 55% threshold keeps its taint (#131481).</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.4</span><span class="m-title">Minority zone disruption</span><span class="m-sum">Under 55% of a zone is cut off. Pods are evicted and new ones start on healthy nodes.</span></summary>
+        <ul><li>This happens once the outage lasts past 5 minutes plus 40 seconds.</li><li>Pods on cut-off nodes show Terminating, but are not fully evicted until the node reconnects.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.5</span><span class="m-title">Node restart during the outage</span><span class="m-sum">If a node also restarts, its pods do not start again until it reconnects.</span></summary>
+        <ul><li>A restarted kubelet asks the API server which pods to run, and cannot reach it.</li><li>You cannot use <code>crictl</code> to start pods by hand as a break-glass step. Kubernetes replaces failed pods rather than restarting them.</li><li>Static pods are the only workloads the kubelet controls and can restart, but they are not advised for apps.</li><li>Failover then follows scenarios 1 to 3, by how many nodes are unreachable.</li><li>Run several replicas on different hosts, to survive a node failure plus a disconnection.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="hybrid-nodes-app-network-traffic" data-stop data-c="#FFE873" data-icon="net" data-title="Application traffic" data-say="Most in-cluster traffic keeps flowing when the hybrid nodes lose the control plane." data-say2="Cilium restarts, but MetalLB, kube-proxy and local CoreDNS keep serving." style="--c:#FFE873">
+    <div class="blog-head">
+      <h2>Application traffic</h2>
+      <p>What Cilium, MetalLB, kube-proxy and CoreDNS do while nodes are cut off. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/hybrid-nodes-app-network-traffic.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">6.1</span><span class="m-title">Cilium routing</span><span class="m-sum">In-cluster routes set by Cilium generally stay in place during a disconnection.</span></summary>
+        <ul><li>The tested setup used Cluster Scope IPAM, VXLAN overlay, BGP load balancing and kube-proxy. It was also tested with MetalLB L2 in place of BGP.</li><li>The Cilium operator runs as a Deployment. The agents run as a DaemonSet and manage eBPF programs.</li><li>Check the routes with <code>ip route show table all | grep cilium</code>.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">6.2</span><span class="m-title">Cilium restarts</span><span class="m-sum">The Cilium operator and agents restart during a disconnection, because their health checks depend on the API server.</span></summary>
+        <ul><li>Their logs show they cannot contact the API server. <code>crictl</code> shows the restarts and the logs.</li><li>With BGP Control Plane, BGP sessions for pods and services may be down, since the BGP speaker is part of the agent.</li><li>If a node also reboots, its Cilium routes are lost until it reconnects and Cilium starts again.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">6.3</span><span class="m-title">MetalLB</span><span class="m-sum">In L2 mode, Services that use MetalLB stay reachable during a disconnection.</span></summary>
+        <ul><li>In L2 mode one machine owns each Service and uses ARP for IPv4 to make its IP reachable on the local network.</li><li>The controller (a Deployment) and the speakers (a DaemonSet) cannot watch the API server but keep running.</li><li>MetalLB also has a BGP mode, but this guide tested L2.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">6.4</span><span class="m-title">kube-proxy</span><span class="m-sum">kube-proxy keeps running and its iptables rules stay, so in-cluster routing still works.</span></summary>
+        <ul><li>It runs as a DaemonSet and maps Service IPs to the IPs of the pods behind them.</li><li><code>iptables -t nat -L PREROUTING</code> shows traffic sent to the <code>KUBE-SERVICES</code> chain, which lists each Service.</li><li>Its logs show failed watches of nodes and EndpointSlices.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">6.5</span><span class="m-title">CoreDNS</span><span class="m-sum">Pods keep resolving names if CoreDNS replicas run on the hybrid nodes.</span></summary>
+        <ul><li>Pods use the CoreDNS cluster IP by default, and CoreDNS runs as a Deployment.</li><li>With cloud and hybrid nodes, run at least one CoreDNS replica in each place.</li><li>It keeps answering for records made before the disconnection, and keeps running through the reconnection.</li><li>Its logs show failed list calls to the API server.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="hybrid-nodes-host-creds" data-stop data-c="#A6DCF7" data-icon="cloud" data-title="Host credentials" data-say="Hybrid nodes sign in with short-lived IAM credentials from SSM or IAM Roles Anywhere." data-say2="SSM can take up to 30 minutes to recover after an outage. IAM Roles Anywhere takes seconds." style="--c:#A6DCF7">
+    <div class="blog-head">
+      <h2>Host credentials</h2>
+      <p>How SSM and IAM Roles Anywhere credentials behave when the link drops. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/hybrid-nodes-host-creds.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">7.1</span><span class="m-title">One provider</span><span class="m-sum">Hybrid nodes get temporary IAM credentials from SSM hybrid activations or IAM Roles Anywhere.</span></summary>
+        <ul><li>Both refresh the credentials on the host on their own.</li><li>Use one provider for all hybrid nodes in a cluster, not both.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">7.2</span><span class="m-title">SSM hybrid activations</span><span class="m-sum">SSM credentials last one hour, and you cannot change that.</span></summary>
+        <ul><li>SSM rotates them before they expire, with no effect on nodes or apps.</li><li>If the agent cannot reach the SSM Regional endpoint, it cannot refresh them and they may expire.</li><li>Retries use exponential backoff, capped at 30 minutes from agent <code>3.3.808.0</code> (August 2024). Nodes reconnect only after a refresh.</li><li>Restart the agent to force a refresh. Nodes may reconnect at different times, so pods may move to nodes that came back first.</li><li>Check the version with <code>yum info amazon-ssm-agent</code> or <code>snap list amazon-ssm-agent</code>, or in Fleet Manager. Logs are in <code>/var/log/amazon/ssm/amazon-ssm-agent.log</code>.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">7.3</span><span class="m-title">IAM Roles Anywhere</span><span class="m-sum">Credentials last one hour by default. Set up to 12 hours with <code>durationSeconds</code> in the profile.</span></summary>
+        <ul><li>The Hybrid Nodes IAM role&#x27;s <code>MaxSessionDuration</code> must be greater than <code>durationSeconds</code>.</li><li>Nodes usually reconnect within seconds of the network coming back, because the kubelet calls <code>aws_signing_helper credential-process</code> for credentials on demand.</li><li>You can also set up notifications for certificate expiry.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <footer class="wrap" id="contact" data-stop data-c="#FFB3CF" data-icon="mail" data-title="End of the road" data-say="Thanks for making it this far. If any of this helped you, drop me a line at morteza.kiadi@gmail.com." data-say2="More of my work is on my about-me page.">
+    <div class="foot">
+      <div>
+        <h2>Let's talk</h2>
+        <p>If you're working on agents, LLM infrastructure or Kubernetes, I'd like to hear about it. Email is the best way to reach me: <a href="mailto:morteza.kiadi@gmail.com">morteza.kiadi@gmail.com</a>.</p>
+      </div>
+      <a class="note" href="https://mortezakiadi.github.io/aboutme/">
+        <span class="note-title">More of my work</span>
+        <span class="note-body">AI research notes, Kubernetes deep dives and platform designs.</span>
+        <span class="note-cta">Visit my page</span>
+      </a>
+    </div>
+    <p class="fine">Morteza Kiadi, 2026. A summary in my own words of the <a href="https://docs.aws.amazon.com/eks/latest/best-practices/introduction.html">AWS Amazon EKS Best Practices Guide</a>. The source for this site lives in the <a href="https://github.com/mortezakiadi/EKS-Best-Practice">EKS-Best-Practice repo</a>.</p>
+  </footer>
+</main>
+
+<div class="triplog off" aria-live="polite"><span class="face tl-face" aria-hidden="true"><img src="../assets/avatar.png" width="360" height="360" alt=""><img class="blink" src="../assets/avatar-blink.png" width="360" height="360" alt=""></span><span class="tl-num"></span><span class="tl-title"></span><span class="tl-body"></span></div>
+<script src="../assets/road.js"></script>
+
+<script>
+  // Open all and Close all buttons for each branch
+  document.querySelectorAll(".tree-tools").forEach(function (t) {
+    var list = t.nextElementSibling;
+    t.querySelector("[data-open]").onclick = function () { list.querySelectorAll("details").forEach(function (d) { d.open = true; }); };
+    t.querySelector("[data-close]").onclick = function () { list.querySelectorAll("details").forEach(function (d) { d.open = false; }); };
+  });
+</script>
+</body>
+</html>

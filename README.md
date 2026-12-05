@@ -18,6 +18,7 @@ A plain-words summary of the [AWS Amazon EKS Best Practices Guide](https://docs.
 | [Cluster upgrades](cluster-upgrades/index.html) | 2 | Upgrading a cluster and rolling a version back |
 | [Cost optimization](cost-optimization/index.html) | 7 | The cost framework, knowing what you spend, and compute, network, storage and observability cost |
 | [Windows](windows/index.html) | 15 | Windows AMIs, gMSA, node hardening, image scanning, licensing, logging, monitoring, networking, memory, patching, scheduling, pod security, storage and image hardening |
+| [Hybrid nodes](hybrid/index.html) | 6 | Hybrid nodes through network disconnections: staying stable, pod failover, application traffic and host credentials |
 
 ## How it is built
 
