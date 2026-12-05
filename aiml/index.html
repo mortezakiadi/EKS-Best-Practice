@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI and ML | Amazon EKS best practices</title>
+<meta name="description" content="A plain-words summary of the AI and ML chapter of the AWS Amazon EKS Best Practices Guide.">
+<meta property="og:title" content="Amazon EKS best practices">
+<meta property="og:description" content="A plain-words summary of the AWS Amazon EKS Best Practices Guide, one page per chapter.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#F5F7F9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='4' width='24' height='24' fill='%23FFE873' transform='rotate(-7 16 16)'/%3E%3Cpath d='M9 13h13M9 18h9' stroke='%231F2A4D' stroke-width='2' stroke-linecap='round' transform='rotate(-7 16 16)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+
+<main>
+  <nav class="wrap menu" aria-label="Site">
+    <a href="../index.html">All chapters</a>
+    <a href="https://mortezakiadi.github.io/aboutme/">About me</a>
+    <a href="https://github.com/mortezakiadi/EKS-Best-Practice">Source on GitHub</a>
+    <a href="#contact">Contact me</a>
+  </nav>
+
+  <header class="wrap hero page-hero">
+    <div>
+      <a class="back" href="../index.html">&larr; Back to EKS best practices</a>
+      <h1>EKS best practices: AI and ML</h1>
+      <svg class="underline" viewBox="0 0 400 22" aria-hidden="true">
+        <path class="draw" pathLength="1" style="--d:.15s" d="M4 13 C 70 6, 150 17, 230 10 S 350 5, 396 11"/>
+      </svg>
+      <p class="lede">A summary, in my own words, of the AI and ML chapter of the <a href="https://docs.aws.amazon.com/eks/latest/best-practices/introduction.html">AWS Amazon EKS Best Practices Guide</a>. Each branch is one page of the guide and links back to it. Click a line to see the details.</p>
+    </div>
+  </header>
+
+  <section class="wrap blog" id="aiml" data-stop data-c="#A6DCF7" data-icon="doc" data-title="AI and ML overview" data-say="This chapter is about running AI and ML workloads on EKS well." data-say2="The aim is workloads that perform, cost less, recover from failures and get the resources they need." style="--c:#A6DCF7">
+    <div class="blog-head">
+      <h2>AI and ML overview</h2>
+      <p>What the AI and ML part of the guide covers. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/aiml.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">1.1</span><span class="m-title">Scope</span><span class="m-sum">The guide groups its AI and ML advice into compute, networking, storage, observability and performance.</span></summary>
+        <ul><li>The aim is workloads that are fast, cost-effective, resilient and given the right resources.</li><li>This chapter also holds the guide&#x27;s pages on CPU inference and on security.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="aiml-compute" data-stop data-c="#BDEBA3" data-icon="nodes" data-title="Compute: the GPU software stack" data-say="Newer GPUs need newer drivers, toolkits and frameworks, so check the stack before you move." data-say2="Then use labels and the device plugin so pods land on the right GPUs." style="--c:#BDEBA3">
+    <div class="blog-head">
+      <h2>Compute: the GPU software stack</h2>
+      <p>Driver and framework versions for G7 and G7e, precision checks, GPU labels and the device plugin. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/aiml-compute.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">2.1</span><span class="m-title">Moving from G6/G6e to G7/G7e</span><span class="m-sum">G7 and G7e use NVIDIA Blackwell Server Edition GPUs, with compute capability 12.0 (<code>sm_120</code>).</span></summary>
+        <ul><li>G6 has NVIDIA L4 GPUs and G6e has L40S GPUs. The Blackwell GPUs in G7 and G7e are the RTX PRO 4500 and RTX PRO 6000.</li><li>Containers built only for the older Ada Lovelace GPUs often fail on G7 and G7e, because some dependency lacks <code>sm_120</code> support.</li><li>Lower throughput or failed runs after a move usually mean a mismatch somewhere in your software stack.</li><li>Check the minimum versions across the whole stack, including your container image and your serving framework, such as vLLM or TEI.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">2.2</span><span class="m-title">Kernel module and driver</span><span class="m-sum">Use the open GPU kernel modules, and target a driver branch rather than a point release.</span></summary>
+        <ul><li>Blackwell and later work only with the open kernel modules. Custom AMIs with the proprietary flavor will not see the GPU.</li><li>G7e needs R575 or later (575.57.08 per the GPU Operator). G7 needs the R595 production branch.</li><li>R580 is the long-term support branch. CUDA 13 needs R580 or later. The lowest driver for <code>sm_120</code> is R570 (570.26).</li><li>The R595 need for G7 comes from how AWS packages its AMIs, not from the GPU.</li><li>Target a branch because AMIs and the GPU Operator move forward within a branch.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">2.3</span><span class="m-title">CUDA, libraries and frameworks</span><span class="m-sum">Each layer needs a release that knows <code>sm_120</code>.</span></summary>
+        <ul><li>CUDA toolkit 12.8 or later, with driver 570.26 or later. 12.8 is the first toolkit with <code>sm_120</code>, and CUDA 13.x runs on R580 or later.</li><li>cuDNN 9.8.0 or later, built for CUDA 12.8 or later. NCCL 2.25.1 or later, the release that added Blackwell support.</li><li>PyTorch 2.7.0 with cu128 wheels, and Triton 3.3. Wheels tagged cu121, cu124 or cu126 will not run.</li><li>vLLM built with CUDA 12.8 or later. Its default wheels use CUDA 12.9. From v2.0.0, the AWS vLLM container ships CUDA 13.0.2 and requires driver 580 or later.</li><li>TensorRT: pick a release whose support list includes compute capability 12.0, such as 11.4.0. TensorRT-LLM 1.1.0 lists the RTX PRO 6000 Server Edition.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">2.4</span><span class="m-title">AMIs, Auto Mode and the GPU Operator</span><span class="m-sum">G7 needs a recent AMI. The guide says that as of November 2026, EKS Auto Mode supports G7e but not G7.</span></summary>
+        <ul><li>G7e: the AL2023 NVIDIA or Bottlerocket NVIDIA AMIs.</li><li>G7: AL2023 NVIDIA release v20260917 or later, or Bottlerocket aws-k8s-1.37-nvidia from v1.66.0. Earlier AL2023 NVIDIA AMIs ship only R580.</li><li>From v20260917 the AL2023 AMI carries R580 (580.178.04) and R595 (595.91.07), and picks one per GPU at first boot.</li><li>For G7, use self-managed Karpenter or a managed node group with that AMI.</li><li>GPU Operator v26.7.x lists both GPUs, with default driver 595.91.07. The Deep Learning AMI Base OSS Nvidia Driver GPU AMI (AL2023) 20260825 ships 595.91.07 and lists G7 and G7e.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">2.5</span><span class="m-title">Quantize offline</span><span class="m-sum">Serve a checkpoint pre-quantized with NVIDIA Model Optimizer (<code>--quantization modelopt</code>), not one quantized at load time such as <code>--quantization fp8</code>.</span></summary>
+        <ul><li>On-the-fly FP8 uses a per-tensor weight scale and works out activation scales on every forward pass.</li><li>That adds work at run time, and large activation outliers squeeze the range for nearby tokens. The result is often lower throughput and worse accuracy.</li><li>An offline calibrated checkpoint is fixed, so G7/G7e results compare cleanly with your G6/G6e baseline.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">2.6</span><span class="m-title">Check precision per model</span><span class="m-sum">FP8 runs natively on Ada (G6, G6e) and Blackwell (G7, G7e). Only Blackwell has FP4 tensor cores.</span></summary>
+        <ul><li>On G6 and G6e, an NVFP4 checkpoint runs as weight-only W4A16.</li><li>A GPU with FP4 does not mean the framework supports FP4 for every model on <code>sm_120</code>. Gemma4-E4B has 512-wide heads in its full-attention layers, but the FlashInfer FP4 KV cache kernel supports only 256.</li><li>Run an accuracy check per model and precision before picking FP4 on G7 or G7e. If FP4 fails, test the FP8 checkpoint of the same model.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">2.7</span><span class="m-title">Confirm the fast path</span><span class="m-sum">Use a current vLLM, and read its startup log for the chosen kernels, the KV cache dtype and any fallback warnings.</span></summary>
+        <ul><li>Without a native FP4 kernel, vLLM falls back to weight-only W4A16 through Marlin and logs a warning.</li><li>The guide says that as of November 2026, fixes for <code>sm_120</code> are still landing in vLLM.</li><li>Attention backends older than Blackwell, such as FlashAttention, can quietly fall back to slow generic kernels.</li><li>Check the startup log for the attention path, and benchmark backends against each other with the token sizes you serve in production.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">2.8</span><span class="m-title">Well-known labels and the device plugin</span><span class="m-sum">Ask for GPU traits with well-known labels, and make sure the NVIDIA device plugin exposes the GPUs.</span></summary>
+        <ul><li>Without GPU requirements, pods can land on instances with too little GPU, and fail or run slowly.</li><li>Use <code>nodeSelector</code> or node affinity, and set CPU, memory and GPUs in resources. The guide&#x27;s example asks for <code>nvidia.com/gpu: 1</code> on <code>karpenter.k8s.aws/instance-gpu-name: "l40s"</code>.</li><li>The Bottlerocket accelerated AMI has the driver and the device plugin ready. The AL2023 accelerated AMI has the driver, but you install the plugin, usually as a DaemonSet.</li><li>eksctl picks the AMI and installs the plugin when the ClusterConfig names a GPU instance type such as <code>g5.xlarge</code>.</li><li>If you use the NVIDIA GPU operator on EKS accelerated AMIs, turn off its management of the driver and the container toolkit.</li><li>Check with <code>kubectl describe node | grep nvidia.com/gpu</code>. A node with one GPU shows <code>nvidia.com/gpu: 1</code>.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="aiml-compute--capacity" data-stop data-c="#BDEBA3" data-icon="nodes" data-title="Compute: instance types, Spot and reservations" data-say="Spread GPU workloads over many instance types and buying options to find capacity." data-say2="Spot can save up to 90%, but only for work that can live with a two-minute notice." style="--c:#BDEBA3">
+    <div class="blog-head">
+      <h2>Compute: instance types, Spot and reservations</h2>
+      <p>Instance diversity, Spot for GPUs, Capacity Blocks and On-Demand Capacity Reservations. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/aiml-compute.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">3.1</span><span class="m-title">Many instance types</span><span class="m-sum">Use as many EC2 instance types as you can, GPU ones included.</span></summary>
+        <ul><li>With one instance type, scaling past the Region&#x27;s capacity can give an insufficient capacity error (ICE).</li><li>Understand your workload first, then use the EC2 Instance Type Explorer to list the types that fit.</li><li>Spot suits short, flexible, fault-tolerant work. Capacity Blocks, On-Demand and Savings Plans suit medium and long runs.</li><li>Use many types and AZs. If one purchase model gives ICEs, try another.</li><li>The guide&#x27;s NodePool example allows categories <code>g</code> and <code>p</code>, with <code>karpenter.k8s.aws/instance-generation</code> greater than 3.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.2</span><span class="m-title">Where Spot fits</span><span class="m-sum">Spot Instances use spare EC2 capacity at up to 90% off On-Demand, but EC2 can take them back with two minutes&#x27; notice.</span></summary>
+        <ul><li>Spot is for stateless, fault-tolerant work that is flexible on time and instance type.</li><li>It does not suit inflexible, stateful or tightly coupled work, such as MPI-based HPC.</li><li>Good AI/ML uses: Spot-friendly real-time inference, hyper-parameter tuning, data augmentation, fine-tuning with checkpoints, and batch inference.</li><li>Real-time inference is Spot-friendly if a request takes under two minutes, the app tolerates interruptions, and it runs on several instance types.</li><li>Small experimental training, such as models under 10 million parameters, can also use Spot. It is not advised for production-scale training.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.3</span><span class="m-title">Spot with Karpenter</span><span class="m-sum">Set <code>karpenter.sh/capacity-type</code> to spot in the NodePool, and Karpenter provisions Spot with no other setup.</span></summary>
+        <ul><li>Spot-to-Spot consolidation swaps underused Spot nodes for cheaper Spot nodes. Turn it on with <code>--feature-gates SpotToSpotConsolidation=true</code> or the <code>FEATURE_GATES</code> variable.</li><li>Karpenter uses the price-capacity-optimized allocation strategy and sends a diverse list of types to the EC2 Fleet API.</li><li>For interruption handling, set the <code>settings.interruptionQueue</code> Helm value to the name of an SQS queue.</li><li>On an interruption event, Karpenter cordons, taints, drains and terminates the node early, and starts a replacement at once.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.4</span><span class="m-title">Widen the Spot pools</span><span class="m-sum">Each instance type in each AZ is its own Spot pool. More pools give a better chance of getting capacity.</span></summary>
+        <ul><li>Do not pin to one type such as g5.xlarge. Use <code>karpenter.k8s.aws/instance-category</code> and <code>karpenter.k8s.aws/instance-generation</code>.</li><li>Allow broader NVIDIA g-series types, generation 4 or higher, across sizes and AZs. Check that each type runs your workload well enough.</li><li>Use every AZ in the Region: leave out <code>topology.kubernetes.io/zone</code>, or list the zones with <code>operator: In</code>.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.5</span><span class="m-title">Spot Placement Score</span><span class="m-sum">SPS scores how likely a Spot request is to succeed, from 1 to 10, for the top 10 Regions or AZs.</span></summary>
+        <ul><li>A 10 means very likely but not guaranteed. A 1 means not likely at all.</li><li>If your workload needs specific accelerators but can run in any Region, use SPS to pick the Region before launch.</li><li>AWS has guidance for an SPS tracker dashboard that stores scores in CloudWatch and compares setups.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.6</span><span class="m-title">Handle interruptions</span><span class="m-sum">Design for the two-minute notice, and test it.</span></summary>
+        <ul><li>Pods with a termination period over two minutes are cut off before they are rescheduled.</li><li>Checkpoint long jobs to storage such as Amazon S3. Raise <code>terminationGracePeriodSeconds</code> above its 30-second default.</li><li>Use preStop hooks or SIGTERM handling to clean up, save state and close connections.</li><li>If an app takes over two minutes to get ready, speed up container start and model loading.</li><li>Use AWS Fault Injection Service to simulate Spot interruptions.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.7</span><span class="m-title">Diversify GPU workloads with care</span><span class="m-sum">GPU workloads are pickier about hardware than CPU ones, so test each instance type before you add it.</span></summary>
+        <ul><li>Check CUDA and framework compatibility, for example V100 in p3 against A100 in p4, and features like FP16/INT8.</li><li>Check GPU memory. T4 has 16GB, A10G 24GB and V100 16-32GB. Set a minimum with <code>karpenter.k8s.aws/instance-gpu-memory</code>.</li><li>Not every GPU has the same precision. Judge a cheaper GPU by the work it finishes in a set time, not by its hourly price.</li><li>The guide&#x27;s real-time inference NodePool uses Spot, g and p after generation 3, amd64, and over 20480 MiB of GPU memory.</li><li>It also has a <code>nvidia.com/gpu</code> NoSchedule taint, <code>expireAfter: 720h</code>, and <code>WhenEmptyOrUnderutilized</code> consolidation after 5m.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">3.8</span><span class="m-title">Capacity Blocks and ODCRs</span><span class="m-sum">Use Capacity Blocks for ML for short P and Trainium reservations, and On-Demand Capacity Reservations (ODCRs) for general capacity assurance.</span></summary>
+        <ul><li>Capacity Blocks cover P instances such as p6-b200, p5, p5e, p5en, p4d and p4de, and Trainium trn1 and trn2.</li><li>You reserve them for a set time, typically 24 hours to 182 days, and pay up front. They do not autoscale, but they sit in EC2 UltraClusters for low-latency networking.</li><li>Capacity Blocks pricing is a reservation fee plus an operating system fee.</li><li>ODCRs reserve capacity in one AZ with no long-term commitment. You pay the On-Demand rate whether you use it or not.</li><li>ODCRs also work for G instances, and can start now or on a future date. In Karpenter, use <code>capacityReservationSelectorTerms</code> in the NodeClass.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="aiml-compute--sharing" data-stop data-c="#BDEBA3" data-icon="nodes" data-title="Compute: sizing and sharing GPUs" data-say="Pick the right GPU size, check how busy it is, and share it when one workload cannot fill it." data-say2="Time-slicing, MIG and fractional GPUs all let several workloads use one GPU." style="--c:#BDEBA3">
+    <div class="blog-head">
+      <h2>Compute: sizing and sharing GPUs</h2>
+      <p>Choosing an instance size, reading nvidia-smi, and ways to share a GPU. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/aiml-compute.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">4.1</span><span class="m-title">Try other types and sizes</span><span class="m-sum">GPU families differ in performance and memory, so compare several types and sizes.</span></summary>
+        <ul><li>See the Accelerated Computing section of the EC2 Instance Types page.</li><li>Weigh the number of GPUs, memory and network performance.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">4.2</span><span class="m-title">Check use with nvidia-smi</span><span class="m-sum">GPU nodes run the <code>nvidia-device-plugin-daemonset</code> pod in <code>kube-system</code>. Run <code>nvidia-smi</code> in it for a quick look.</span></summary>
+        <ul><li>The guide&#x27;s query reads the index, power draw and limit, temperature, GPU and memory use, and free and used memory, every 5 seconds (<code>-l 5</code>).</li><li><code>utilization.memory</code> near 100% means the code is likely memory bound.</li><li><code>utilization.gpu</code> near 100% does not prove full use. Look at <code>power.draw</code> over <code>power.limit</code>. At 100% or more, the GPU&#x27;s compute is fully used.</li><li>On a type with one GPU, you can leave out the index.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">4.3</span><span class="m-title">Ways to share a GPU</span><span class="m-sum">Static limits waste GPUs on spiky work like inference. You can share one GPU in several ways.</span></summary>
+        <ul><li>Node selectors or affinity steer pods to the right GPU, for example <code>karpenter.k8s.aws/instance-gpu-name: "a100"</code>.</li><li>Time-slicing shares compute over time, without splitting the GPU. It may not isolate memory.</li><li>MIG splits one GPU into isolated instances with their own compute and memory. It works on Ampere (A100), Hopper (H100) and Blackwell GPUs.</li><li>Fractional allocation gives a pod part of a GPU in software. The NVIDIA KAI Scheduler, part of Run:ai, does this.</li><li>The NVIDIA device plugin supports time-slicing and MIG.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">4.4</span><span class="m-title">Two examples</span><span class="m-sum">The guide shows a time-slicing config and a pod that asks for half a GPU.</span></summary>
+        <ul><li>Time-slicing: a ConfigMap <code>nvidia-device-plugin-config</code> in <code>kube-system</code> sets <code>replicas: 4</code> for <code>nvidia.com/gpu</code>, so 4 pods share each GPU.</li><li>KAI Scheduler: run it next to the NVIDIA GPU Operator. The pod has the annotation <code>gpu-fraction: "0.5"</code>, the label <code>runai/queue: "default"</code> and <code>schedulerName: kai-scheduler</code>.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="aiml-compute--resiliency" data-stop data-c="#BDEBA3" data-icon="nodes" data-title="Compute: training jobs and scaling" data-say="Long training runs need checkpoints, healthy nodes and fewer surprise disruptions." data-say2="Pick Karpenter or static node groups by how steady your demand is." style="--c:#BDEBA3">
+    <div class="blog-head">
+      <h2>Compute: training jobs and scaling</h2>
+      <p>Checkpointing, node health, consolidation, job cleanup, preemption, provisioning and scaling. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/aiml-compute.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">5.1</span><span class="m-title">Checkpoint long jobs</span><span class="m-sum">Save model weights and optimizer state from time to time, so a job can resume from the last checkpoint.</span></summary>
+        <ul><li>Without checkpoints, an interruption wastes compute and loses progress.</li><li>Use them along with a node resiliency system, against hardware failures and Spot interruptions.</li><li>Save to durable storage, such as an S3 bucket through the Mountpoint for Amazon S3 CSI driver.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.2</span><span class="m-title">When to checkpoint</span><span class="m-sum">Checkpoint when losing progress would cost more than the extra I/O.</span></summary>
+        <ul><li>Jobs over a few hours: more than 1-2 hours for small models, or days and weeks for large foundation models.</li><li>Spot (two-minute notice) or hardware failures such as GPU memory errors.</li><li>Distributed training on more than 100 GPUs, where the mean time between failures drops linearly as scale grows.</li><li>Petabyte-scale LLM training: fast local checkpoints every 5-30 minutes, and durable ones every hour.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.3</span><span class="m-title">Node health checks</span><span class="m-sum">Use the EKS Node Monitoring Agent with Node Auto Repair, or SageMaker HyperPod, to catch GPU and EFA failures.</span></summary>
+        <ul><li>The agent reads logs and sets NodeConditions, including GPU and network ones. Auto Repair cordons a bad node and replaces it.</li><li>Pods and jobs then restart through normal Kubernetes means and the job&#x27;s restart policy.</li><li>HyperPod adds deep health checks, labels such as node-health-status, hardware replacement, and auto-resume from the last checkpoint.</li><li>For EFA metrics such as RDMA errors and packet drops, install the AWS EFA driver. Watch them with the CloudWatch Observability add-on, or DCGM Exporter with Prometheus and Grafana.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.4</span><span class="m-title">Calm consolidation</span><span class="m-sum">Karpenter may swap a fully used GPU node for a cheaper type that fits, which interrupts the job.</span></summary>
+        <ul><li><code>WhenEmptyOrUnderutilized</code> can end nodes early. For interruption-sensitive work, use <code>consolidationPolicy: WhenEmpty</code> with a <code>consolidateAfter</code> such as 60m.</li><li>NodePool disruption budgets cap how many nodes are disrupted at once, or block disruption at set times such as peak hours.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.5</span><span class="m-title">Clean up finished Jobs</span><span class="m-sum">Set <code>ttlSecondsAfterFinished</code> so finished Jobs are deleted, for example after 1 hour.</span></summary>
+        <ul><li>Old Job objects use API server memory and clutter dashboards in tools like Grafana and CloudWatch.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.6</span><span class="m-title">Let urgent work go first</span><span class="m-sum">Use a <code>PriorityClass</code> and a <code>PodDisruptionBudget</code>, so high-priority pods such as real-time inference can preempt low-priority ones.</span></summary>
+        <ul><li>Without preemption, batch jobs, background tasks or heavy services can hold nodes and delay critical pods.</li><li>The guide&#x27;s example PriorityClass is <code>low-priority</code> with value 100.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.7</span><span class="m-title">Karpenter or static nodes</span><span class="m-sum">Use a just-in-time scaler like Karpenter for changing demand, and managed node groups for steady work or reserved capacity.</span></summary>
+        <ul><li>An example of changing demand is GPU inference followed by CPU plotting.</li><li>Static groups help you fully use instance types bought through RIs or ODCRs.</li><li>The guide&#x27;s NodePool allows on-demand <code>g</code> types after generation 3, caps <code>nvidia.com/gpu</code> at 10, and uses <code>WhenEmpty</code> after 60m.</li><li>Its static example is a managed node group of 2 <code>p4d.24xlarge</code> nodes with a <code>nvidia.com/gpu</code> NoSchedule taint.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.8</span><span class="m-title">Taints and scaling</span><span class="m-sum">Taint GPU nodes so other pods stay off them, and scale inference on model metrics.</span></summary>
+        <ul><li>Running non-accelerated work on GPU nodes wastes compute.</li><li>Use KEDA to scale on inference requests or token throughput, with cooldown periods.</li><li>Static scaling rules can over- or under-provision, which hurts cost and latency.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="aiml-compute--dra" data-stop data-c="#BDEBA3" data-icon="nodes" data-title="Compute: dynamic resource allocation" data-say="DRA lets pods ask for GPUs by their traits, and share them in new ways." data-say2="It works alongside the NVIDIA device plugin, not in place of it." style="--c:#BDEBA3">
+    <div class="blog-head">
+      <h2>Compute: dynamic resource allocation</h2>
+      <p>What DRA adds, where it works, how to set it up, and time-slicing, MPS, MIG and IMEX with it. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/aiml-compute.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">6.1</span><span class="m-title">What DRA is</span><span class="m-sum">Dynamic resource allocation (DRA) is in EKS from version 1.33. It gives finer GPU allocation, sharing through MPS and MIG, and support for NVIDIA GB200 UltraServers.</span></summary>
+        <ul><li>Classic allocation treats a GPU as an opaque number, so a pod gets a whole GPU even when it needs part of one.</li><li>The guide says this leaves GPUs badly under-used, often 30-40% in production clusters.</li><li>DRA gives the scheduler a full view of the hardware and of what each workload asks for.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">6.2</span><span class="m-title">Why not just the device plugin</span><span class="m-sum">The NVIDIA device plugin (from <code>0.12.0</code>) supports time-slicing, MPS and MIG, but with limits that DRA removes.</span></summary>
+        <ul><li>Plugin: sharing is set cluster-wide in ConfigMaps, so different workloads cannot easily get different strategies.</li><li>Plugin: pods cannot ask for GPU memory or compute traits at scheduling time, and cannot span nodes or NVLink domains.</li><li>DRA: each <code>ResourceClaim</code> carries its own requirements and sharing setup.</li><li>DRA: <code>computeDomains</code> coordinate GPUs across nodes, as GB200 with IMEX channels needs.</li><li>The device plugin still handles basic GPU discovery. The NVIDIA DRA driver adds the allocation and scheduling features.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">6.3</span><span class="m-title">Supported instances</span><span class="m-sum">Every listed family supports time-slicing and MPS. MIG needs P4d/P4de, P5, P6 or P6e, and only P6e supports IMEX.</span></summary>
+        <ul><li>G5 (A10G), G6 (L4) and G6e (L40S): no MIG and no IMEX.</li><li>P4d/P4de (A100), P5 (H100) and P6 (B200) add MIG.</li><li>P6e (GB200) supports all four features.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">6.4</span><span class="m-title">Set it up</span><span class="m-sum">You need EKS 1.33 or later, managed node groups, NVIDIA device plugin <code>0.17.1</code> or later, and NVIDIA DRA driver <code>25.3.0</code> or later.</span></summary>
+        <ul><li>The guide says DRA works only with managed node groups on AL2023 and Bottlerocket NVIDIA optimized AMIs, not with Karpenter.</li><li>Its eksctl example has a <code>base-nodes</code> group on m5.xlarge and a <code>gpu-dra-nodes</code> group on g6.12xlarge with a <code>nvidia.com/gpu</code> taint.</li><li>eksctl installs the device plugin. If it does not, install it with Helm, version 0.17.1, with gfd and nfd turned on.</li><li>Install the <code>nvidia-dra-driver-gpu</code> chart from the NVIDIA NGC Helm repo. Its values turn on <code>gpus</code> and <code>computeDomains</code>.</li><li>Check with <code>kubectl get deviceclasses</code>. The example lists gpu.nvidia.com, mig.nvidia.com and two compute-domain classes.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">6.5</span><span class="m-title">A first workload</span><span class="m-sum">A <code>ResourceClaimTemplate</code> asks for a device of class <code>gpu.nvidia.com</code>, and the pod names it under <code>resourceClaims</code>.</span></summary>
+        <ul><li>When a GPU node joins, the driver publishes <code>resourceslices</code> for the GPU and for a compute domain, so the GPU can be claimed.</li><li>The container lists the claim under <code>resources.claims</code>.</li><li>The claim then shows <code>allocated,reserved</code>, and the pod log names the GPU, an NVIDIA L4 in the example.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">6.6</span><span class="m-title">Time-slicing and MPS</span><span class="m-sum">Set the sharing strategy in the claim template, with a <code>GpuConfig</code> whose strategy is <code>TimeSlicing</code> or <code>MPS</code>.</span></summary>
+        <ul><li>The guide says organizations report GPU use rising from 30-40% to 80-90% with these sharing methods.</li><li>Time-slicing runs workloads in turn on one GPU, which suits sporadic inference. In the example, the second pod&#x27;s claim waits in <code>pending</code>, then becomes <code>allocated,reserved</code>.</li><li>MPS runs several CUDA processes at once, with better isolation than time-slicing.</li><li>With DRA, MPS sharing needs several containers in one pod, not several pods. <code>nvidia-smi</code> shows each one as an M+C process.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">6.7</span><span class="m-title">MIG</span><span class="m-sum">MIG with DRA needs both the NVIDIA DRA driver and the NVIDIA GPU Operator, whose MIG Manager makes the partitions.</span></summary>
+        <ul><li>The GPU Operator brings its own device plugin and DCGM Exporter. The guide turns off its driver install, because EKS NVIDIA AMIs already have drivers.</li><li>MIG Manager watches node labels and reboots the node to apply a profile, so the guide&#x27;s values set <code>WITH_REBOOT</code> to true.</li><li>The example labels a p4de.24xlarge node <code>nvidia.com/mig.config: "p4de-half-balanced"</code>. GPUs 0-3 each get one 3g.40gb, one 2g.20gb and two 1g.10gb instances, and GPUs 4-7 stay whole.</li><li>Claim templates pick a profile with a CEL selector on the <code>mig.nvidia.com</code> device class.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">6.8</span><span class="m-title">IMEX</span><span class="m-sum">IMEX gives memory-coherent links across nodes for distributed training on NVIDIA GB200 UltraServers. It needs P6e GB200 instances.</span></summary>
+        <ul><li>You define a <code>ComputeDomain</code>, with <code>numNodes: 2</code> in the example, and a channel claim template.</li><li>The pod needs a node with the <code>nvidia.com/gpu.clique</code> label, and claims IMEX channels.</li><li>The channels then show up in <code>/dev/nvidia-caps-imex-channels/</code> inside the pod.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="aiml-cpu-inference" data-stop data-c="#FFB3CF" data-icon="robot" data-title="Inference on CPUs: when to use them" data-say="CPUs and GPUs work together. Put each workload where it costs least for what it needs." data-say2="Treat the guide&#x27;s numbers as a start, and benchmark before you commit." style="--c:#FFB3CF">
+    <div class="blog-head">
+      <h2>Inference on CPUs: when to use them</h2>
+      <p>Why CPUs suit many AI workloads, and how to choose between CPU and GPU or Trainium. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/aiml-cpu-inference.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">7.1</span><span class="m-title">CPU and GPU together</span><span class="m-sum">CPUs are a first-class option for many AI workloads on EKS, from small language models (SLMs) to data pipelines and agents.</span></summary>
+        <ul><li>Routing, classification, retrieval, embedding, orchestration and a growing share of model inference run well on CPU.</li><li>Current arm64 and x86 instances give strong price-performance for ML inference.</li><li>With Karpenter consolidation, KEDA scaling and quantized models, teams can run this without deep GPU skills.</li><li>The guide says to test every recommendation by measuring. The right family depends on your model, data and latency budget.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">7.2</span><span class="m-title">Capacity, cost and simplicity</span><span class="m-sum">CPUs are easy to get, cheaper for many workloads, and simple to schedule.</span></summary>
+        <ul><li>GPU capacity often has to be reserved weeks ahead. CPU instances are widely available in all Regions, with no device plugins, DRA or MIG.</li><li>The cost gap is large, mainly for quantized SLMs where GPUs add less. Benchmark Graviton, AMD and Intel for the best cost per token.</li><li>CPU pods use normal scheduling: requests, limits, node affinity and topology spread. There is no <code>nvidia.com/gpu</code> resource.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">7.3</span><span class="m-title">Agents add CPU work</span><span class="m-sum">In an agent pipeline, each GPU inference call comes wrapped in CPU work.</span></summary>
+        <ul><li>Examples are tool calls, building context, vector search, guardrails, checking responses, memory and orchestration.</li><li>This CPU work grows faster than linearly as agents get more tools and longer chains.</li><li>Each MCP tool call adds retrieval, transformation and formatting that all run on CPU.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">7.4</span><span class="m-title">Starting thresholds</span><span class="m-sum">The guide&#x27;s table points to CPU for small or quantized models, looser latency and lower concurrency.</span></summary>
+        <ul><li>CPU: SLMs of 1-8B (quantized), embeddings and classifiers, p95 of 100-500ms, under 100 req/s per endpoint.</li><li>GPU or Trainium: 8B+ for low-latency online inference, 70B+ in general, p95 under 50 ms, over 100 req/s sustained.</li><li>CPU fits orchestration, retrieval, ETL and batch scoring. GPU fits online inference, fine-tuning and training.</li><li>GPU often needs reserved capacity and GPU operations skills, and pays off at high use.</li><li>SLM inference on CPU in your VPC keeps data in your account, with a full audit trail.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">7.5</span><span class="m-title">Decide by workload</span><span class="m-sum">Weigh four things: model size and precision, latency and throughput targets, workload type, and cost and capacity limits.</span></summary>
+        <ul><li>SLMs (1-8B, quantized): CPU by default, with Q4_K_M or Q8_0. Move to GPU when p95 must be under 50ms or concurrency is over 100 req/s.</li><li>Medium models (8-30B): CPU for batch, async and offline scoring, tested at Q4. GPU for online, long-context or tight-latency work.</li><li>Classical ML, embeddings and CV: dense serving on CPU with TorchServe or Triton. Data prep, ETL, agent orchestration and RAG retrieval: CPU.</li><li>Fine-tuning: prepare data on CPU, train on GPU, then run inference on CPU.</li><li>Compliance-sensitive inference in FSI, healthcare and government: SLMs on CPU in the VPC.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">7.6</span><span class="m-title">Very large models</span><span class="m-sum">70B+ models can run on CPU with heavy quantization, but only for offline or batch work.</span></summary>
+        <ul><li>Expect 1-5 tokens per second, over 40GB of memory even at Q4, and minutes per long answer.</li><li>Interactive or latency-sensitive 70B+ work belongs on GPU or Trainium.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">7.7</span><span class="m-title">Quick benchmark</span><span class="m-sum">Compare CPU families and GPU on one number: cost per 1,000 queries at your target p95 latency.</span></summary>
+        <ul><li>Run one node per family with the same quantization, context size and thread count, and load-test each.</li><li>If a CPU meets the p95 target, it will likely cost less. If it just misses, try the newest generation of that family.</li><li>If latency is still too high at your concurrency, move the workload to GPU.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="aiml-cpu-inference--optimize" data-stop data-c="#FFB3CF" data-icon="robot" data-title="Inference on CPUs: patterns and tuning" data-say="Quantize, pack pods densely, limit threads, and scale on queue depth." data-say2="Then check that the smaller model still gives good answers." style="--c:#FFB3CF">
+    <div class="blog-head">
+      <h2>Inference on CPUs: patterns and tuning</h2>
+      <p>Two production patterns, quantization, bin-packing, cost, startup, metrics, autoscaling and quality checks. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/aiml-cpu-inference.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">8.1</span><span class="m-title">Pattern 1: SLM first, LLM for hard cases</span><span class="m-sum">A quantized SLM on CPU handles most agent requests, and a router on CPU sends only the hard ones to an LLM on GPU.</span></summary>
+        <ul><li>Most agent steps repeat narrow tasks: classify, pick a tool, extract data, validate. They do not need a 70B model.</li><li>On CPU: the API gateway or proxy, the agent orchestrator, the SLM service (1-8B, with llama.cpp, Ollama or vLLM) and OpenSearch for vectors. On GPU or Trainium: the large LLM.</li><li>In many agent flows, an SLM can handle 60-80% of requests. Each LLM call avoided also saves the CPU work around it.</li><li>Research the guide cites (arXiv:2506.02153) finds domain-tuned models under 10B can match large LLMs on narrow sub-tasks.</li><li>LoRA Land (arXiv:2405.00732) found fine-tuned 7B models beat GPT-4 on most of the domain tasks tested.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">8.2</span><span class="m-title">Pattern 2: a dense model farm</span><span class="m-sum">Pack many small models onto each CPU node with TorchServe or Triton, with Karpenter for nodes and KEDA for scaling.</span></summary>
+        <ul><li>Embeddings, recommenders, classifiers, BERT scorers and vision models get costly if each has its own GPU.</li><li>In RAG, embedding, chunking and OpenSearch retrieval run on CPU. Only the final generation goes to an LLM on GPU.</li><li>Regulated industries can run hundreds of models in the VPC, with full audit trails and data kept in the account.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">8.3</span><span class="m-title">Quantize</span><span class="m-sum">CPU inference is limited by memory bandwidth, so smaller weights mean faster tokens.</span></summary>
+        <ul><li>Each new token reads all the weights from RAM. A 7B model is about 14GB at BF16 and about 4GB at Q4_K_M, which makes it about 3.5x faster.</li><li>Q4_K_M: 1-3% perplexity change, about 4-5x faster than BF16, the default for SLMs. Q5_K_M: about 3.5x. Q8_0: negligible loss, about 2x.</li><li>Avoid BF16 on CPU for 7B+ models. For models under 2B, CPU is the default because it wins on price-performance.</li><li>Build the engine with NEON/SVE2 on arm64 or AVX-512/AMX on x86, and set the thread count to the vCPU count.</li><li>Check Q4_K_M quality on your own data before production.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">8.4</span><span class="m-title">Hardware, context and attention</span><span class="m-sum">Pick instances by memory bandwidth more than by core count.</span></summary>
+        <ul><li>Current Graviton supports SVE2, so build with the right <code>-march</code> flag. AMD EPYC supports AVX-512, and Intel Xeon adds AMX.</li><li>Newer generations with more DDR5 memory channels run faster even at the same clock speed.</li><li>Classification and routing inputs are usually under 200 tokens, with 2-3 output tokens. A 512-token context in place of the 2048 default saves KV cache memory and time.</li><li>Turn on Flash Attention if the engine supports it. It helps less on CPU than on GPU, but still helps with long inputs.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">8.5</span><span class="m-title">Bin-packing and threads</span><span class="m-sum">For classical ML and embedding models (usually under 500MB), aim for the most pods per node at steady tail latency.</span></summary>
+        <ul><li>Base <code>requests</code> on p50-p90 use under real load, taken from Goldilocks, VPA or Prometheus histograms.</li><li>ML libraries start a thread for each vCPU on the node, not each CPU of the pod. With 20 pods on a node, each tries 32 threads, and p99 latency spikes.</li><li>Set <code>OMP_NUM_THREADS</code>, <code>MKL_NUM_THREADS</code>, <code>OPENBLAS_NUM_THREADS</code> and <code>INTRA_OP_NUM_THREADS</code> to your CPU request or less, and <code>NUM_INTER_THREADS</code> to 1.</li><li>For pods with 4+ cores, start tests at 2-4 threads. With HPA and many thin pods, 1-2 threads nearly always wins.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">8.6</span><span class="m-title">Cost and startup</span><span class="m-sum">Use Spot with Karpenter consolidation, and build multi-arch images.</span></summary>
+        <ul><li>Stateless inference pods behind a queue or load balancer handle interruptions well.</li><li>Limit concurrent disruption with a budget, such as 20% of nodes. One NodePool can prefer Spot and fall back to On-Demand.</li><li>Images for both <code>arm64</code> and <code>amd64</code>, built with <code>docker buildx</code> or a CI pipeline, let Karpenter pick from Graviton, AMD and Intel.</li><li>Pulling a multi-GB image can add 30-60 seconds to pod start. Use Bottlerocket with the SOCI snapshotter in parallel pull/unpack mode.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">8.7</span><span class="m-title">Metrics and autoscaling</span><span class="m-sum">Expose Prometheus metrics from every inference service, and scale on queue depth, not CPU use.</span></summary>
+        <ul><li>Most servers (llama.cpp, vLLM, Triton, TorchServe) serve them at <code>/metrics</code>.</li><li>Alert when token throughput falls under 50% of baseline, p95 latency passes your SLO, or KV cache or container memory reaches 85%.</li><li>CPU use rises after latency has already got worse. The queue grows before it does.</li><li>KEDA <code>scalingModifiers</code> (KEDA 2.12+) can use <code>running + (waiting * 10)</code> with target 25 and <code>activationTarget</code> 5. Just 3 queued requests push it to 55.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">8.8</span><span class="m-title">Check quality</span><span class="m-sum">A quantized SLM only makes sense if its answers stay good enough for your task.</span></summary>
+        <ul><li>Build 100-300 labeled examples from your real workload, not generic benchmarks like MMLU.</li><li>Run them on a trusted model for a baseline, then on the SLM. Set the bar first, such as within 5 percentage points.</li><li>Measure per task: accuracy and F1 for classification, schema validity for extraction, faithfulness for RAG, ROUGE-L or BERTScore for summaries, Recall@K or NDCG for embeddings.</li><li>To win back quality, try in this order: 3-5 few-shot examples, Q8 in place of Q4 (about 2x the memory), hybrid routing, then fine-tuning.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="aiml-networking" data-stop data-c="#FFC777" data-icon="net" data-title="Networking" data-say="Distributed training needs fast links between nodes, often with EFA." data-say2="Keep EFA nodes together, protect jobs from disruption, and watch IP use on big GPU nodes." style="--c:#FFC777">
+    <div class="blog-head">
+      <h2>Networking</h2>
+      <p>Bandwidth and EFA for training, EFA node setup, Spot risks and IP use on large GPU instances. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/aiml-networking.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">9.1</span><span class="m-title">More bandwidth or EFA</span><span class="m-sum">For distributed training with heavy traffic between nodes, pick instances with more bandwidth or with Elastic Fabric Adapter (EFA).</span></summary>
+        <ul><li>A slow network can hold back multi-GPU training. Inference usually has little traffic between nodes.</li><li>Put NCCL and the aws-ofi-nccl plugin in the image. The plugin lets NCCL use EFA through libfabric.</li><li>Some training launchers also need MPI.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">9.2</span><span class="m-title">Place EFA nodes</span><span class="m-sum">Nodes that talk over EFA must be in the same AZ. A cluster placement group is strongly advised, but not required.</span></summary>
+        <ul><li>Pin pods to one AZ with a <code>nodeSelector</code> or affinity on <code>topology.kubernetes.io/zone</code>. Pick the AZ where your instance type is most available, or the one with your Capacity Block.</li><li>One AZ raises the blast radius. An AZ outage can wipe out hours of training, so plan checkpoints and job length for it.</li><li>Set the placement group in the EC2NodeClass, and Karpenter uses it.</li><li>With Capacity Blocks for ML, UltraClusters handle placement and the AZ is already fixed, so no extra AZ rules are needed.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">9.3</span><span class="m-title">Protect training jobs</span><span class="m-sum">Stop Karpenter from moving EFA workloads in the middle of a job.</span></summary>
+        <ul><li>Use PDBs or the <code>karpenter.sh/do-not-disrupt: "true"</code> annotation on training pods.</li><li>Set <code>consolidationPolicy: WhenEmpty</code> on the NodePool so occupied nodes are not consolidated.</li><li>Set <code>expireAfter</code> longer than your longest job, or turn it off for training NodePools. A node that expires mid-run ends the job.</li><li>The same points apply to managed and self-managed node groups.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">9.4</span><span class="m-title">Device plugin and security groups</span><span class="m-sum">The EFA device plugin exposes <code>vpc.amazonaws.com/efa</code> as a resource pods can request.</span></summary>
+        <ul><li>Put all EFA instances in one security group, with a self-referencing rule that allows all traffic in and out.</li><li>Without that rule, EFA traffic fails silently.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">9.5</span><span class="m-title">Spot with EFA</span><span class="m-sum">Keeping EFA nodes in one AZ and placement group means one capacity reclaim can hit many of them at once.</span></summary>
+        <ul><li>Without EFA, nodes spread across AZs and interruptions are independent. With EFA, one event can stop the whole training job.</li><li>Before choosing Spot, compare Reserved Instances, ODCRs, Savings Plans and Capacity Blocks for ML. They give discounts and guaranteed capacity.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">9.6</span><span class="m-title">IP use on big GPU nodes</span><span class="m-sum">By default the VPC CNI keeps one spare ENI full of IPs, which can hold dozens of IPs on a large node.</span></summary>
+        <ul><li>Training and inference often run few pods per node, so subnets can run out of IPs while real use stays low.</li><li>Tune <code>WARM_IP_TARGET</code>, <code>MINIMUM_IP_TARGET</code> and <code>WARM_ENI_TARGET</code> to your pod density.</li><li>The guide&#x27;s page on optimizing IP address use has more.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="aiml-security" data-stop data-c="#FFE873" data-icon="wrench" data-title="Security" data-say="Use KMS keys on the S3 buckets that hold your models when you must meet encryption rules." data-say2="S3 Bucket Keys can cut the KMS request cost by up to 99 percent." style="--c:#FFE873">
+    <div class="blog-head">
+      <h2>Security</h2>
+      <p>Encrypting model storage in S3 with KMS keys. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/aiml-security.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">10.1</span><span class="m-title">SSE-KMS</span><span class="m-sum">S3 buckets use SSE-S3 by default. You can switch them to SSE-KMS to help meet encryption compliance.</span></summary>
+        <ul><li>The KMS keys must be in the same Region as the bucket.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">10.2</span><span class="m-title">Bucket Keys and directory buckets</span><span class="m-sum">Turn on S3 Bucket Keys for SSE-KMS on general purpose buckets, to cut KMS request costs by up to 99 percent.</span></summary>
+        <ul><li>In directory buckets, Bucket Keys are always on for <code>GET</code> and <code>PUT</code> and cannot be turned off.</li><li>S3 Express One Zone uses directory buckets. To set default encryption on one, use the AWS CLI with the KMS key ID or ARN, not the alias.</li><li>The guide&#x27;s example runs <code>aws s3api put-bucket-encryption</code> with <code>SSEAlgorithm</code> set to <code>aws:kms</code>.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">10.3</span><span class="m-title">Pod access and audits</span><span class="m-sum">Give the pod&#x27;s IAM role KMS permissions, such as <code>kms:Decrypt</code>.</span></summary>
+        <ul><li>Test in staging: upload a sample model, mount it in a pod (for example with the Mountpoint S3 CSI driver), and check the pod can read it.</li><li>Use AWS CloudTrail logs to confirm you meet the encryption rules.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="aiml-storage" data-stop data-c="#A6DCF7" data-icon="db" data-title="Storage: CSI drivers and FSx for Lustre" data-say="Mount model files from AWS storage through CSI drivers, instead of baking them into images." data-say2="For many GPU instances that need fast shared access, the guide points to FSx for Lustre." style="--c:#A6DCF7">
+    <div class="blog-head">
+      <h2>Storage: CSI drivers and FSx for Lustre</h2>
+      <p>Mounting models with CSI drivers, choosing a storage service, and FSx for Lustre for multi-GPU work. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/aiml-storage.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">11.1</span><span class="m-title">Mount models through CSI</span><span class="m-sum">Mount AWS storage such as S3, FSx for Lustre, FSx for OpenZFS or EFS as Persistent Volumes through their CSI drivers.</span></summary>
+        <ul><li>Putting large model artifacts in images makes the images bigger and slower to pull.</li><li>Mounting through CSI cuts the work of managing volume mounts.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">11.2</span><span class="m-title">Choose by workload</span><span class="m-sum">The right store depends on single-node or multi-node access, latency, cost and S3 integration needs. Benchmark with your own workload.</span></summary>
+        <ul><li>Mountpoint for Amazon S3, FSx for Lustre, FSx for OpenZFS, EFS and EBS each have their own CSI driver.</li><li>Good storage cuts pod and app start time and memory use, and helps ML workloads scale.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">11.3</span><span class="m-title">PVs, PVCs and monitoring</span><span class="m-sum">The CSI driver manages PVs outside the pod lifecycle, and pods use them through a PVC.</span></summary>
+        <ul><li>Depending on the service, one PVC can serve many pods: shared training data, or LLMs cached for online inference.</li><li>Slow disks delay image reads and pod start, and cut inference or training throughput. Watch storage metrics in CloudWatch, and tune when you find a bottleneck.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">11.4</span><span class="m-title">FSx for Lustre</span><span class="m-sum">For many GPU instances with latency-sensitive, high-throughput work that needs S3 integration, the guide recommends FSx for Lustre.</span></summary>
+        <ul><li>It is a managed parallel file system for HPC and ML. Mount it with the FSx for Lustre CSI driver.</li><li>Use it alone as a fast cache, or link it to S3 as a fast cache for S3 data.</li><li>Scratch-SSD: for short-lived work (hours), with fixed throughput per TiB.</li><li>Persistent-SSD: for long-running, critical work such as ML training. You set both storage and throughput per TiB.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">11.5</span><span class="m-title">Lustre tuning</span><span class="m-sum">Use an admin pod, EFA, and compression where it helps.</span></summary>
+        <ul><li>An admin pod with the Lustre client and the file system mounted lets you tune it, and pre-warm data or models before GPU nodes start. This matters most with Spot.</li><li>Persistent-SSD supports EFA. FSx for Lustre also supports NVIDIA GPUDirect Storage (GDS), a direct path between storage and GPU memory.</li><li>Compression cuts the data sent between the file servers and storage.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">11.6</span><span class="m-title">Striping and placement</span><span class="m-sum">Striping spreads a file over many Object Storage Targets (OSTs) for more parallel throughput.</span></summary>
+        <ul><li>A standalone file system gets a 4-component Progressive File Layout (PFL) by default. You rarely need to change it.</li><li>Files imported from S3 through a Data Repository Association use <code>ImportedFileChunkSize</code> (default 1GiB) instead. Raise it for large files.</li><li>Put the file system in the same AZ as your GPU nodes. With nodes in several AZs, use one file system per AZ.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">11.7</span><span class="m-title">The guide&#x27;s example</span><span class="m-sum">A statically provisioned PV for an FSx for Lustre file system that already exists.</span></summary>
+        <ul><li>The PV uses driver <code>fsx.csi.aws.com</code>, 1200Gi, <code>ReadWriteMany</code> and the <code>flock</code> mount option.</li><li>It sets <code>volumeHandle</code> to the file system ID, plus <code>dnsname</code> and <code>mountname</code>.</li><li>A PVC <code>fsx-claim</code> binds to <code>fsx-pv</code> with an empty storage class, and the pod mounts it at <code>/data</code>.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="aiml-storage--more" data-stop data-c="#A6DCF7" data-icon="db" data-title="Storage: Mountpoint for S3, OpenZFS, EFS and S3 Express One Zone" data-say="Mountpoint for S3 suits a single GPU instance. FSx for OpenZFS and EFS give shared file storage." data-say2="S3 Express One Zone gives fast object storage in one AZ." style="--c:#A6DCF7">
+    <div class="blog-head">
+      <h2>Storage: Mountpoint for S3, OpenZFS, EFS and S3 Express One Zone</h2>
+      <p>Other storage options for models and data, and how to tune them. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/aiml-storage.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">12.1</span><span class="m-title">Mountpoint for S3</span><span class="m-sum">For a single GPU instance, mount an S3 bucket as a pod volume with the Mountpoint for Amazon S3 CSI driver.</span></summary>
+        <ul><li>You control which pods can reach which buckets.</li><li>Each pod gets its own Mountpoint and a local cache of 5-10GB, so pods do not slow each other down.</li><li>It supports pod-level IRSA auth, and separate model versions per model or customer.</li><li>The cost is more memory and API traffic, since each pod calls S3 and keeps its own cache.</li><li>The guide&#x27;s volume uses driver <code>s3.csi.aws.com</code> with <code>bucketName</code> and <code>region</code>.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">12.2</span><span class="m-title">Mountpoint tuning</span><span class="m-sum">Use caching, part sizes and a metadata TTL to cut cost and speed up reads.</span></summary>
+        <ul><li>Caching helps repeated reads of the same file.</li><li>For files over 72GB, tune <code>--read-part-size</code> and <code>--write-part-size</code>.</li><li>The shared cache is for objects up to 1MB. For large objects, use the local cache on NVMe or EBS volumes.</li><li>Many file operations add API request charges. If you do not need strong consistency, turn on metadata caching and set <code>metadata-ttl</code>.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">12.3</span><span class="m-title">FSx for OpenZFS</span><span class="m-sum">For many GPU instances that need high availability, high performance and low cost across several apps, the guide recommends FSx for OpenZFS.</span></summary>
+        <ul><li>Examples are real-time inference, reinforcement learning and training GANs. It suits small files read with small IO.</li><li>Performance scales separately from storage size.</li><li>Single-AZ is the cheapest, with sub-millisecond latency but no HA. Use it for dev, test, or apps with their own HA.</li><li>Single-AZ (HA) adds HA at the file system level, still sub-millisecond. Multi-AZ adds HA across AZs too.</li><li>The CSI driver can make many PVCs on one file system, with zero-copy snapshots and clones and user and group quotas.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">12.4</span><span class="m-title">OpenZFS tuning</span><span class="m-sum">If you do not need cross-AZ availability, consider Single-AZ (HA).</span></summary>
+        <ul><li>Single-AZ (HA) gives up to 100% of write throughput, and Gen2 file systems add an NVMe cache for up to terabytes of hot data. Multi-AZ gives up to 75%, with more latency.</li><li>You can provision up to 10GB/s of disk throughput (21GB/s from cache) and 400,000 disk IOPS, with over 1 million IOPS from cache.</li><li>Scaling throughput on Single-AZ causes a brief outage. On Single-AZ (HA) and Multi-AZ it does not. SSD IOPS can change once every six hours.</li><li>Use the SSD storage class for AI/ML, and LZ4 compression if your data compresses.</li><li>Keep the default 128KiB record size unless files over 10GiB get steady small reads below 128KiB.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">12.5</span><span class="m-title">OpenZFS volumes</span><span class="m-sum">Store data in child volumes of the root volume. A PVC creates one through the CSI driver.</span></summary>
+        <ul><li>The guide&#x27;s StorageClass uses <code>fsx.openzfs.csi.aws.com</code>, LZ4, a 128 KiB record size, and NFS v4.2.</li><li>Its mount options include <code>nconnect=16</code>, <code>rsize=1048576</code> and <code>wsize=1048576</code>.</li><li>The PVC asks for 1Gi, as the driver needs. The volume still gets the file system&#x27;s full capacity, which you can limit with quotas.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">12.6</span><span class="m-title">Amazon EFS</span><span class="m-sum">For shared model access across nodes and AZs with moderate performance needs, such as online inference with Karpenter, use EFS through its CSI driver.</span></summary>
+        <ul><li>EFS is a managed NFS file system with no upfront provisioning. Many nodes and pods share the same model files, with no syncing.</li><li>Each PVC backed by EFS becomes an EFS access point.</li><li>Throughput modes: Bursting grows with size, Provisioned is fixed, and Elastic scales by itself and is recommended for ML.</li><li>Use Elastic Throughput for varying load, and the Standard storage class for active work.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">12.7</span><span class="m-title">S3 Express One Zone</span><span class="m-sum">For latency-sensitive object workflows, use S3 Express One Zone, which keeps data in directory buckets in one AZ.</span></summary>
+        <ul><li>It is up to 10x faster than S3 Standard, with steady single-digit millisecond latency and up to 80% lower request costs.</li><li>It scales to millions of requests per second per directory bucket, and uses session-based auth.</li><li>Put your EKS compute in the same AZ as the bucket. Use the Mountpoint S3 CSI driver for file-style access.</li><li>It is not fully POSIX, but supports appends and renames. If you need full POSIX, look at FSx for Lustre or OpenZFS.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">12.8</span><span class="m-title">Express One Zone uses and limits</span><span class="m-sum">It suits caching, large-scale training and inference, and data pipelines.</span></summary>
+        <ul><li>As a cache, data read once from S3 Standard is served faster to other nodes, up to 7x for repeat reads.</li><li>It helps most with hundreds or thousands of nodes. Tens of nodes may be fine on S3 Standard.</li><li>Durability is 99.999999999%, but availability is lower: 99.95% designed and a 99.9% SLA, against 99.99% for multi-AZ classes. Use it for data you can recreate.</li><li>It supports a subset of S3 APIs, with no lifecycle policies or replication.</li><li>Test retrieval latency outside production first.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="aiml-observability" data-stop data-c="#BDEBA3" data-icon="chat" data-title="Observability: GPU metrics and tools" data-say="GPU utilization only says the GPU did something. Power use shows how hard it worked." data-say2="Watch hardware, serving framework and app metrics together." style="--c:#BDEBA3">
+    <div class="blog-head">
+      <h2>Observability: GPU metrics and tools</h2>
+      <p>What GPU metrics mean, why to watch power, and tools for collecting metrics. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/aiml-observability.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">13.1</span><span class="m-title">What GPU utilization means</span><span class="m-sum">GPU Utilization is the share of time the GPU ran at least one instruction. It says nothing about efficiency.</span></summary>
+        <ul><li>A GPU has many Streaming Multiprocessors (SMs). 100% can mean all SMs were busy, or that one tiny instruction ran.</li><li>Top-level metrics from nvidia-smi (utilization, memory, power, temperature) show that the GPU is active.</li><li>Deeper metrics (SM utilization, SM activity, tensor core use) show how well it is used.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">13.2</span><span class="m-title">Watch power</span><span class="m-sum">Use GPU power as a sign of real activity, and compare it with the GPU&#x27;s thermal design power (TDP).</span></summary>
+        <ul><li>Fully busy hardware draws far more power than light kernels or idle gaps.</li><li>If power is low, check for CPU preprocessing, network I/O or poor batch sizes.</li><li>Use CloudWatch Container Insights, or DCGM-Exporter with Prometheus and Grafana. Both show <code>nvidia_smi_power_draw</code> and <code>nvidia_smi_temperature_gpu</code>.</li><li>Look for patterns, such as low power at certain hours or for certain jobs.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">13.3</span><span class="m-title">Fill GPUs first</span><span class="m-sum">Get each GPU to full use before you add another.</span></summary>
+        <ul><li>Static limits often over-provision for changing demand like inference.</li><li>Use your usage trends to move work onto fewer GPUs.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">13.4</span><span class="m-title">Three layers</span><span class="m-sum">Watch GPU metrics, serving framework metrics and app metrics together.</span></summary>
+        <ul><li>Use NVIDIA DCGM Exporter for GPU power, temperature, SM activity, SM occupancy and XID errors.</li><li>Use the native metrics of serving frameworks such as Ray and vLLM.</li><li>Add custom app metrics for your workload.</li><li>Without shared views, platform, ML and app teams miss signals. Poor GPU memory monitoring leads to OOM errors and waste.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">13.5</span><span class="m-title">Tools with built-in metrics</span><span class="m-sum">Some tools give metrics without custom code.</span></summary>
+        <ul><li>vLLM: request latency and memory use. Ray: task times and resource use.</li><li>Hugging Face TGI: inference performance. NVIDIA genai-perf: a CLI that benchmarks throughput, latency and LLM metrics.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">13.6</span><span class="m-title">CloudWatch Container Insights</span><span class="m-sum">For AWS-native tools with little setup, install the CloudWatch Observability add-on.</span></summary>
+        <ul><li>It deploys and manages NVIDIA DCGM Exporter, and finds NVIDIA GPUs by itself.</li><li>Metrics show on ready-made dashboards.</li><li>Send Ray and vLLM metrics through the Unified CloudWatch Agent.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">13.7</span><span class="m-title">Managed Prometheus and Grafana</span><span class="m-sum">For custom dashboards, run Prometheus with DCGM-Exporter, and Grafana.</span></summary>
+        <ul><li>You get more control over dashboards and metric retention than with Container Insights.</li><li>Ray and vLLM can export to Prometheus. Grafana can use an AWS X-Ray data source for traces.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="aiml-observability--training" data-stop data-c="#BDEBA3" data-icon="chat" data-title="Observability: training metrics" data-say="Training runs a long time, so watch resources, model quality, data, speed and errors." data-say2="Logs explain what metrics alone cannot." style="--c:#BDEBA3">
+    <div class="blog-head">
+      <h2>Observability: training metrics</h2>
+      <p>The metrics and logs to watch for training and fine-tuning. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/aiml-observability.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">14.1</span><span class="m-title">Resource use</span><span class="m-sum">Check CPU, memory, network, GPU power and GPU temperature against what the job needs.</span></summary>
+        <ul><li>Track <code>gpu_memory_usage_bytes</code> and its P95 to find peaks and avoid OOM errors.</li><li>Watch SM occupancy, SM activity and FPxx activity. Aim for 0.8 SM activity as a rule of thumb.</li><li>Watch node and pod use, and compare actual use with requests and limits.</li><li>Capture framework metrics from TensorFlow and PyTorch, such as loss, learning rate and step time, and view them in TensorBoard.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">14.2</span><span class="m-title">Model quality</span><span class="m-sum">Track accuracy, precision, recall and F1 on validation data, for example F1 after each epoch.</span></summary>
+        <ul><li>Add business KPIs, such as click-through or conversion rate for a recommender.</li><li>Compare versions and runs over time to spot decline.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">14.3</span><span class="m-title">Data quality and drift</span><span class="m-sum">Track the mean, standard deviation and distribution of input features over time.</span></summary>
+        <ul><li>If a key feature&#x27;s mean moves by more than two standard deviations, check your pipeline or data source.</li><li>Compare current data with training data using Kolmogorov-Smirnov or chi-squared tests, and alert on drift.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">14.4</span><span class="m-title">Speed</span><span class="m-sum">Measure pipeline latency, throughput, checkpoint times and data loading.</span></summary>
+        <ul><li>End-to-end latency from ingest to model update shows bottlenecks.</li><li>Track samples per second or batches per minute.</li><li>Track checkpoint size, save time, restore time and failures, for S3, EFS or FSx.</li><li>If data loading takes over 20% of training time, add caching, prefetching or faster storage.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">14.5</span><span class="m-title">Errors</span><span class="m-sum">Track errors in preprocessing, training and checkpoints, and alert when rates pass baseline.</span></summary>
+        <ul><li>Common ones are data format mismatches, OOM in preprocessing, and checkpoint saves failing on storage limits.</li><li>Look for patterns in repeat errors, and track the mean time between failures (MTBF).</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">14.6</span><span class="m-title">Kubernetes and AWS</span><span class="m-sum">Watch the cluster, the pipeline runs, the AWS services and the control plane.</span></summary>
+        <ul><li>Pods stuck pending, failed or crash looping, and nodes with disk, memory or network trouble.</li><li>Job success rate, average duration and time to failure.</li><li>S3 latency, errors and throughput. EBS IOPS, throughput and queue length. VPC flow logs.</li><li>API server latency, rate and errors. etcd size, commit time and leader changes, which can delay scheduling.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">14.7</span><span class="m-title">Logs</span><span class="m-sum">Collect app and instance logs, and line them up with your metrics.</span></summary>
+        <ul><li>App logs show data loading errors, init failures and checkpoint errors. Gather them with CloudWatch Logs or Fluent Bit.</li><li>Instance logs, such as the system journal and dmesg, show GPU driver, memory, disk and network faults.</li><li>For an OOM, dmesg shows whether the kernel OOM killer acted or the app went past its container limit.</li><li>Alert on GPU XID errors and disk failures, so you can replace failing instances.</li><li>The guide collects all this with Container Insights, or with Amazon Managed Prometheus and Amazon Managed Grafana.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="aiml-observability--inference" data-stop data-c="#BDEBA3" data-icon="chat" data-title="Observability: inference metrics and examples" data-say="For real-time inference, watch latency, token speed, errors and throughput." data-say2="The guide shows how to emit custom histograms to CloudWatch or Prometheus." style="--c:#BDEBA3">
+    <div class="blog-head">
+      <h2>Observability: inference metrics and examples</h2>
+      <p>Inference and cache metrics, and example histograms for GPU memory, request time, token time and checkpoint restores. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/aiml-observability.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">15.1</span><span class="m-title">Inference metrics</span><span class="m-sum">Latency comes from model loading, pre-processing, prediction, post-processing and network time.</span></summary>
+        <ul><li>Time to First Token (TTFT): from the request to the first token of the answer.</li><li>Also track end-to-end latency, output tokens per second (TPS), error rate and throughput.</li><li>Test under expected load, with network latency, concurrent requests and several batch sizes.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">15.2</span><span class="m-title">K/V cache</span><span class="m-sum">A K/V cache keeps key and value tensors from earlier steps, which saves repeated work in LLMs.</span></summary>
+        <ul><li>Measure the cache hit and miss ratio. A low hit rate can mean a poor cache setup or a changed workload.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">15.3</span><span class="m-title">GPU memory histogram</span><span class="m-sum">Expose <code>gpu_memory_usage_bytes</code> as a histogram, and compute P95 to find peak use.</span></summary>
+        <ul><li>CloudWatch: emit Embedded Metric Format (EMF) logs with <code>aws_embedded_metrics</code>. CloudWatch Logs turns them into metrics.</li><li>Prometheus: use a Histogram from the Python <code>prometheus_client</code> library.</li><li>Test with a sample training job in staging.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">15.4</span><span class="m-title">Request duration</span><span class="m-sum">Track <code>inference_request_duration_seconds</code> and its P95 latency.</span></summary>
+        <ul><li>Test with synthetic requests, for example from Locust, and alert above a threshold such as 500ms.</li><li>The examples use buckets of 0.1, 0.5, 1, 2 and 5 seconds.</li><li>In Grafana, plot P95 with <code>histogram_quantile(0.95, sum(rate(inference_request_duration_seconds_bucket[5m])) by (le, pod))</code>.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">15.5</span><span class="m-title">Token time</span><span class="m-sum">Track <code>token_processing_duration_seconds</code> and its P95, and use it to tune KEDA triggers.</span></summary>
+        <ul><li>Test with 100 to 1000 requests per second in a non-production cluster.</li><li>The CloudWatch example sorts durations into buckets with a ProcessingBucket dimension. The buckets are 0.01, 0.05, 0.1, 0.5 and 1.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">15.6</span><span class="m-title">Checkpoint restore time</span><span class="m-sum">Track <code>checkpoint_restore_duration_seconds</code> and its P95.</span></summary>
+        <ul><li>Test with Spot interruptions in a non-production cluster, and set an alert threshold, such as 30 seconds, to catch delays.</li><li>The examples use buckets of 1, 5, 10, 30 and 60 seconds.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <section class="wrap blog" id="aiml-performance" data-stop data-c="#FFB3CF" data-icon="robot" data-title="Application performance" data-say="Big images and models slow pod start, so keep images small and load models smartly." data-say2="Pre-pull images with SOCI, EBS snapshots or the runtime cache, and use NVMe for container storage." style="--c:#FFB3CF">
+    <div class="blog-head">
+      <h2>Application performance</h2>
+      <p>Handling model files, choosing a serving engine, and starting containers faster. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/aiml-performance.html">Read the AWS guide page</a></p>
+    </div>
+    <p class="tree-tools"><button type="button" data-open>Open all</button><button type="button" data-close>Close all</button></p>
+    <ul class="tree">
+      <li><details class="method">
+        <summary><span class="m-num">16.1</span><span class="m-title">Model files</span><span class="m-sum">Bake small, rarely changed models into the image. Download large, often changed models at start.</span></summary>
+        <ul><li>Baking gives consistency and no load delay, but bigger images, slower builds, and a rebuild for every model change.</li><li>Downloading from S3 (with Mountpoint for S3, the AWS S3 CLI or s5cmd) in an init container or entrypoint keeps images lean and makes updates easy.</li><li>Downloading needs retry logic, auth and caching.</li><li>The guide ranks downloading above baking.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">16.2</span><span class="m-title">Serving engines</span><span class="m-sum">From least to most recommended: Python frameworks, dedicated model servers, then high-throughput engines like vLLM.</span></summary>
+        <ul><li>Python (FastAPI, Hugging Face Transformers with PyTorch): easy to prototype, but slow, memory-hungry, with simple batching only.</li><li>TensorRT-LLM or TGI: batching, quantization (INT8, FP8, GPTQ) and multi-GPU. TensorRT-LLM needs compilation and runs only on NVIDIA.</li><li>vLLM: PagedAttention, in-flight batching, quantization and 40-60% VRAM savings. It is built for decoder-only transformers like LLaMA.</li><li>The guide calls vLLM the top choice for high-volume, low-latency LLM inference on EKS.</li><li>Serving frameworks can add GBs to images, so keep the model separate from the image.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">16.3</span><span class="m-title">Smaller images</span><span class="m-sum">Start from minimal base images, and include only what you need.</span></summary>
+        <ul><li>Combine <code>RUN</code> or <code>COPY</code> commands into fewer, larger layers.</li><li>Use multi-stage builds that copy only the needed artifacts into the runtime image.</li><li>Pick runtime images. <code>pytorch/pytorch:2.7.1-cuda11.8-cudnn9-runtime</code> is 3.03 GB, against 6.66 GB for devel.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">16.4</span><span class="m-title">Faster pulls</span><span class="m-sum">In private subnets, use VPC interface endpoints for Amazon ECR.</span></summary>
+        <ul><li>Pulls then stay on the AWS network, with lower latency and no NAT gateway data processing charges.</li><li>Use ECR pull through cache for images from outside registries.</li><li>Bandwidth depends on instance size. Pick sizes with enough baseline bandwidth, not just burst, for your images and pull concurrency.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">16.5</span><span class="m-title">SOCI parallel mode</span><span class="m-sum">For very large images, use the SOCI snapshotter in parallel pull and unpack mode. You do not need to rebuild images.</span></summary>
+        <ul><li>Fetch: it opens several HTTP connections per layer and downloads chunks at the same time.</li><li>Unpack: it decompresses several layers at once on your CPU cores.</li><li>You can tune download concurrency and unpack parallelism.</li><li>There is a Karpenter Blueprint for it, and Bottlerocket has settings for parallel pull.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">16.6</span><span class="m-title">EBS snapshots</span><span class="m-sum">Snapshot an EBS volume of cached images and reuse it for new nodes, so images are local at boot.</span></summary>
+        <ul><li>AWS has examples for Karpenter with Bottlerocket data volumes, and EKS Terraform Blueprints for managed node groups.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">16.7</span><span class="m-title">The runtime cache</span><span class="m-sum">Pre-pull images with a DaemonSet or Deployment to fill the node&#x27;s container runtime cache, such as containerd&#x27;s.</span></summary>
+        <ul><li>It helps when images change often, when there are no EBS snapshots, or for nodes already in the cluster.</li><li>The guide&#x27;s example: 100,000 small models from 10 techniques. Pre-pulling the 10 images over thousands of nodes lets work finish in under 10 seconds.</li><li>New nodes may get pods before the DaemonSet finishes, so the first pod pulls the image anyway.</li><li>Kubelet image garbage collection can remove unused pre-pulled images, which hurts bursty workloads.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">16.8</span><span class="m-title">NVMe for container storage</span><span class="m-sum">On instances with local NVMe, put <code>/var/lib/kubelet</code>, <code>/var/lib/containerd</code> and <code>/var/log/pods</code> on it.</span></summary>
+        <ul><li>Decompressing image layers needs fast disk I/O. Compare NVMe with EBS IOPS and throughput.</li><li>With Karpenter on Bottlerocket or AL2023, set <code>instanceStorePolicy</code> to RAID0 in the EC2NodeClass.</li><li>With managed node groups, set <code>localStoragePolicy</code> in the NodeConfig user data.</li></ul>
+      </details></li>
+    </ul>
+  </section>
+
+  <footer class="wrap" id="contact" data-stop data-c="#FFB3CF" data-icon="mail" data-title="End of the road" data-say="Thanks for making it this far. If any of this helped you, drop me a line at morteza.kiadi@gmail.com." data-say2="More of my work is on my about-me page.">
+    <div class="foot">
+      <div>
+        <h2>Let's talk</h2>
+        <p>If you're working on agents, LLM infrastructure or Kubernetes, I'd like to hear about it. Email is the best way to reach me: <a href="mailto:morteza.kiadi@gmail.com">morteza.kiadi@gmail.com</a>.</p>
+      </div>
+      <a class="note" href="https://mortezakiadi.github.io/aboutme/">
+        <span class="note-title">More of my work</span>
+        <span class="note-body">AI research notes, Kubernetes deep dives and platform designs.</span>
+        <span class="note-cta">Visit my page</span>
+      </a>
+    </div>
+    <p class="fine">Morteza Kiadi, 2026. A summary in my own words of the <a href="https://docs.aws.amazon.com/eks/latest/best-practices/introduction.html">AWS Amazon EKS Best Practices Guide</a>. The source for this site lives in the <a href="https://github.com/mortezakiadi/EKS-Best-Practice">EKS-Best-Practice repo</a>.</p>
+  </footer>
+</main>
+
+<div class="triplog off" aria-live="polite"><span class="face tl-face" aria-hidden="true"><img src="../assets/avatar.png" width="360" height="360" alt=""><img class="blink" src="../assets/avatar-blink.png" width="360" height="360" alt=""></span><span class="tl-num"></span><span class="tl-title"></span><span class="tl-body"></span></div>
+<script src="../assets/road.js"></script>
+
+<script>
+  // Open all and Close all buttons for each branch
+  document.querySelectorAll(".tree-tools").forEach(function (t) {
+    var list = t.nextElementSibling;
+    t.querySelector("[data-open]").onclick = function () { list.querySelectorAll("details").forEach(function (d) { d.open = true; }); };
+    t.querySelector("[data-close]").onclick = function () { list.querySelectorAll("details").forEach(function (d) { d.open = false; }); };
+  });
+</script>
+</body>
+</html>
