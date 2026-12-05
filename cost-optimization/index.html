@@ -471,7 +471,7 @@
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">14.4</span><span class="m-title">Where logs go</span><span class="m-sum">Storage drives observability cost, and S3 with its tiers can cut it.</span></summary>
-        <ul><li>Send less critical logs, such as development ones, straight to S3 with Fluent Bit&#x27;s <code>[OUTPUT]</code> section.</li><li>Send critical production logs to CloudWatch for quick analysis. That does not cut cost right away. For more savings, export them to S3.</li><li>For the long term, export CloudWatch logs to S3, then use Lifecycle rules or Intelligent-Tiering. The guide&#x27;s example keeps production logs 30 days in CloudWatch first.</li><li>Query old logs in S3 with Athena.</li></ul>
+        <ul><li>Send less critical logs, such as development ones, straight to S3 with Fluent Bit&#x27;s <code>[OUTPUT]</code> section.</li><li>Send critical production logs to CloudWatch for quick analysis. That does not cut cost right away. For more savings, export them to S3.</li><li>For the long term, export CloudWatch logs to S3, then use Lifecycle rules or Intelligent-Tiering. In the guide&#x27;s example, production logs stay in CloudWatch for more than 30 days, then go to S3.</li><li>Query old logs in S3 with Athena.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">14.5</span><span class="m-title">Lower log levels</span><span class="m-sum">Apps and nodes log by default. Match each app&#x27;s level to the workload and environment.</span></summary>
