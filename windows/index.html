@@ -176,7 +176,7 @@
     </ul>
   </section>
 
-  <section class="wrap blog" id="windows-logging" data-stop data-c="#BDEBA3" data-icon="doc" data-title="Windows logging" data-say="Windows pods do not write to STDOUT, so a helper has to put their logs there." data-say2="Then a DaemonSet collects them, as on Linux." style="--c:#BDEBA3">
+  <section class="wrap blog" id="windows-logging" data-stop data-c="#BDEBA3" data-icon="doc" data-title="Windows logging" data-say="Windows pods do not write to STDOUT, so a helper has to put their logs there." data-say2="Then a DaemonSet collects them and sends them on." style="--c:#BDEBA3">
     <div class="blog-head">
       <h2>Windows logging</h2>
       <p>Getting logs out of Windows pods, and general logging advice. <a href="https://docs.aws.amazon.com/eks/latest/best-practices/windows-logging.html">Read the AWS guide page</a></p>
@@ -248,7 +248,7 @@
         <ul><li>If you still use it, its parameters can tune how IPs are requested and allocated.</li><li>Secondary IP mode cannot be tuned. <code>minimum-ip-target</code> and <code>warm-ip-target</code> work only with prefix delegation.</li><li>In secondary IP mode the controller usually keeps 3 unused warm IPs on each node.</li><li>To waste fewer, run more pods per node. Or make the subnet larger, or give Windows nodes their own subnets.</li></ul>
       </details></li>
       <li><details class="method">
-        <summary><span class="m-num">9.4</span><span class="m-title">Port exhaustion and DSR</span><span class="m-sum">Nodes with more than 100 services risk port exhaustion, with the error <code>hcnCreateLoadBalancer failed in Win32: The specified port already exists</code>.</span></summary>
+        <summary><span class="m-num">9.4</span><span class="m-title">Port exhaustion and DSR</span><span class="m-sum">Nodes with more than 100 services risk port exhaustion, with the error <code>Policy creation failed: hcnCreateLoadBalancer failed in Win32: The specified port already exists.</code></span></summary>
         <ul><li>Direct Server Return (DSR) sends requests and responses on different paths. It speeds up pod traffic and lowers the risk, so the guide recommends it.</li><li>DSR is on by default in the Windows Server SAC EKS optimized AMIs.</li><li>For Windows Server 2019 LTSC AMIs, turn it on at provisioning, with Windows Server 2019 Full or Core as the eksctl <code>amiFamily</code>.</li><li>On Windows Server 2019 and later, pass the kube-proxy flags <code>--feature-gates WinDSR=true</code> and <code>--enable-dsr</code> at startup, in the user data of the self-managed node group launch template.</li><li>A Microsoft networking blog and the Windows Containers on AWS lab show how to check that it is on.</li></ul>
       </details></li>
       <li><details class="method">
