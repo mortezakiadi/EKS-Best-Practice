@@ -643,11 +643,11 @@ spec:
     loadBalancer:
       localityLbSetting:
         distribute:
-        - from: eu-west-1/eu-west-1a/
+        - from: eu-west-1/eu-west-1a/*
           to:
-            "eu-west-1/eu-west-1a/_": 70
-            "eu-west-1/eu-west-1b/_": 20
-            "eu-west-1/eu-west-1c/_": 10
+            "eu-west-1/eu-west-1a/*": 70
+            "eu-west-1/eu-west-1b/*": 20
+            "eu-west-1/eu-west-1c/*": 10
         ...</code></pre>
         <ul><li>With all endpoints up, weighted round robin picks the locality. If some fail, the weights adjust on their own.</li><li>Understand your traffic first, with tracing such as X-Ray or Jaeger.</li><li>The smallest weight is 1%, to keep failover zones and regions.</li></ul>
       </details></li>
