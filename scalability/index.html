@@ -45,19 +45,27 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">1.1</span><span class="m-title">One big cluster</span><span class="m-sum">The goal is to get the most work out of a single EKS cluster. The guide focuses on how to do that.</span></summary>
-        <ul><li>One large cluster can mean less operational work than many clusters.</li><li>It has trade-offs, for example for multi-region deployments, tenant isolation and cluster upgrades.</li><li>It is written for the developers and admins who create and run EKS clusters in AWS.</li><li>It covers some general Kubernetes scaling practice, but nothing specific to self-managed clusters or EKS Anywhere outside an AWS region.</li><li>Read the topics in any order. Test each recommendation in your own clusters before you apply it.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Running many clusters means more work to operate, so it pays to get as much as you can out of one.</p>
+        <p class="m-how"><strong>How you get it:</strong> Aim to run more work in one cluster, but weigh the trade-offs first, such as multi-region, tenant isolation and upgrades.</p>
+        <ul><li>It is written for the developers and admins who create and run EKS clusters in AWS.</li><li>It covers some general Kubernetes scaling practice, but nothing specific to self-managed clusters or EKS Anywhere outside an AWS region.</li><li>Read the topics in any order. Test each recommendation in your own clusters before you apply it.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">1.2</span><span class="m-title">When to start planning</span><span class="m-sum">Plan how you will scale once a cluster goes past 300 nodes or 5,000 pods.</span></summary>
-        <ul><li>These are not hard limits. They come from working on the guide with users, engineers and support staff.</li><li>Scalability is not the same as performance or reliability. Think about all three when you plan.</li><li>Large clusters need monitoring, but this guide does not cover how to monitor.</li><li>Scaling has many dimensions, so no single setting works everywhere.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Scaling problems show up as a cluster grows, so you want a plan before you get there.</p>
+        <p class="m-how"><strong>How you get it:</strong> Start planning once a cluster passes 300 nodes or 5,000 pods. Treat these as guide numbers, not hard limits.</p>
+        <ul><li>Scalability is not the same as performance or reliability. Think about all three when you plan.</li><li>Large clusters need monitoring, but this guide does not cover how to monitor.</li><li>Scaling has many dimensions, so no single setting works everywhere.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">1.3</span><span class="m-title">The four areas</span><span class="m-sum">The guide gives advice in four areas, one per page that follows.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Scaling touches every layer of a cluster, so the advice is split by layer.</p>
+        <p class="m-how"><strong>How you get it:</strong> Check each of the four areas as the cluster grows.</p>
         <ul><li><strong>Control plane</strong>: the services AWS runs and scales for you, such as the API server. AWS scales it; using it responsibly is your job.</li><li><strong>Data plane</strong>: the AWS resources outside the control plane, such as EC2 instances, the kubelet and storage. They must grow with the cluster.</li><li><strong>Cluster services</strong>: controllers and apps inside the cluster, such as EKS add-ons and Helm charts for compliance and integrations. Workloads depend on them, so they must scale too.</li><li><strong>Workloads</strong>: the reason the cluster exists. They should scale horizontally, and namespaces and services shape how well they do.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">1.4</span><span class="m-title">Very large clusters</span><span class="m-sum">Past 1,000 nodes or 50,000 pods in one cluster, AWS asks you to contact them.</span></summary>
-        <ul><li>Reach your support team or technical account manager to get help from specialists.</li><li>If you are selected for onboarding, EKS can support up to 100,000 nodes in a single cluster.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Past a certain size, a cluster needs planning help from EKS specialists.</p>
+        <p class="m-how"><strong>How you get it:</strong> Contact your support team or technical account manager before you go past 1,000 nodes or 50,000 pods.</p>
+        <ul><li>If you are selected for onboarding, EKS can support up to 100,000 nodes in a single cluster.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -71,30 +79,58 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">2.1</span><span class="m-title">What sets the limits</span><span class="m-sum">The control plane is the API server, controller manager, scheduler and the other parts Kubernetes needs.</span></summary>
-        <ul><li>How far they scale depends on what runs in the cluster.</li><li>The biggest factors are the Kubernetes version, how busy the cluster is, and how individual nodes scale.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> How far a cluster can grow depends on its control plane, so you need to know what limits it.</p>
+        <p class="m-how"><strong>How you get it:</strong> Keep an eye on the factors with the most impact: the Kubernetes version, how busy the cluster is, and how single nodes scale.</p>
+        <ul><li>How far they scale depends on what runs in the cluster.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">2.2</span><span class="m-title">Standard and Provisioned mode</span><span class="m-sum">Every cluster starts in Standard mode. Provisioned mode reserves capacity ahead of time for workloads that need it.</span></summary>
-        <ul><li><strong>Standard</strong> scales up and down with demand and is the recommended choice for most cases.</li><li><strong>Provisioned</strong> suits workloads that cannot accept variable performance while the control plane scales, or that need very high capacity.</li><li>You pick a tier: XL, 2XL, 4XL or 8XL. Each gives high, predictable performance.</li><li>Good fits: performance-critical work, large AI and ML jobs, expected peak events, and keeping staging and production alike.</li><li>Provisioned mode comes with a 99.99% SLA, measured in 1-minute intervals. Tiers and pricing are in the EKS User Guide.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Some workloads cannot wait while the control plane scales up, or need more capacity than it gives on demand.</p>
+        <p class="m-how"><strong>How you get it:</strong> Stay on Standard mode for most clusters. Pick Provisioned mode and a tier when you need capacity reserved ahead of time.</p>
+        <ul><li>You pick a tier: XL, 2XL, 4XL or 8XL. Each gives high, predictable performance.</li><li>Good fits: performance-critical work, large AI and ML jobs, expected peak events, and keeping staging and production alike.</li><li>Provisioned mode comes with a 99.99% SLA, measured in 1-minute intervals. Tiers and pricing are in the EKS User Guide.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">2.3</span><span class="m-title">Grow in steps</span><span class="m-sum">Avoid spikes that grow the cluster by double-digit percentages at once, such as 1000 to 1100 nodes or 4000 to 4500 pods.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> The control plane scales as the cluster grows, but only so fast, so a sudden jump can hit its limits.</p>
+        <p class="m-how"><strong>How you get it:</strong> Grow the cluster in steps, and scale on metrics that match your app.</p>
         <ul><li>The control plane scales as the cluster grows, but only so fast. A new cluster cannot jump straight to hundreds of nodes or thousands of pods.</li><li>Big apps also need other parts to get ready, such as warmed-up load balancers.</li><li>Scale on metrics that match your app. CPU and memory may not; a custom metric like requests per second in the HPA may work better.</li><li>For external sources, such as an SQS queue, use KEDA for event-based scaling.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">2.4</span><span class="m-title">Replace long-running nodes</span><span class="m-sum">Replacing nodes on a schedule avoids config drift and problems that only show after long uptime, such as slow memory leaks.</span></summary>
-        <ul><li>It also gives you a routine for node upgrades and security patches, so there is less separate maintenance.</li><li>Karpenter has time to live (TTL) settings that replace instances after a set time.</li><li>Self-managed node groups can use <code>max-instance-lifetime</code> to cycle nodes.</li><li>The guide says managed node groups do not have this yet, and links a GitHub roadmap request for it.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Nodes that run for a long time drift from their config and can hit problems such as slow memory leaks.</p>
+        <p class="m-how"><strong>How you get it:</strong> Replace nodes on a schedule, with Karpenter TTL settings or <code>max-instance-lifetime</code> on self-managed node groups.</p>
+        <ul><li>It also gives you a routine for node upgrades and security patches, so there is less separate maintenance.</li><li>The guide says managed node groups do not have this yet, and links a GitHub roadmap request for it.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">2.5</span><span class="m-title">Scale down gently</span><span class="m-sum">Remove empty nodes, but do not churn pods and nodes so fast that the API server throttles.</span></summary>
-        <ul><li>The Cluster Autoscaler removes underused nodes with <code>--scale-down-utilization-threshold</code>. The guide names the Karpenter provisioner setting <code>ttlSecondsAfterEmpty</code> for the same job.</li><li>Removing pods and nodes makes controllers update many resources, such as EndpointSlices.</li><li>Doing that too often or too fast can throttle the API server and cause outages while changes spread.</li><li>Pod Disruption Budgets slow the churn and protect availability as nodes are removed.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Empty nodes waste capacity, but removing pods and nodes too fast makes controllers flood the API server with updates.</p>
+        <p class="m-how"><strong>How you get it:</strong> Remove empty nodes with the autoscaler&#x27;s scale-down setting, and use Pod Disruption Budgets to slow the churn.</p>
+        <ul><li>The Cluster Autoscaler removes underused nodes with <code>--scale-down-utilization-threshold</code>. The guide names the Karpenter provisioner setting <code>ttlSecondsAfterEmpty</code> for the same job.</li><li>Doing that too often or too fast can throttle the API server and cause outages while changes spread.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">2.6</span><span class="m-title">Use kubectl with care</span><span class="m-sum">Do not run kubectl over and over from scripts, for example in a for loop, or without its local cache.</span></summary>
-        <ul><li>kubectl caches discovery information on the client. The cache is on by default and refreshes every 10 minutes.</li><li>Run from a container with no cache, kubectl can hit API throttling. Mount <code>--cache-dir</code> so the cache survives.</li><li>Turning off compression lowers CPU on both client and server, if you have enough bandwidth.</li><li>Use the <code>--disable-compression=true</code> flag, or set <code>disable-compression: true</code> for the cluster in your kubeconfig.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Every kubectl call loads the API server, and scripts that call it again and again without a cache add up.</p>
+        <p class="m-how"><strong>How you get it:</strong> Keep kubectl&#x27;s client-side cache, and turn off compression for the cluster in your kubeconfig to save CPU on both sides.</p>
+        <pre><code>apiVersion: v1
+clusters:
+- cluster:
+    server: serverURL
+    disable-compression: true
+  name: cluster</code></pre>
+        <ul><li>kubectl caches discovery information on the client. The cache is on by default and refreshes every 10 minutes.</li><li>Run from a container with no cache, kubectl can hit API throttling. Mount <code>--cache-dir</code> so the cache survives.</li><li>Turning off compression lowers CPU on both client and server, if you have enough bandwidth.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">2.7</span><span class="m-title">Shard the Cluster Autoscaler</span><span class="m-sum">The Cluster Autoscaler has been tested up to 1000 nodes. Above that, run several instances in shard mode.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> One Cluster Autoscaler has been tested up to 1000 nodes, so a bigger cluster needs more than one.</p>
+        <p class="m-how"><strong>How you get it:</strong> Run several Cluster Autoscaler instances, each with its own list of node groups in its config.</p>
+        <pre><code>autoscalingGroups:
+- name: eks-core-node-grp-20220823190924690000000011-80c1660e-030d-476d-cb0d-d04d585a8fcb
+  maxSize: 50
+  minSize: 2
+- name: eks-data_m1-20220824130553925600000011-5ec167fa-ca93-8ca4-53a5-003e1ed8d306
+  maxSize: 450
+  minSize: 2
+...</code></pre>
         <ul><li>Each instance is set up to scale its own set of node groups.</li><li>The guide&#x27;s example has two instances, each owning four node groups.</li></ul>
       </details></li>
     </ul>
@@ -109,35 +145,79 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">3.1</span><span class="m-title">Why requests get a 429</span><span class="m-sum">To protect itself, the API server limits how many requests can be in flight at once. Past that, it rejects requests with HTTP 429, Too Many Requests.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Too many requests at once would overload the control plane, so the API server caps them and turns the rest away.</p>
+        <p class="m-how"><strong>How you get it:</strong> Treat a 429 as the API server protecting itself, and let clients retry.</p>
         <ul><li>Dropping requests and letting clients retry is better than having no limit and overloading the control plane.</li><li>API Priority and Fairness (APF) is how Kubernetes splits the in-flight limit between request types.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">3.2</span><span class="m-title">The in-flight limit on EKS</span><span class="m-sum">The total is the sum of <code>--max-requests-inflight</code> and <code>--max-mutating-requests-inflight</code>. EKS uses the defaults, 400 and 200, so 600 at a time.</span></summary>
-        <ul><li>As EKS scales the control plane up for more load and churn, it raises this quota up to 2000. The guide notes this may change.</li><li>Every EKS cluster has at least 2 API servers, so the cluster handles at least twice the per-server quota.</li><li>On the largest EKS clusters that adds up to several thousand requests per second.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> You need to know how many requests the API server takes at once to tell whether you are near the cap.</p>
+        <p class="m-how"><strong>How you get it:</strong> Plan with the EKS numbers: 600 in-flight requests per API server by default, raised up to 2000 as EKS scales the control plane.</p>
+        <ul><li>Every EKS cluster has at least 2 API servers, so the cluster handles at least twice the per-server quota.</li><li>On the largest EKS clusters that adds up to several thousand requests per second.</li><li>The guide notes the 2000 figure may change.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">3.3</span><span class="m-title">Priority levels and flow schemas</span><span class="m-sum">Two kinds of object split the limit: PriorityLevelConfigurations and FlowSchemas. The API server maintains them, and EKS uses the upstream defaults for each minor version.</span></summary>
-        <ul><li>A PriorityLevelConfiguration is a share of the total. For example, <code>workload-high</code> gets 98 of the 600.</li><li>The shares add up to 600, or a little more because fractions are rounded up.</li><li>The metric <code>apiserver_flowcontrol_nominal_limit_seats</code> shows each share. On EKS 1.32 the defaults are <code>workload-low</code> 245, <code>node-high</code> 98, <code>workload-high</code> 98, <code>system</code> 74, <code>global-default</code> 49, <code>leader-election</code> 25, <code>catch-all</code> 13 and <code>exempt</code> 0.</li><li>A FlowSchema groups requests by the user or by request attributes such as API group, namespace or resource, and names the priority level they count against.</li><li>The API server checks FlowSchemas in turn. If several match, the one with the smallest matching precedence wins. <code>kubectl get flowschemas</code> lists the mapping.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Without a split, one kind of request could use up the whole limit and starve the rest.</p>
+        <p class="m-how"><strong>How you get it:</strong> Read the default split before you change it. EKS ships the upstream defaults for each minor version.</p>
+        <ul><li>A PriorityLevelConfiguration is a share of the total. For example, <code>workload-high</code> gets 98 of the 600.</li><li>The metric <code>apiserver_flowcontrol_nominal_limit_seats</code> shows each share. On EKS 1.32 the defaults are <code>workload-low</code> 245, <code>node-high</code> 98, <code>workload-high</code> 98, <code>system</code> 74, <code>global-default</code> 49, <code>leader-election</code> 25, <code>catch-all</code> 13 and <code>exempt</code> 0.</li><li>A FlowSchema groups requests by the user or by request attributes such as API group, namespace or resource, and names the priority level they count against.</li><li>The API server checks FlowSchemas in turn. If several match, the one with the smallest matching precedence wins. <code>kubectl get flowschemas</code> lists the mapping.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">3.4</span><span class="m-title">Queue, Reject and Exempt</span><span class="m-sum">A priority level is of type Queue, Reject or Exempt. Queue and Reject both enforce a limit but act differently when it is reached.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> When a share is full, the API server must hold requests, drop them, or let them through.</p>
+        <p class="m-how"><strong>How you get it:</strong> Know each level&#x27;s type, because it decides whether a request waits, gets a 429 at once, or is never limited.</p>
         <ul><li><strong>Queue</strong>: <code>workload-high</code> holds requests in memory and waits for one of its 98 seats to free up. It serves the controller manager, endpoint controller, scheduler, EKS controllers and pods in <code>kube-system</code>.</li><li>A request that times out in the queue, or arrives when the queue is full, gets a 429. Queuing avoids some 429s but adds latency.</li><li><strong>Reject</strong>: <code>catch-all</code> does not queue. Once its 13 in-flight requests are used, more requests get a 429 at once.</li><li><strong>Exempt</strong>: requests never get a 429 and are sent on at once. This is for high-priority calls such as healthz or the <code>system:masters</code> group.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">3.5</span><span class="m-title">Seeing dropped and queued requests</span><span class="m-sum">Watch <code>apiserver_flowcontrol_rejected_requests_total</code>. It shows which FlowSchema and priority level dropped requests, and why.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Dropped and queued requests are easy to miss unless you watch the metrics that count them.</p>
+        <p class="m-how"><strong>How you get it:</strong> Watch the rejected-requests metric, and compare nominal and executing seats to see how much room is left.</p>
         <ul><li>In the guide&#x27;s example, 100 requests from the <code>service-accounts</code> FlowSchema timed out in the <code>workload-low</code> queues.</li><li>To see how close a level is to trouble, compare <code>apiserver_flowcontrol_nominal_limit_seats</code> with <code>apiserver_flowcontrol_current_executing_seats</code>. In the example, 245 minus 145 leaves 100 spare.</li><li><code>apiserver_flowcontrol_current_inqueue_requests</code> shows queuing even when nothing is dropped yet.</li><li>Also useful: <code>apiserver_flowcontrol_dispatched_requests_total</code>, <code>apiserver_flowcontrol_request_execution_seconds</code> and <code>apiserver_flowcontrol_request_wait_duration_seconds</code>.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">3.6</span><span class="m-title">Fix it in the workload</span><span class="m-sum">Clients in the affected FlowSchemas can send fewer requests at a time while the 429s happen.</span></summary>
-        <ul><li>Long-running requests, such as expensive list calls, count as in flight for as long as they run.</li><li>Make fewer of them, or make them faster: fetch fewer objects per request, or use a watch instead.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Requests that run for a long time hold their share of the limit the whole time.</p>
+        <p class="m-how"><strong>How you get it:</strong> Change the client first: send fewer requests at a time, fetch fewer objects per call, or use a watch.</p>
+        <ul><li>Long-running requests, such as expensive list calls, count as in flight for as long as they run.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">3.7</span><span class="m-title">Fix it in the APF settings</span><span class="m-sum">You can change the default objects or add new ones. Only do this if you know what you are doing, since bad settings drop requests and disrupt workloads.</span></summary>
-        <ul><li>The API server resets the defaults it installs unless you set the annotation <code>apf.kubernetes.io/autoupdate-spec: &quot;false&quot;</code> on them.</li><li>The aims are to give more capacity to requests you care about, or to fence off costly requests that starve the rest.</li><li>Raise <code>assuredConcurrencyShares</code> on a priority level to give it a bigger share. You can also allow more queued requests if the app can take the extra latency.</li><li>The total stays at 600 per API server, so giving one level more leaves less for the others.</li><li>Test on a non-production cluster. Watch the rejected-requests metric for every FlowSchema, and compare nominal and executing seats.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> The default split may not give enough room to the requests you care about, or may let costly ones starve others.</p>
+        <p class="m-how"><strong>How you get it:</strong> Set this annotation on any default FlowSchema or priority level you change, or the API server puts its defaults back.</p>
+        <pre><code>  metadata:
+    annotations:
+      apf.kubernetes.io/autoupdate-spec: "false"</code></pre>
+        <ul><li>Raise <code>assuredConcurrencyShares</code> on a priority level to give it a bigger share. You can also allow more queued requests if the app can take the extra latency.</li><li>The total stays at 600 per API server, so giving one level more leaves less for the others.</li><li>Test on a non-production cluster. Watch the rejected-requests metric for every FlowSchema, and compare nominal and executing seats.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">3.8</span><span class="m-title">Example: fence off list calls</span><span class="m-sum">The guide adds a FlowSchema, <code>list-events-default-service-accounts</code>, that moves long-running list calls on events to their own share.</span></summary>
-        <ul><li>It matches list calls on <code>events</code> by the <code>default</code> service account in the <code>default</code> namespace.</li><li>Its matching precedence of 8000 is below the 9000 of <code>service-accounts</code>, so these calls match it first.</li><li>It points at the <code>catch-all</code> level, which allows only 13 in-flight requests. More than 13 at once get a 429.</li><li>That keeps important pod requests in <code>service-accounts</code> from being starved.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Long-running list calls on events can starve more important pod requests in the same share.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add a FlowSchema that matches these calls first and sends them to a small priority level of their own.</p>
+        <pre><code>apiVersion: flowcontrol.apiserver.k8s.io/v1
+kind: FlowSchema
+metadata:
+  name: list-events-default-service-accounts
+spec:
+  distinguisherMethod:
+    type: ByUser
+  matchingPrecedence: 8000
+  priorityLevelConfiguration:
+    name: catch-all
+  rules:
+  - resourceRules:
+    - apiGroups:
+      - '*'
+      namespaces:
+      - default
+      resources:
+      - events
+      verbs:
+      - list
+    subjects:
+    - kind: ServiceAccount
+      serviceAccount:
+        name: default
+        namespace: default</code></pre>
+        <ul><li>Its matching precedence of 8000 is below the 9000 of <code>service-accounts</code>, so these calls match it first.</li><li>It points at the <code>catch-all</code> level, which allows only 13 in-flight requests. More than 13 at once get a 429.</li><li>That keeps important pod requests in <code>service-accounts</code> from being starved.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -151,35 +231,77 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">4.1</span><span class="m-title">Know what you ask for</span><span class="m-sum">Every cluster reads from the API server. As resources grow, how often you ask and how much comes back can become the bottleneck.</span></summary>
-        <ul><li>That shows up as API latency and slowness, and in bad cases as downtime.</li><li>The guide lists its suggestions in order, starting with the ones known to scale best.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> As a cluster grows, how often clients read from the API and how much comes back can slow it down.</p>
+        <p class="m-how"><strong>How you get it:</strong> Know what your clients ask for and how often. Work through the items below, which start with the ones that scale best.</p>
+        <ul><li>That shows up as API latency and slowness, and in bad cases as downtime.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">4.2</span><span class="m-title">Use shared informers</span><span class="m-sum">Polling resources from controllers and automation puts a lot of load on the API server. An informer from client-go watches for events instead.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Polling the API from controllers and automation puts a lot of load on the API server.</p>
+        <p class="m-how"><strong>How you get it:</strong> Build controllers on a client-go informer, which watches for events instead of polling.</p>
         <ul><li>Informers share a cache, so several controllers watching the same resources add no extra load.</li><li>Do not poll cluster-wide resources without label or field selectors, mostly on large clusters.</li><li>An unfiltered poll sends lots of data from etcd through the API server only for the client to filter it.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">4.3</span><span class="m-title">Watch, and narrow your lists</span><span class="m-sum">Use watch where you can. A request with no arguments lists objects; add <code>?watch=true</code> to watch instead.</span></summary>
-        <ul><li>When you do list, cap the answer with <code>limit=500</code>.</li><li>Narrow it with <code>fieldSelector</code> and a namespace path, for example <code>/api/v1/namespaces/default/pods?fieldSelector=status.phase=Running&amp;limit=500</code>.</li><li>A bare <code>/api/v1/pods</code> is the most costly call. It returns all pods in all namespaces, with no paging, and needs a quorum read from etcd.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Plain list calls return everything, which costs the API server and etcd the most.</p>
+        <p class="m-how"><strong>How you get it:</strong> Watch with <code>?watch=true</code> where you can. When you list, cap it with <code>limit=500</code> and narrow it with a field selector and a namespace.</p>
+        <ul><li>Narrow it with <code>fieldSelector</code> and a namespace path, for example <code>/api/v1/namespaces/default/pods?fieldSelector=status.phase=Running&amp;limit=500</code>.</li><li>A bare <code>/api/v1/pods</code> is the most costly call. It returns all pods in all namespaces, with no paging, and needs a quorum read from etcd.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">4.4</span><span class="m-title">Set a resourceVersion</span><span class="m-sum">Without a <code>resourceVersion</code> you get the latest data, which needs an etcd quorum read, the slowest and most costly kind.</span></summary>
-        <ul><li>This applies to watch calls as well as lists. The value is in each object&#x27;s metadata.</li><li><code>resourceVersion=0</code> answers from the API server cache. It lowers etcd load but does not support paging.</li><li>Start a watch from the newest <code>resourceVersion</code> your last list or watch returned.</li><li>client-go does this for you. Check that clients in other languages do too.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> With no resourceVersion, every call needs a quorum read from etcd, the slowest kind.</p>
+        <p class="m-how"><strong>How you get it:</strong> Pass a <code>resourceVersion</code>: 0 to read from the API server cache, or the newest one your last list or watch returned.</p>
+        <ul><li>This applies to watch calls as well as lists. The value is in each object&#x27;s metadata.</li><li><code>resourceVersion=0</code> answers from the API server cache. It lowers etcd load but does not support paging.</li><li>client-go does this for you. Check that clients in other languages do too.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">4.5</span><span class="m-title">DaemonSet thundering herds</span><span class="m-sum">On clusters with thousands of nodes, a new or updated DaemonSet, or many new nodes, can load the control plane hard.</span></summary>
-        <ul><li>It is worst when DaemonSet pods make expensive API calls as they start.</li><li>Typical DaemonSets run storage, log collection or node monitoring on every node.</li><li>For normal updates, <code>RollingUpdate</code> rolls out gradually. The guide suggests <code>maxUnavailable</code> 1, <code>maxSurge</code> 0 and <code>minReadySeconds</code> 60.</li><li>With no strategy set, Kubernetes defaults to <code>RollingUpdate</code> with <code>maxUnavailable</code> 1, <code>maxSurge</code> 0 and <code>minReadySeconds</code> 0.</li><li><code>RollingUpdate</code> only helps once the DaemonSet exists and its pods are <code>Ready</code> on all nodes. The next three cases need more.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> On clusters with thousands of nodes, many DaemonSet pods starting at once can load the control plane hard.</p>
+        <p class="m-how"><strong>How you get it:</strong> Give the DaemonSet a gradual RollingUpdate. These are the values the guide suggests.</p>
+        <pre><code>minReadySeconds: 60
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 0
+    maxUnavailable: 1</code></pre>
+        <ul><li>It is worst when DaemonSet pods make expensive API calls as they start.</li><li>With no strategy set, Kubernetes defaults to <code>RollingUpdate</code> with <code>maxUnavailable</code> 1, <code>maxSurge</code> 0 and <code>minReadySeconds</code> 0.</li><li><code>RollingUpdate</code> only helps once the DaemonSet exists and its pods are <code>Ready</code> on all nodes. The next three cases need more.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">4.6</span><span class="m-title">When you create a DaemonSet</span><span class="m-sum">On creation, the controller makes pods for every matching node at once, whatever the rolling update settings. Start it on zero nodes and let nodes in slowly.</span></summary>
-        <ul><li>Label every node <code>run-daemonset=false</code>.</li><li>Create the DaemonSet with a <code>NodeAffinity</code> rule that only matches nodes without that label, so it starts with no pods.</li><li>Remove the label from nodes at a steady pace. The guide&#x27;s sample script sleeps 5 seconds per node.</li><li>You can then drop the affinity rule. That changes the template, so it triggers a gradual <code>RollingUpdate</code>.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> When you create a DaemonSet, the controller makes pods on every matching node at once.</p>
+        <p class="m-how"><strong>How you get it:</strong> Label every node <code>run-daemonset=false</code>, and create the DaemonSet with this node affinity so it starts with no pods.</p>
+        <pre><code>affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: run-daemonset
+          operator: NotIn
+          values:
+          - "false"</code></pre>
+        <ul><li>Remove the label from nodes at a steady pace. The guide&#x27;s sample script sleeps 5 seconds per node.</li><li>You can then drop the affinity rule. That changes the template, so it triggers a gradual <code>RollingUpdate</code>.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">4.7</span><span class="m-title">When you add many nodes</span><span class="m-sum">Adding nodes fast starts many DaemonSet pods at once. Add nodes at a steady rate, or keep new nodes out of the DaemonSet at first.</span></summary>
-        <ul><li>Label all existing nodes <code>run-daemonset=true</code>.</li><li>Give the DaemonSet a <code>NodeAffinity</code> rule that needs that label. This triggers a <code>RollingUpdate</code>; let it finish first.</li><li>Create the new nodes. They lack the label, so they get no DaemonSet pods.</li><li>Label the new nodes at a steady pace. Afterwards you can remove the affinity rule and the label.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Adding many nodes fast starts many DaemonSet pods at the same time.</p>
+        <p class="m-how"><strong>How you get it:</strong> Label the existing nodes <code>run-daemonset=true</code> and add this node affinity, so new nodes get no DaemonSet pods until you label them.</p>
+        <pre><code>affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: run-daemonset
+          operator: In
+          values:
+          - "true"</code></pre>
+        <ul><li>Give the DaemonSet a <code>NodeAffinity</code> rule that needs that label. This triggers a <code>RollingUpdate</code>; let it finish first.</li><li>Create the new nodes. They lack the label, so they get no DaemonSet pods.</li><li>Label the new nodes at a steady pace. Afterwards you can remove the affinity rule and the label.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">4.8</span><span class="m-title">When you update with pods not ready</span><span class="m-sum"><code>RollingUpdate</code> only honours <code>maxUnavailable</code> for pods that are <code>Ready</code>. It replaces all <code>NotReady</code> pods at once.</span></summary>
-        <ul><li>That causes a herd when many pods are <code>NotReady</code>, for example when they crash loop or fail to pull images.</li><li>If no pods are <code>NotReady</code>, update the template as usual.</li><li>If some are, switch the update strategy to <code>OnDelete</code> first, then update the template.</li><li>With <code>OnDelete</code>, new pods appear only as you delete old ones, so delete them at a steady pace.</li><li>Then switch back to <code>RollingUpdate</code>.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> A rolling update replaces all NotReady DaemonSet pods at once, which causes a herd when many are crash looping.</p>
+        <p class="m-how"><strong>How you get it:</strong> If some pods are NotReady, switch the DaemonSet to OnDelete before you update its template.</p>
+        <pre><code>updateStrategy:
+  type: OnDelete</code></pre>
+        <ul><li>If no pods are <code>NotReady</code>, update the template as usual.</li><li>With <code>OnDelete</code>, new pods appear only as you delete old ones, so delete them at a steady pace.</li><li>Then switch back to <code>RollingUpdate</code>.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -193,27 +315,63 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">5.1</span><span class="m-title">Autoscale nodes</span><span class="m-sum">Use node autoscaling that cuts toil and fits closely with Kubernetes. For large clusters, the guide recommends managed node groups and Karpenter.</span></summary>
-        <ul><li><strong>Managed node groups</strong> give you EC2 Auto Scaling groups plus managed upgrades and config. The Cluster Autoscaler scales them, and they suit clusters with mixed compute needs.</li><li><strong>Karpenter</strong> is an open source node autoscaler from AWS. It scales on what workloads need, such as GPUs, and on taints and tolerations, with no node groups to manage.</li><li>Karpenter creates nodes straight from EC2. That avoids the default quota of 450 nodes per node group and gives more instance choice.</li><li>The guide recommends Karpenter where you can use it.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Adding and removing nodes by hand is toil, and a large cluster needs nodes that follow the workloads.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add Karpenter to the cluster where you can. Otherwise use managed node groups scaled by the Cluster Autoscaler.</p>
+        <ul><li><strong>Managed node groups</strong> give you EC2 Auto Scaling groups plus managed upgrades and config. The Cluster Autoscaler scales them, and they suit clusters with mixed compute needs.</li><li><strong>Karpenter</strong> is an open source node autoscaler from AWS. It scales on what workloads need, such as GPUs, and on taints and tolerations, with no node groups to manage.</li><li>Karpenter creates nodes straight from EC2. That avoids the default quota of 450 nodes per node group and gives more instance choice.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">5.2</span><span class="m-title">Allow many instance types</span><span class="m-sum">Each region has only so many instances of each type. A cluster tied to one type can hit an error that no instances are available.</span></summary>
-        <ul><li>So do not limit instance types without a reason.</li><li>Karpenter uses a broad set of compatible types by default. It picks one when it provisions, based on pending pods, availability and cost.</li><li>Widen its choice with the <code>karpenter.k8s.aws/instance-category</code> key in a NodePool.</li><li>The Cluster Autoscaler needs node groups with similar sizes. Make several groups by CPU and memory size and scale them separately.</li><li><code>ec2-instance-selector</code> finds similar instances, for example with <code>--vcpus-min 8 --memory-min 16</code>.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Each region has only so many instances of each type, so a cluster tied to one type can run out.</p>
+        <p class="m-how"><strong>How you get it:</strong> Do not limit instance types without a reason. Let Karpenter pick from a broad set, or give the Cluster Autoscaler several node groups of similar size.</p>
+        <ul><li>Karpenter uses a broad set of compatible types by default. It picks one when it provisions, based on pending pods, availability and cost.</li><li>Widen its choice with the <code>karpenter.k8s.aws/instance-category</code> key in a NodePool.</li><li><code>ec2-instance-selector</code> finds similar instances, for example with <code>--vcpus-min 8 --memory-min 16</code>.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">5.3</span><span class="m-title">Prefer larger nodes</span><span class="m-sum">Fewer, larger nodes load the control plane less, because fewer kubelets and DaemonSets run. But large nodes may be harder to fill.</span></summary>
-        <ul><li>Weigh node size against your availability and scale needs.</li><li>The guide&#x27;s example: three <code>u-24tb1.metal</code> instances (24 TB of memory, 448 cores) mean 3 kubelets, and 110 pods per node by default.</li><li>With pods of 4 cores each that may be fine (4 x 110 = 440 cores per node). But losing 1 instance would hit a third of the cluster.</li><li>Workloads should state the resources and availability they need with taints, tolerations and PodTopologySpread.</li><li>They should prefer the largest nodes they can fully use while meeting availability goals. That lowers control plane load, operations and cost.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Every node runs a kubelet and DaemonSets, so many small nodes load the control plane more than a few large ones.</p>
+        <p class="m-how"><strong>How you get it:</strong> Prefer the largest nodes your workloads can fully use while still meeting availability goals.</p>
+        <ul><li>The guide&#x27;s example: three <code>u-24tb1.metal</code> instances (24 TB of memory, 448 cores) mean 3 kubelets, and 110 pods per node by default.</li><li>With pods of 4 cores each that may be fine (4 x 110 = 440 cores per node). But losing 1 instance would hit a third of the cluster.</li><li>Workloads should state the resources and availability they need with taints, tolerations and PodTopologySpread.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">5.4</span><span class="m-title">Spread across zones</span><span class="m-sum">The scheduler tries to spread pods across zones and hosts when there is room. Autoscalers behave differently when there is not.</span></summary>
-        <ul><li>The Cluster Autoscaler tries to add nodes evenly in each Availability Zone.</li><li>Karpenter adds nodes as fast and as cheaply as it can, unless the workload asks for something else.</li><li>To force spread for both the scheduler and new nodes, use <code>topologySpreadConstraints</code>.</li><li>The guide&#x27;s example has one rule on <code>topology.kubernetes.io/zone</code> with <code>maxSkew</code> 3 and one on <code>kubernetes.io/hostname</code> with <code>maxSkew</code> 2, both <code>ScheduleAnyway</code>.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> When there is no room, autoscalers do not always add nodes evenly across zones.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add topology spread constraints to the pod spec. They spread pods by zone and by host, for the scheduler and for new nodes.</p>
+        <pre><code>spec:
+  topologySpreadConstraints:
+    - maxSkew: 3
+      topologyKey: "topology.kubernetes.io/zone"
+      whenUnsatisfiable: ScheduleAnyway
+      labelSelector:
+        matchLabels:
+          dev: my-deployment
+    - maxSkew: 2
+      topologyKey: "kubernetes.io/hostname"
+      whenUnsatisfiable: ScheduleAnyway
+      labelSelector:
+        matchLabels:
+          dev: my-deployment</code></pre>
+        <ul><li>The Cluster Autoscaler tries to add nodes evenly in each Availability Zone.</li><li>Karpenter adds nodes as fast and as cheaply as it can, unless the workload asks for something else.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">5.5</span><span class="m-title">Use similar node sizes</span><span class="m-sum">Workloads should say what size of node they need, for steady performance and predictable scaling.</span></summary>
-        <ul><li>A pod asking for 500m CPU behaves differently on a 4-core instance than on a 16-core one.</li><li>Avoid burstable CPU instances such as the T series.</li><li>With Karpenter, target a size with its labels, for example a node selector on <code>karpenter.k8s.aws/instance-size: 8xlarge</code>.</li><li>With the Cluster Autoscaler, match node groups by label, for example node affinity on <code>eks.amazonaws.com/nodegroup</code>.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> The same CPU request performs differently on small and large instances, so performance and scaling get hard to predict.</p>
+        <p class="m-how"><strong>How you get it:</strong> Pin the workload to a node size. With the Cluster Autoscaler, match a node group by label with node affinity.</p>
+        <pre><code>spec:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+        - matchExpressions:
+          - key: eks.amazonaws.com/nodegroup
+            operator: In
+            values:
+            - 8-core-node-group    # match your node group name</code></pre>
+        <ul><li>Avoid burstable CPU instances such as the T series.</li><li>With Karpenter, target a size with its labels, for example a node selector on <code>karpenter.k8s.aws/instance-size: 8xlarge</code>.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">5.6</span><span class="m-title">Use compute efficiently</span><span class="m-sum">Using EC2 instances and Availability Zones well improves scale, availability and performance, and lowers cost. It is very hard to predict with many apps autoscaling.</span></summary>
-        <ul><li>Karpenter was built to launch instances on demand from what workloads need, to get the most use and flexibility.</li><li>Workloads declare the compute they need, with no node groups or node taints set up first.</li><li>Consider turning on Karpenter consolidation to replace underused nodes.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> With many apps autoscaling, it is very hard to predict how well EC2 instances and zones get used.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add Karpenter to the cluster, and consider turning on its consolidation to replace underused nodes.</p>
+        <ul><li>Karpenter was built to launch instances on demand from what workloads need, to get the most use and flexibility.</li><li>Workloads declare the compute they need, with no node groups or node taints set up first.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -227,27 +385,70 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">6.1</span><span class="m-title">Automate AMI updates</span><span class="m-sum">Current node parts bring security patches and features that match the Kubernetes API. The kubelet matters most, but automate OS, kernel and app patches too.</span></summary>
-        <ul><li>Use the latest EKS optimized Amazon Linux 2 or Bottlerocket AMI.</li><li>Karpenter launches new nodes with the latest available AMI on its own.</li><li>Managed node groups change the AMI during a node group update, but not when a node is provisioned.</li><li>Minor AMI versions (the guide&#x27;s example is 1.23.5 to 1.24.3) show up as node group upgrades. Patch releases (1.23.5 to 1.23.6) do not.</li><li>To pick up patch releases, make a new launch template version and let the node group replace its instances.</li><li>Find the latest AMI on the EKS docs page, or with <code>aws ssm get-parameter</code> on the <code>/aws/service/eks/optimized-ami/...</code> path.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Old node software misses security patches and features that match the Kubernetes API.</p>
+        <p class="m-how"><strong>How you get it:</strong> Run the latest EKS optimized Amazon Linux 2 or Bottlerocket AMI, and automate the updates.</p>
+        <ul><li>Karpenter launches new nodes with the latest available AMI on its own.</li><li>Managed node groups change the AMI during a node group update, but not when a node is provisioned.</li><li>Minor AMI versions (the guide&#x27;s example is 1.23.5 to 1.24.3) show up as node group upgrades. Patch releases (1.23.5 to 1.23.6) do not.</li><li>To pick up patch releases, make a new launch template version and let the node group replace its instances.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">6.2</span><span class="m-title">Give containers their own disk</span><span class="m-sum">EBS volumes have an I/O quota set by type, such as gp3, and size. Apps sharing the host&#x27;s root volume can use it all up and make others wait.</span></summary>
-        <ul><li>This works on AL2 only. AL2023 does not support it yet.</li><li>Apps write to disk through their overlay partition, through host volumes, and through STDOUT logs, depending on the logging agent.</li><li>Mount a second volume on the container state folder, such as <code>/run/containerd</code>. Use separate EBS volumes for workload data, and turn off needless local logs.</li><li>With eksctl, add an <code>additionalVolumes</code> entry and mount it on <code>/var/lib/containerd</code> in <code>preBootstrapCommands</code>.</li><li>Terraform users can follow EKS Blueprints. Karpenter users can use <code>blockDeviceMappings</code> with node user data.</li><li>To give a pod its own EBS volume, use the EBS CSI driver and a storage class.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Apps that share the host&#x27;s root EBS volume can use up its I/O quota and make others wait.</p>
+        <p class="m-how"><strong>How you get it:</strong> With eksctl, add a second volume to the node group and mount it on the containerd folder before bootstrap.</p>
+        <pre><code>managedNodeGroups:
+  - name: al2-workers
+    ...
+    additionalVolumes:
+      - volumeName: '/dev/sdz'
+        volumeSize: 100
+    preBootstrapCommands:
+    - |
+      "systemctl stop containerd"
+      "mkfs -t ext4 /dev/nvme1n1"
+      "rm -rf /var/lib/containerd/*"
+      "mount /dev/nvme1n1 /var/lib/containerd/"
+      "systemctl start containerd"</code></pre>
+        <ul><li>This works on AL2 only. AL2023 does not support it yet.</li><li>Mount a second volume on the container state folder, such as <code>/run/containerd</code>. Use separate EBS volumes for workload data, and turn off needless local logs.</li><li>Terraform users can follow EKS Blueprints. Karpenter users can use <code>blockDeviceMappings</code> with node user data.</li><li>To give a pod its own EBS volume, use the EBS CSI driver and a storage class.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">6.3</span><span class="m-title">Mind EBS attach limits</span><span class="m-sum">EBS is an easy way to get persistent storage, but each instance type can attach only so many volumes.</span></summary>
-        <ul><li>Workloads that use EBS should say which instance types they run on.</li><li>They should cap how many replicas land on one instance, using Kubernetes taints.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Each instance type can attach only so many EBS volumes, which caps the pods that use them.</p>
+        <p class="m-how"><strong>How you get it:</strong> Have EBS workloads say which instance types they run on, and cap replicas per instance with taints.</p>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">6.4</span><span class="m-title">Log less to disk</span><span class="m-sum">Do not run debug logging in production, and turn off logging that reads and writes disk often.</span></summary>
-        <ul><li>Journald buffers logs in memory and flushes them to disk now and then.</li><li>Syslog writes every line to disk at once, so prefer journald.</li><li>Turning off syslog also needs less storage and avoids complex log rotation rules.</li><li>In cloud-init, add a <code>runcmd</code> that runs <code>systemctl disable --now syslog.service</code>.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Debug logs and frequent log writes use up the node&#x27;s disk.</p>
+        <p class="m-how"><strong>How you get it:</strong> Prefer journald, and turn off syslog in the node&#x27;s cloud-init.</p>
+        <pre><code>runcmd:
+  - [ systemctl, disable, --now, syslog.service ]</code></pre>
+        <ul><li>Journald buffers logs in memory and flushes them to disk now and then.</li><li>Syslog writes every line to disk at once, so prefer journald.</li><li>Turning off syslog also needs less storage and avoids complex log rotation rules.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">6.5</span><span class="m-title">Patch in place only when you must</span><span class="m-sum">Amazon recommends immutable infrastructure, with updates tested through lower environments like apps. Patch in place only when OS updates must land fast.</span></summary>
-        <ul><li>Installing a package on a running Linux host takes seconds, with no cordon, drain or replacement.</li><li>Replacing instances means building, checking and sharing new AMIs, then cordoning, draining and checking each node. Done safely, that takes hours, days or weeks.</li><li>When you must patch fast, patch in place and replace nodes as new AMIs come out. The guide recommends AWS Systems Manager Patch Manager to automate it.</li><li>On read-only root OSes, such as Flatcar Container Linux or Bottlerocket, use their update operators. They reboot instances to keep nodes current.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Replacing every node to ship an OS fix can take hours to weeks, which is too slow for urgent patches.</p>
+        <p class="m-how"><strong>How you get it:</strong> Keep nodes immutable by default. When OS updates must land fast, patch in place and replace nodes as new AMIs come out.</p>
+        <ul><li>Installing a package on a running Linux host takes seconds, with no cordon, drain or replacement.</li><li>When you must patch fast, patch in place and replace nodes as new AMIs come out. The guide recommends AWS Systems Manager Patch Manager to automate it.</li><li>On read-only root OSes, such as Flatcar Container Linux or Bottlerocket, use their update operators. They reboot instances to keep nodes current.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">6.6</span><span class="m-title">kubelet settings for custom AMIs on Karpenter</span><span class="m-sum">Karpenter does not know the resource needs of a custom OS image, as it does for EKS optimized AMIs. A poorly tuned kubelet can then be starved of resources.</span></summary>
-        <ul><li>Set the kubelet settings fully in the <code>NodeClass</code> when you use a custom AMI.</li><li>Set <code>system-reserved</code> and <code>kube-reserved</code> to fit the OS and packages on the image.</li><li>Set eviction thresholds so the kubelet can evict pods well under resource pressure. The <code>spec.kubelet</code> section of the Karpenter docs lists the options.</li><li>The guide&#x27;s sample sets <code>maxPods</code> 20, <code>podsPerCore</code> 2, hard eviction at 5% memory available, and image GC thresholds of 85% and 80%.</li><li>Watch node resource use after you deploy, and adjust the settings.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Karpenter does not know what a custom AMI needs, so a poorly tuned kubelet can be starved of resources.</p>
+        <p class="m-how"><strong>How you get it:</strong> Set the kubelet settings fully in the NodeClass: reserved resources, eviction thresholds and image cleanup.</p>
+        <pre><code>kubelet:
+  podsPerCore: 2
+  maxPods: 20
+  systemReserved:
+    cpu: 100m
+    memory: 100Mi
+    ephemeral-storage: 1Gi
+  kubeReserved:
+    cpu: 200m
+    memory: 100Mi
+    ephemeral-storage: 3Gi
+  evictionHard:
+    memory.available: 5%
+    ...
+  imageGCHighThresholdPercent: 85
+  imageGCLowThresholdPercent: 80
+  ...</code></pre>
+        <ul><li>Set <code>system-reserved</code> and <code>kube-reserved</code> to fit the OS and packages on the image.</li><li>Set eviction thresholds so the kubelet can evict pods well under resource pressure. The <code>spec.kubelet</code> section of the Karpenter docs lists the options.</li><li>Watch node resource use after you deploy, and adjust the settings.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -261,27 +462,51 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">7.1</span><span class="m-title">What cluster services are</span><span class="m-sum">They run in the cluster but are not your workloads. Like NTP or syslog on a Linux server, they help you automate and run the cluster.</span></summary>
-        <ul><li>They usually run in the <code>kube-system</code> namespace, some as DaemonSets.</li><li>They need high uptime and often matter most during outages and troubleshooting.</li><li>If one is down, you may lose data that would help you recover, such as high disk use.</li><li>Run them on dedicated compute, such as a separate node group or AWS Fargate, so busy workloads do not starve them.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Cluster services help you run and troubleshoot the cluster, and they matter most during outages.</p>
+        <p class="m-how"><strong>How you get it:</strong> Run them on dedicated compute, such as a separate node group or AWS Fargate, so busy workloads do not starve them.</p>
+        <ul><li>They usually run in the <code>kube-system</code> namespace, some as DaemonSets.</li><li>If one is down, you may lose data that would help you recover, such as high disk use.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">7.2</span><span class="m-title">Lower ndots for fewer DNS queries</span><span class="m-sum">CoreDNS scales two ways: fewer calls to it, and more replicas. <code>ndots</code> sets how many dots a name needs before it counts as complete.</span></summary>
-        <ul><li>With the default <code>ndots</code> of 5, a lookup of <code>api.example.com</code> (2 dots) first tries each search domain in <code>/etc/resolv.conf</code>.</li><li>Those include the namespace, <code>svc.cluster.local</code>, <code>cluster.local</code> and the region&#x27;s <code>compute.internal</code> domains, and maybe more.</li><li>Lower <code>ndots</code>, or end names with a dot, as in <code>api.example.com.</code>. For workloads that reach external services by DNS, the guide recommends <code>ndots</code> 2.</li><li>Workloads that need nothing inside the cluster can use another DNS server and search domain.</li><li>Too low a value, or names that are not specific enough, can make lookups fail. Test it first.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> With the default ndots of 5, a lookup of an external name first tries every search domain, which multiplies CoreDNS queries.</p>
+        <p class="m-how"><strong>How you get it:</strong> Lower ndots in the pod&#x27;s DNS config. The guide recommends 2 for workloads that reach external services by DNS.</p>
+        <pre><code>spec:
+  dnsPolicy: "None"
+  dnsConfig:
+    options:
+      - name: ndots
+        value: "2"
+      - name: edns0</code></pre>
+        <ul><li>Those include the namespace, <code>svc.cluster.local</code>, <code>cluster.local</code> and the region&#x27;s <code>compute.internal</code> domains, and maybe more.</li><li>You can also end names with a dot, as in <code>api.example.com.</code>.</li><li>Workloads that need nothing inside the cluster can use another DNS server and search domain.</li><li>Too low a value, or names that are not specific enough, can make lookups fail. Test it first.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">7.3</span><span class="m-title">Add CoreDNS replicas</span><span class="m-sum">Scale CoreDNS out with NodeLocal DNS or the cluster proportional autoscaler.</span></summary>
-        <ul><li>NodeLocal DNS runs one copy per node as a DaemonSet. It costs more compute, but avoids failed lookups and answers faster.</li><li>The cluster proportional autoscaler scales on nodes or cores, not on queries. By default it adds a replica per 256 cores or 16 nodes, whichever comes first.</li><li>With the CoreDNS EKS add-on, consider its autoscaling option. It uses the larger of nodes÷16 and CPU cores÷256.</li><li>It scales up at once when needed and down slowly, to stay stable.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> One small CoreDNS deployment cannot answer every lookup in a growing cluster.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add NodeLocal DNS or the cluster proportional autoscaler to the cluster. With the CoreDNS EKS add-on, consider its autoscaling option.</p>
+        <ul><li>NodeLocal DNS runs one copy per node as a DaemonSet. It costs more compute, but avoids failed lookups and answers faster.</li><li>The cluster proportional autoscaler scales on nodes or cores, not on queries. By default it adds a replica per 256 cores or 16 nodes, whichever comes first.</li><li>It scales up at once when needed and down slowly, to stay stable.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">7.4</span><span class="m-title">Scale the Metrics Server up, not out</span><span class="m-sum">More Metrics Server replicas make it highly available, but do not let it handle more metrics. For that, scale it vertically.</span></summary>
-        <ul><li>It keeps everything it collects, aggregates and serves in memory, so it needs more as the cluster grows.</li><li>Large clusters need more CPU and memory than the default install reserves. Follow the Metrics Server&#x27;s own scaling advice.</li><li>The Vertical Pod Autoscaler scales it on CPU and memory use. The Addon Resizer scales it with the number of worker nodes.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> The Metrics Server keeps everything in memory, so it needs more resources as the cluster grows.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add the Vertical Pod Autoscaler or the Addon Resizer to the cluster to scale the Metrics Server up.</p>
+        <ul><li>Large clusters need more CPU and memory than the default install reserves. Follow the Metrics Server&#x27;s own scaling advice.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">7.5</span><span class="m-title">CoreDNS lameduck and readiness</span><span class="m-sum">When CoreDNS scales, kube-proxy takes 1 to 10 seconds, depending on cluster size, to update the iptables rules that send <code>kube-dns</code> traffic to its pods.</span></summary>
-        <ul><li>Traffic to <code>kube-dns</code> reaches CoreDNS pods through destination NAT.</li><li>Until rules update, a node may keep sending queries to a CoreDNS pod that has stopped, and lookups fail.</li><li>A lameduck duration makes CoreDNS keep answering in-flight requests while it shuts down. The guide recommends 30 seconds.</li><li>Use <code>/ready</code>, not <code>/health</code>, for the readiness probe, on port 8181. Then a new pod only gets traffic once it can answer.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> While kube-proxy updates its rules, a node can still send DNS queries to a CoreDNS pod that has stopped.</p>
+        <p class="m-how"><strong>How you get it:</strong> Use /ready on port 8181 for the CoreDNS readiness probe, and set a lameduck duration of 30 seconds.</p>
+        <pre><code>readinessProbe:
+  httpGet:
+    path: /ready
+    port: 8181
+    scheme: HTTP</code></pre>
+        <ul><li>Traffic to <code>kube-dns</code> reaches CoreDNS pods through destination NAT.</li><li>A lameduck duration makes CoreDNS keep answering in-flight requests while it shuts down. The guide recommends 30 seconds.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">7.6</span><span class="m-title">Logging and monitoring agents</span><span class="m-sum">Agents call the API server to add workload metadata, such as deployment names and labels. That helps troubleshooting but can load the control plane heavily.</span></summary>
-        <ul><li>On its own, an agent only sees local things such as container and process names.</li><li>For Fluent Bit, turn on <code>Use_Kubelet</code> to get metadata from the local kubelet, and set <code>Kube_Meta_Cache_TTL</code> (for example 60) to cut repeat calls.</li><li>Turning integrations off fixes the API load but loses metadata, so it is rarely an option.</li><li>Sampling and filtering collect fewer logs and metrics, so fewer API calls and less storage cost. Sample as close to the agent as you can.</li><li>CloudWatch Logs supports agent filtering with patterns.</li><li>Send data to something that can buffer during an outage at the receiver. Fluent Bit can use Amazon Kinesis Data Firehose for this.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Agents call the API server to add workload metadata, which can load the control plane heavily.</p>
+        <p class="m-how"><strong>How you get it:</strong> For Fluent Bit, get metadata from the local kubelet and cache it. Sample and filter as close to the agent as you can.</p>
+        <ul><li>For Fluent Bit, turn on <code>Use_Kubelet</code> to get metadata from the local kubelet, and set <code>Kube_Meta_Cache_TTL</code> (for example 60) to cut repeat calls.</li><li>Sampling and filtering collect fewer logs and metrics, so fewer API calls and less storage cost. Sample as close to the agent as you can.</li><li>CloudWatch Logs supports agent filtering with patterns.</li><li>Send data to something that can buffer during an outage at the receiver. Fluent Bit can use Amazon Kinesis Data Firehose for this.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -295,27 +520,39 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">8.1</span><span class="m-title">Lean on the API less</span><span class="m-sum">Workloads get features tied to the Kubernetes API, such as Secrets and ServiceAccounts. Turn them off when they are not used.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Features such as Secrets and ServiceAccounts lean on the API, and workloads often do not need them.</p>
+        <p class="m-how"><strong>How you get it:</strong> Turn off the API-linked features a workload does not use.</p>
         <ul><li>Less reliance on the control plane lets you run more workloads in one cluster.</li><li>It also improves security: workloads lose access they do not need, which is least privilege.</li><li>The security chapter has more on this.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">8.2</span><span class="m-title">Use IPv6 for pods</span><span class="m-sum">IPv6 avoids some of the most common scaling limits. Turn it on before you create the cluster, because a VPC cannot move from IPv4 to IPv6.</span></summary>
-        <ul><li>Turning on IPv6 in a VPC does not force you to use it. IPv6 pods and services can still reach IPv4 addresses.</li><li>It avoids IP exhaustion, where pods and nodes cannot start for lack of an address.</li><li>Pods also get addresses faster, since nodes need fewer ENI attachments.</li><li>IPv4 prefix mode in the VPC CNI gives similar node performance, but the VPC still needs enough free IPs.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Pods and nodes cannot start when the VPC runs out of IPv4 addresses.</p>
+        <p class="m-how"><strong>How you get it:</strong> Turn on IPv6 before you create the cluster, because a VPC cannot move from IPv4 to IPv6.</p>
+        <ul><li>Turning on IPv6 in a VPC does not force you to use it. IPv6 pods and services can still reach IPv4 addresses.</li><li>Pods also get addresses faster, since nodes need fewer ENI attachments.</li><li>IPv4 prefix mode in the VPC CNI gives similar node performance, but the VPC still needs enough free IPs.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">8.3</span><span class="m-title">Limit services per namespace</span><span class="m-sum">Kubernetes allows 5,000 services per namespace and 10,000 per cluster. The guide recommends no more than 500 per namespace.</span></summary>
-        <ul><li>That keeps workloads organised, helps performance and limits cascading impact on namespace-scoped resources.</li><li>kube-proxy rules on every node grow with the number of services in the cluster. Thousands of iptables rules slow nodes and add network latency.</li><li>Make one namespace per application environment, as long as it stays under 500 services. That keeps service discovery small and avoids name clashes.</li><li>Separate environments such as dev, test and prod belong in separate EKS clusters, not namespaces.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Every service adds kube-proxy rules on every node, and thousands of rules slow nodes down.</p>
+        <p class="m-how"><strong>How you get it:</strong> Keep each namespace under 500 services, with one namespace per application environment.</p>
+        <ul><li>That keeps workloads organised, helps performance and limits cascading impact on namespace-scoped resources.</li><li>Separate environments such as dev, test and prod belong in separate EKS clusters, not namespaces.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">8.4</span><span class="m-title">Know load balancer quotas</span><span class="m-sum">NLBs and ALBs have different features and different quotas. Some defaults can be raised; some maximums cannot. Check yours in the Service Quotas dashboard.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Each load balancer type has its own target quotas, and a big service can go past them.</p>
+        <p class="m-how"><strong>How you get it:</strong> Check your quotas in the Service Quotas dashboard, and use an ingress controller when one load balancer per service will not fit.</p>
         <ul><li>An ALB has 1000 targets by default. A service with more endpoints needs a higher quota, several ALBs, or Kubernetes Ingress.</li><li>An NLB has 3000 targets by default, but only 500 per AZ. More than 500 pods behind one NLB service need more AZs or a quota increase.</li><li>An ingress controller can stand in for one load balancer per service. The AWS Load Balancer Controller can make ALBs for ingress resources.</li><li>A dedicated controller in the cluster runs a reverse proxy, so one load balancer can expose many services. Some support the Gateway API.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">8.5</span><span class="m-title">One endpoint for many load balancers</span><span class="m-sum">To show several load balancers to customers as one endpoint, use Amazon CloudFront, AWS Global Accelerator or Amazon Route 53, alone or together.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> A service spread over several load balancers still needs one endpoint for customers.</p>
+        <p class="m-how"><strong>How you get it:</strong> Put Route 53, Global Accelerator or CloudFront in front, alone or together.</p>
         <ul><li><strong>Route 53</strong> puts several load balancers under one name and splits traffic by weight. The external DNS controller can set this up.</li><li><strong>Global Accelerator</strong> sends requests to the nearest region by IP. It helps multi-region workloads, not routing to one cluster in one region.</li><li>Route 53 with Global Accelerator adds health checks and automatic failover if an AZ goes down.</li><li><strong>CloudFront</strong> can route to several destinations and caches content from the origins, which may cut bandwidth.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">8.6</span><span class="m-title">Use EndpointSlices</span><span class="m-sum">To find the pods behind a service, use EndpointSlices, not Endpoints.</span></summary>
-        <ul><li>Endpoints were fine for small scale, but large services that autoscale or update cause heavy control plane traffic.</li><li>EndpointSlices group endpoints automatically, which enables features such as topology aware hints.</li><li>Not every controller uses them by default. For the AWS Load Balancer Controller, set <code>--enable-endpoint-slices</code>.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Endpoints cause heavy control plane traffic when large services autoscale or update.</p>
+        <p class="m-how"><strong>How you get it:</strong> Use EndpointSlices, and turn them on in controllers that do not use them by default, such as <code>--enable-endpoint-slices</code> for the AWS Load Balancer Controller.</p>
+        <ul><li>EndpointSlices group endpoints automatically, which enables features such as topology aware hints.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -329,23 +566,40 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">9.1</span><span class="m-title">Cut Secret watches</span><span class="m-sum">The kubelet caches the Secrets mounted in pods on its node and watches each one. Many watches slow the API server as the cluster grows.</span></summary>
-        <ul><li>Apps that need no Kubernetes access can set <code>automountServiceAccountToken: false</code>. Override it for workloads that need a service account.</li><li>Mark static Secrets as immutable. The kubelet keeps no watch on immutable Secrets.</li><li>The limit is 10,000 Secrets per cluster. Count them with <code>kubectl get secrets -A | wc -l</code>, and alert an admin before you get close.</li><li>Consider external secrets management, such as AWS KMS or HashiCorp Vault, through the Secrets Store CSI driver.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> The kubelet watches every Secret mounted on its node, and many watches slow the API server.</p>
+        <p class="m-how"><strong>How you get it:</strong> Turn off the service account token in pods that need no Kubernetes access.</p>
+        <pre><code>kind: Pod
+spec:
+  automountServiceAccountToken: false</code></pre>
+        <ul><li>Mark static Secrets as immutable. The kubelet keeps no watch on immutable Secrets.</li><li>The limit is 10,000 Secrets per cluster. Count them with <code>kubectl get secrets -A | wc -l</code>, and alert an admin before you get close.</li><li>Consider external secrets management, such as AWS KMS or HashiCorp Vault, through the Secrets Store CSI driver.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">9.2</span><span class="m-title">Keep less history</span><span class="m-sum">Old objects still tracked in the cluster can slow pod creates, updates and deletes.</span></summary>
-        <ul><li>Lower <code>revisionHistoryLimit</code> on Deployments to clean up old ReplicaSets. The default is 10.</li><li>That cuts the objects the controller manager tracks.</li><li>If CronJobs or other tools make many Jobs, set <code>ttlSecondsAfterFinished</code> so finished Jobs are removed after a set time.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Old ReplicaSets and finished Jobs still tracked by the cluster slow pod creates, updates and deletes.</p>
+        <p class="m-how"><strong>How you get it:</strong> Lower revisionHistoryLimit on Deployments. The default is 10, and the guide&#x27;s example sets 2.</p>
+        <pre><code>apiVersion: apps/v1
+kind: Deployment
+spec:
+  revisionHistoryLimit: 2</code></pre>
+        <ul><li>That cuts the objects the controller manager tracks.</li><li>If CronJobs or other tools make many Jobs, set <code>ttlSecondsAfterFinished</code> so finished Jobs are removed after a set time.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">9.3</span><span class="m-title">Turn off service links by default</span><span class="m-sum">The kubelet adds environment variables to each pod for every active Service. Too many services in a namespace can overflow a process&#x27;s environment.</span></summary>
-        <ul><li>Past 5,000 services per namespace, the variables outgrow shell limits and pods crash on startup.</li><li>Service variables also bring name clashes, leaked service names and a large environment.</li><li>Find services through CoreDNS instead. The setting for this is <code>enableServiceLinks</code>.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> The kubelet adds environment variables for every service, and too many can crash pods on startup.</p>
+        <p class="m-how"><strong>How you get it:</strong> Turn off <code>enableServiceLinks</code> by default, and find services through CoreDNS.</p>
+        <ul><li>Past 5,000 services per namespace, the variables outgrow shell limits and pods crash on startup.</li><li>Service variables also bring name clashes, leaked service names and a large environment.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">9.4</span><span class="m-title">Limit admission webhooks</span><span class="m-sum">Admission and mutating webhooks are endpoints outside the control plane, called in turn for each resource sent to the API. Each has a default timeout of 10 seconds.</span></summary>
-        <ul><li>Several webhooks, or one that times out, make API requests slower.</li><li>Keep webhooks highly available, including during an AZ incident, and set <code>failurePolicy</code> to reject or ignore on failure as fits.</li><li>Let <code>--dry-run</code> kubectl commands skip webhooks that are not needed.</li><li>Mutating webhooks can change a resource many times. etcd keeps every version until compaction, every 5 minutes. With 5 mutating webhooks and 50 resources, that is 200 old versions to remove.</li><li>They can take a lot of space until defragmentation, every 15 minutes, which may pause etcd. Avoid changing large resources often, or hundreds of resources at once.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Every webhook is called in turn for each API request, so slow or many webhooks make the API slower.</p>
+        <p class="m-how"><strong>How you get it:</strong> Keep webhooks few and highly available, and set failurePolicy to fit.</p>
+        <ul><li>Several webhooks, or one that times out, make API requests slower.</li><li>Let <code>--dry-run</code> kubectl commands skip webhooks that are not needed.</li><li>Mutating webhooks can change a resource many times. etcd keeps every version until compaction, every 5 minutes. With 5 mutating webhooks and 50 resources, that is 200 old versions to remove.</li><li>They can take a lot of space until defragmentation, every 15 minutes, which may pause etcd. Avoid changing large resources often, or hundreds of resources at once.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">9.5</span><span class="m-title">Compare clusters</span><span class="m-sum">If two clusters should perform alike but do not, compare their metrics.</span></summary>
-        <ul><li>Latency differences usually come from different volumes of API requests.</li><li>A CloudWatch Logs Insights query on the <code>kube-apiserver-audit</code> log stream counts requests by API group, version, resource, user agent, verb and response code.</li><li>Add filters to narrow it, for example only <code>list</code> calls from one user.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Two clusters that should perform alike can differ because of the API requests they get.</p>
+        <p class="m-how"><strong>How you get it:</strong> Compare their API request volumes with a CloudWatch Logs Insights query on the audit log.</p>
+        <ul><li>A CloudWatch Logs Insights query on the <code>kube-apiserver-audit</code> log stream counts requests by API group, version, resource, user agent, verb and response code.</li><li>Add filters to narrow it, for example only <code>list</code> calls from one user.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -359,31 +613,44 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">10.1</span><span class="m-title">Churn matters more than nodes</span><span class="m-sum">People often measure scale by node count, but that is rarely the most useful number. The rate of change over a period tells you more.</span></summary>
-        <ul><li>A 5,000 node cluster with a large but fixed set of pods puts little stress on the control plane once it is set up.</li><li>A 1,000 node cluster that creates 10,000 short-lived jobs in under a minute puts heavy, sustained pressure on it.</li><li>The guide uses a 5 minute window, the usual default for Prometheus queries.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Node count says little about how hard the control plane works.</p>
+        <p class="m-how"><strong>How you get it:</strong> Measure the rate of change over a period, such as 5 minutes, not just the node count.</p>
+        <ul><li>A 5,000 node cluster with a large but fixed set of pods puts little stress on the control plane once it is set up.</li><li>A 1,000 node cluster that creates 10,000 short-lived jobs in under a minute puts heavy, sustained pressure on it.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">10.2</span><span class="m-title">Think in queries per second</span><span class="m-sum">The kubelet, scheduler, controller manager and API server each protect the next link in the chain. Most of these limits are in queries per second (QPS).</span></summary>
-        <ul><li>For example, the kubelet has a flag that throttles its calls to the API server.</li><li>Take great care changing QPS settings. Removing one bottleneck moves the load to the next component, and past some rate it will overwhelm the system.</li><li>So understand and monitor every part of the chain. The API server is more complex, because of API Priority and Fairness.</li><li>Some metrics measure something else than they seem. <code>kubelet_http_inflight_requests</code> is about the kubelet&#x27;s metrics server, not its calls to the API server. Audit logs for one kubelet are more reliable.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Each component throttles its calls to protect the next one in the chain.</p>
+        <p class="m-how"><strong>How you get it:</strong> Take great care changing QPS settings, and monitor every part of the chain.</p>
+        <ul><li>For example, the kubelet has a flag that throttles its calls to the API server.</li><li>Take great care changing QPS settings. Removing one bottleneck moves the load to the next component, and past some rate it will overwhelm the system.</li><li>Some metrics measure something else than they seem. <code>kubelet_http_inflight_requests</code> is about the kubelet&#x27;s metrics server, not its calls to the API server. Audit logs for one kubelet are more reliable.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">10.3</span><span class="m-title">Who manages what</span><span class="m-sum">The guide splits components in two. AWS manages etcd, the controller manager and the scheduler.</span></summary>
-        <ul><li>You configure the kubelet, the container runtime and operators that call AWS APIs, such as the network and storage drivers.</li><li>The API server sits in the middle. AWS manages it, but you can configure API Priority and Fairness.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> You can only tune the parts you control, so you need to know which ones AWS manages.</p>
+        <p class="m-how"><strong>How you get it:</strong> Tune the kubelet, the container runtime, your operators and API Priority and Fairness. Leave etcd, the controller manager and the scheduler to AWS.</p>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">10.4</span><span class="m-title">Is the kubelet keeping up?</span><span class="m-sum">Look at metrics in both directions. The kubelet talks to the API server and to the container runtime, containerd here.</span></summary>
-        <ul><li>Upstream supports 110 pods per node, but your workload is likely more complex than the upstream scalability tests.</li><li>The kubelet gets pod status from containerd. If pods change status too fast, those requests can time out.</li><li>A flat line on the pod lifecycle event generation (PLEG) duration graph means it hit the timeout. Query <code>kubelet_pleg_relist_duration_seconds_bucket</code> to see it.</li><li>Then the node is past its limit. Fix the cause first, for example with fewer pods per node, or by finding errors that cause many retries.</li><li>Metrics, not a fixed number, tell you whether a node can handle its pod churn. The guide notes this part of Kubernetes is changing.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> A node can have more pod churn than its kubelet and container runtime can keep up with.</p>
+        <p class="m-how"><strong>How you get it:</strong> Watch the PLEG relist duration. A flat line means the kubelet hit its timeout and the node is past its limit.</p>
+        <ul><li>Upstream supports 110 pods per node, but your workload is likely more complex than the upstream scalability tests.</li><li>Then the node is past its limit. Fix the cause first, for example with fewer pods per node, or by finding errors that cause many retries.</li><li>Metrics, not a fixed number, tell you whether a node can handle its pod churn. The guide notes this part of Kubernetes is changing.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">10.5</span><span class="m-title">Change with purpose</span><span class="m-sum">Focus on metrics that reveal bottlenecks, not on numbers like 110 pods per node. Do not jump on the first suspect metric or error.</span></summary>
-        <ul><li>When the kubelet timed out, raising its request rate at random would be a guess. Look at everything downstream first.</li><li>Downstream of the kubelet are containerd (pod errors) and DaemonSets such as the CSI and CNI drivers that call the EC2 API.</li><li>Packing a node too densely can trigger errors at several of these points. They are easy to miss when sizing nodes.</li><li>Make each change on purpose, backed by data.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Chasing the first suspect metric or error leads to random changes.</p>
+        <p class="m-how"><strong>How you get it:</strong> Look at everything downstream before you change a setting, and back each change with data.</p>
+        <ul><li>Downstream of the kubelet are containerd (pod errors) and DaemonSets such as the CSI and CNI drivers that call the EC2 API.</li><li>Packing a node too densely can trigger errors at several of these points. They are easy to miss when sizing nodes.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">10.6</span><span class="m-title">Errors cost you</span><span class="m-sum">Controllers retry well when errors happen, but retries add pressure on parts such as the controller manager. Watch for errors when scale testing.</span></summary>
-        <ul><li>With fewer errors, real problems are easier to see.</li><li>Make sure clusters are free of errors before big operations such as upgrades. Then the logs are simpler to read when something goes wrong.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Controllers retry on errors, and the retries add load on parts such as the controller manager.</p>
+        <p class="m-how"><strong>How you get it:</strong> Watch for errors when scale testing, and clear them before big operations such as upgrades.</p>
+        <ul><li>With fewer errors, real problems are easier to see.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">10.7</span><span class="m-title">Look across the cluster, then split the problem</span><span class="m-sum">With thousands of nodes, do not hunt bottlenecks one node at a time. PromQL&#x27;s <code>topk</code> returns the highest values.</span></summary>
-        <ul><li>The guide&#x27;s query is <code>topk(3, increase(kubelet_pleg_discard_events{}[$__rate_interval]))</code>. It checks whether kubelets are dropping events.</li><li>The Grafana variable <code>$__rate_interval</code> makes sure the query gets the four samples it needs.</li><li>The empty <code>{}</code> means no filter. You would normally put the scrape job name there, but names vary.</li><li>Find a metric that shows the problem is upstream or downstream, so you halve the search each time.</li><li>Start at the API server. It shows whether the problem is in a client app or in the control plane.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> With thousands of nodes, checking one node at a time is too slow to find a bottleneck.</p>
+        <p class="m-how"><strong>How you get it:</strong> Use PromQL&#x27;s <code>topk</code> to find the worst nodes, then split the problem upstream or downstream.</p>
+        <ul><li>The guide&#x27;s query is <code>topk(3, increase(kubelet_pleg_discard_events{}[$__rate_interval]))</code>. It checks whether kubelets are dropping events.</li><li>The Grafana variable <code>$__rate_interval</code> makes sure the query gets the four samples it needs.</li><li>Find a metric that shows the problem is upstream or downstream, so you halve the search each time.</li><li>Start at the API server. It shows whether the problem is in a client app or in the control plane.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -397,35 +664,55 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">11.1</span><span class="m-title">Questions to ask first</span><span class="m-sum">One job of the API server is to throttle requests so the control plane is not overloaded. What looks like a bottleneck may be that protection at work.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> What looks like an API server bottleneck may be its throttling doing its job.</p>
+        <p class="m-how"><strong>How you get it:</strong> Start by asking these questions.</p>
         <ul><li>How much latency do requests see?</li><li>Is it in the API server itself, or downstream, for example in etcd?</li><li>Does the API server&#x27;s queue depth add to it?</li><li>Are the APF queues set up for the call patterns you want?</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">11.2</span><span class="m-title">Read API latency, per server</span><span class="m-sum">Plot <code>apiserver_request_duration_seconds_bucket</code> as a heatmap, leaving out WATCH and some subresources. Requests under one second mean the control plane is keeping up.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> You need to know whether the API server answers fast enough before you look anywhere else.</p>
+        <p class="m-how"><strong>How you get it:</strong> Plot API request latency as a heatmap, take the max across servers, and break out each server.</p>
         <ul><li>The heatmap shows the default API timeout of 60 seconds. For when to worry before that, use the upstream Kubernetes SLOs as a rough guide.</li><li>Take the <code>max</code> across servers, not the average. EKS has two API servers by default.</li><li>Load can be lopsided. In the guide&#x27;s example, one of three API servers takes all of it. Break out anything with several servers, such as etcd and API servers.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">11.3</span><span class="m-title">Check the APF queues</span><span class="m-sum">With APF, total requests are only one sign of overload. Check whether any queue is full and dropping traffic.</span></summary>
-        <ul><li><code>max without(instance)(apiserver_flowcontrol_nominal_limit_seats{})</code> shows the default priority groups. Then check how much of each is used.</li><li>Throttling <code>workload-low</code> may be fine. Drops in a leader election level are not.</li><li>A common mistake is a queue so deep it adds needless latency. Watch it with the in-queue requests metric, and drops with <code>apiserver_flowcontrol_rejected_requests_total</code>.</li><li>Be sparing with new queues. EKS has 600 shares, and too many queues take shares from ones such as <code>leader-election</code> and <code>system</code>.</li><li>A simple fix: move shares from underused buckets to buckets running at their maximum.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> With APF, a single full queue can drop traffic even when total requests look fine.</p>
+        <p class="m-how"><strong>How you get it:</strong> Check how much of each priority level is used, and move shares from underused levels to full ones.</p>
+        <ul><li><code>max without(instance)(apiserver_flowcontrol_nominal_limit_seats{})</code> shows the default priority groups. Then check how much of each is used.</li><li>Throttling <code>workload-low</code> may be fine. Drops in a leader election level are not.</li><li>A common mistake is a queue so deep it adds needless latency. Watch it with the in-queue requests metric, and drops with <code>apiserver_flowcontrol_rejected_requests_total</code>.</li><li>Be sparing with new queues. EKS has 600 shares, and too many queues take shares from ones such as <code>leader-election</code> and <code>system</code>.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">11.4</span><span class="m-title">API server or etcd?</span><span class="m-sum">API server latency can really be etcd latency. With 15 seconds of etcd latency during 20 seconds of API latency, most of it is in etcd.</span></summary>
-        <ul><li>So do not look only at the API server. Also look for signs etcd is under strain, such as slow apply counters going up.</li><li>A good dashboard takes you to the right area at a glance. The guide links its API troubleshooter dashboard on GitHub.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Latency seen at the API server can really come from etcd.</p>
+        <p class="m-how"><strong>How you get it:</strong> Look for signs that etcd is under strain, such as slow apply counters, not only at the API server.</p>
+        <ul><li>A good dashboard takes you to the right area at a glance. The guide links its API troubleshooter dashboard on GitHub.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">11.5</span><span class="m-title">Find the client in the logs</span><span class="m-sum">Use metrics to narrow the time and the area, then move to logs for detail. In the guide&#x27;s example, the slowest call is an APPLY from a custom resource.</span></summary>
-        <ul><li>CloudWatch Logs Insights turns the audit log into metrics.</li><li>The guide&#x27;s query takes <code>list</code> calls from <code>kube-apiserver-audit</code> and averages their duration by <code>requestURI</code> and <code>userAgent</code>.</li><li>It keeps only those seen at least 50 times, so normal list and resync behaviour on a watch is left out.</li><li>It found two agents, Splunk and the CloudWatch agent, making many slow lists. You can then remove, update or replace them.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Metrics show when and where things slowed, but not which client caused it.</p>
+        <p class="m-how"><strong>How you get it:</strong> Narrow the time with metrics, then query the audit log with CloudWatch Logs Insights to find the slow client.</p>
+        <ul><li>The guide&#x27;s query takes <code>list</code> calls from <code>kube-apiserver-audit</code> and averages their duration by <code>requestURI</code> and <code>userAgent</code>.</li><li>It keeps only those seen at least 50 times, so normal list and resync behaviour on a watch is left out.</li><li>It found two agents, Splunk and the CloudWatch agent, making many slow lists. You can then remove, update or replace them.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">11.6</span><span class="m-title">The scheduler backlog</span><span class="m-sum">EKS runs control plane instances in a separate AWS account, so you cannot scrape their metrics, except the API server&#x27;s. You can turn their logs into metrics.</span></summary>
-        <ul><li>On self-managed Kubernetes, such as kOps, you would query <code>scheduler_pending_pods</code>.</li><li>On EKS, a Logs Insights query on the <code>scheduler</code> stream counts &quot;Unable to schedule pod&quot; messages by pod and error.</li><li>Look closer at the peak to find the cause, such as nodes not starting fast enough or the scheduler&#x27;s rate limiter. In the example, a storage PVC was unavailable.</li><li>Control plane logging must be on. Keep log retention short to limit cost; the eksctl example enables all types with <code>logRetentionInDays: 10</code>.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> EKS does not let you scrape scheduler metrics, so you cannot see its backlog directly.</p>
+        <p class="m-how"><strong>How you get it:</strong> Turn on control plane logging, with short retention, in the eksctl cluster config. Then count the "Unable to schedule pod" messages in the scheduler log.</p>
+        <pre><code>cloudWatch:
+  clusterLogging:
+    enableTypes: ["*"]
+    logRetentionInDays: 10</code></pre>
+        <ul><li>On self-managed Kubernetes, such as kOps, you would query <code>scheduler_pending_pods</code>.</li><li>Look closer at the peak to find the cause, such as nodes not starting fast enough or the scheduler&#x27;s rate limiter. In the example, a storage PVC was unavailable.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">11.7</span><span class="m-title">The controller manager</span><span class="m-sum">The controller manager limits how much it does at once. Its queues fill up when the cluster churns hard.</span></summary>
-        <ul><li>A kOps config shows the knobs, such as <code>concurrentReplicasetSyncs: 5</code>, <code>concurrentGcSyncs: 20</code>, <code>kubeAPIQPS: &quot;20&quot;</code> and <code>kubeAPIBurst: 30</code>.</li><li>Self-managed, you could raise the concurrent goroutines, but that loads etcd more.</li><li>Or cut ReplicaSets with <code>.spec.revisionHistoryLimit</code>, for example 2, so the controller has less to do.</li><li>Better still, turn off what pods do not need. <code>automountServiceAccountToken: false</code> lowers load on service account token syncs.</li><li>A Logs Insights query counts controller manager calls by controller. Near 20 per second for one controller likely means client-side throttling.</li><li>Check every step (API, scheduler, controller manager, etcd) before deep troubleshooting. A node timeout may be only a symptom of a bigger bottleneck.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> The controller manager&#x27;s queues fill up when the cluster churns hard.</p>
+        <p class="m-how"><strong>How you get it:</strong> On EKS, give it less to do: keep fewer ReplicaSets and turn off service account tokens that pods do not need.</p>
+        <ul><li>Or cut ReplicaSets with <code>.spec.revisionHistoryLimit</code>, for example 2, so the controller has less to do.</li><li>Better still, turn off what pods do not need. <code>automountServiceAccountToken: false</code> lowers load on service account token syncs.</li><li>A Logs Insights query counts controller manager calls by controller. Near 20 per second for one controller likely means client-side throttling.</li><li>Check every step (API, scheduler, controller manager, etcd) before deep troubleshooting. A node timeout may be only a symptom of a bigger bottleneck.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">11.8</span><span class="m-title">etcd compaction and defrag</span><span class="m-sum">etcd keeps keys and values in a memory-mapped file, capped commonly at 2, 4 or 8GB. Compaction removes old versions, and defrag later recovers the space.</span></summary>
-        <ul><li>Defrag runs above a threshold or on a fixed schedule.</li><li>Fewer objects mean less cleanup. Helm keeps a high <code>revisionHistoryLimit</code>; setting it to 2 cuts kept ReplicaSets from ten to two.</li><li>If latency spikes come in a pattern hours apart, check whether defrag is the cause.</li><li>A Logs Insights query on the <code>etcd-manager</code> stream shows when defrag starts and ends.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> etcd&#x27;s space is capped, and cleaning up old versions can cause latency spikes.</p>
+        <p class="m-how"><strong>How you get it:</strong> Keep fewer objects, for example with a lower revisionHistoryLimit, and check the etcd-manager log when spikes come hours apart.</p>
+        <ul><li>Defrag runs above a threshold or on a fixed schedule.</li><li>Fewer objects mean less cleanup. Helm keeps a high <code>revisionHistoryLimit</code>; setting it to 2 cuts kept ReplicaSets from ten to two.</li><li>A Logs Insights query on the <code>etcd-manager</code> stream shows when defrag starts and ends.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -439,27 +726,39 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">12.1</span><span class="m-title">Pick slightly larger nodes</span><span class="m-sum">Nodes from 4xlarge to 12xlarge leave more room for pods, because overhead such as DaemonSets and system reserves takes a smaller share.</span></summary>
-        <ul><li>The guide compares the usable space on a 2xlarge and an 8xlarge with a moderate set of DaemonSets.</li><li>Kubernetes scales out, so most apps do not gain from NUMA-sized nodes. That is why the range stops below them.</li><li>Do not pack a large node so full that it errors or saturates. Watch node saturation.</li><li>Very large nodes have another catch: cgroups do not hide the total vCPU count from the app. Dynamic runtimes may start too many OS threads, causing latency that is hard to trace. CPU pinning is recommended for them.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> On small nodes, DaemonSets and system reserves take a large share of each node.</p>
+        <p class="m-how"><strong>How you get it:</strong> Pick nodes from 4xlarge to 12xlarge, and do not pack them so full that they saturate.</p>
+        <ul><li>Kubernetes scales out, so most apps do not gain from NUMA-sized nodes. That is why the range stops below them.</li><li>Very large nodes have another catch: cgroups do not hide the total vCPU count from the app. Dynamic runtimes may start too many OS threads, causing latency that is hard to trace. CPU pinning is recommended for them.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">12.2</span><span class="m-title">Split by churn rate</span><span class="m-sum">One node size rarely fits all. Put workloads with very different churn rates in different node groups.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Workloads with very different churn rates rarely fit one node size.</p>
+        <p class="m-how"><strong>How you get it:</strong> Put them in separate node groups.</p>
         <ul><li>Small batch jobs with high churn suit the 4xlarge family.</li><li>A large, low-churn app such as Kafka, using 8 vCPU, suits the 12xlarge family.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">12.3</span><span class="m-title">Kubernetes rules, then Linux rules</span><span class="m-sum">The Kubernetes scheduler places pods using their request values. After that, the Linux Completely Fair Scheduler (CFS) takes over, and CFS has no idea of a core.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> The Kubernetes scheduler places pods by request, but Linux shares CPU by which containers are busy.</p>
+        <p class="m-how"><strong>How you get it:</strong> Do not trust a dev test where your app was the only busy container.</p>
         <ul><li>To the Kubernetes scheduler, 4 NGINX pods that each request one core fill a 4-core node.</li><li>Under CFS, only busy containers (cgroups) count towards the share. If only one container is busy, it may use all 4 cores.</li><li>So a test in dev, where the app was the only busy container, can mislead. In production the other pods are busy too, and the app gets less CPU than it wants.</li><li>That leads to adding containers you did not need, because the app never reaches its sweet spot.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">12.4</span><span class="m-title">Find the sweet spot</span><span class="m-sum">Every app has a saturation point. Beyond it, processing slows, and well beyond it traffic is dropped. Scale before it; the guide calls that point the sweet spot.</span></summary>
-        <ul><li>Test each app to find it. There is no universal number, since every app differs.</li><li>Look for the metric that best shows the app is saturated.</li><li>Utilization metrics are often used for this, and they can quickly cause scaling problems.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Past its saturation point an app slows down, and well past it traffic is dropped.</p>
+        <p class="m-how"><strong>How you get it:</strong> Test each app to find its sweet spot and the metric that shows it is saturated, then scale before that point.</p>
+        <ul><li>Test each app to find it. There is no universal number, since every app differs.</li><li>Utilization metrics are often used for this, and they can quickly cause scaling problems.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">12.5</span><span class="m-title">Pod sprawl</span><span class="m-sum">Scaling well before the sweet spot makes pods you do not need, and the count climbs fast.</span></summary>
-        <ul><li>In the guide&#x27;s example, a container rightly uses about two vCPUs at 100 requests a second.</li><li>Set its request to half a core and you need 4 pods for every one you need.</li><li>With the HPA at its default of 50% CPU, those pods scale half empty, so the ratio becomes 8:1.</li><li>A deployment of ten pods with the wrong sweet spot can grow to 80 pods, plus the infrastructure to run them.</li><li>And node CPU use can differ from what the scheduler sees. A node may look roomy while at 100% CPU, or, in theory, full while at zero.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Scaling well before the sweet spot creates pods you do not need.</p>
+        <p class="m-how"><strong>How you get it:</strong> Find the real sweet spot before you set requests and HPA targets.</p>
+        <ul><li>In the guide&#x27;s example, a container rightly uses about two vCPUs at 100 requests a second.</li><li>Set its request to half a core and you need 4 pods for every one you need.</li><li>With the HPA at its default of 50% CPU, those pods scale half empty, so the ratio becomes 8:1.</li><li>A deployment of ten pods with the wrong sweet spot can grow to 80 pods, plus the infrastructure to run them.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">12.6</span><span class="m-title">Setting requests</span><span class="m-sum">Setting the request to the sweet spot is tempting but wasteful. A 2 vCPU request for pods that mostly use 1 CPU wastes half the CPU cycles.</span></summary>
-        <ul><li>Think about the other apps on the node, not one container on its own.</li><li>The guide mixes bursty containers with two low-CPU containers that may be memory-bound. The bursty ones reach their sweet spot without taxing the node.</li><li>The scheduler&#x27;s idea of cores says little about how Linux containers perform. The two are not related.</li><li>CFS has strengths, mostly for I/O-heavy work. For apps that use full cores with no sidecars and no I/O needs, CPU pinning removes much of the complexity.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> A request set to the sweet spot reserves CPU the pod mostly does not use.</p>
+        <p class="m-how"><strong>How you get it:</strong> Set requests with the other apps on the node in mind. For apps that use full cores, with no sidecars and no I/O needs, consider CPU pinning.</p>
+        <ul><li>The guide mixes bursty containers with two low-CPU containers that may be memory-bound. The bursty ones reach their sweet spot without taxing the node.</li><li>The scheduler&#x27;s idea of cores says little about how Linux containers perform. The two are not related.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -473,31 +772,74 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">13.1</span><span class="m-title">Utilization is not saturation</span><span class="m-sum">Scaling on CPU utilization alone is a common mistake. In complex apps it is almost always a poor sign of saturation.</span></summary>
-        <ul><li>If every request is served by the web server, CPU tracks saturation well.</li><li>In real apps, a database or auth layer serves part of each request, so CPU stops tracking it.</li><li>The guide calls the wrong metric the number one reason for needless, unpredictable scaling in Kubernetes.</li><li>Requests per second has the same flaw, for the same reason.</li><li>There is no single answer. Know your language runtime, the vertical buffer you want, the metric that shows saturation for this app, and how neighbours on the node affect it.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> In complex apps, CPU utilization rarely shows when an app is saturated, which leads to needless scaling.</p>
+        <p class="m-how"><strong>How you get it:</strong> Do not scale on CPU or requests per second alone. Find the metric that shows saturation for this app.</p>
+        <ul><li>If every request is served by the web server, CPU tracks saturation well.</li><li>In real apps, a database or auth layer serves part of each request, so CPU stops tracking it.</li><li>There is no single answer. Know your language runtime, the vertical buffer you want, the metric that shows saturation for this app, and how neighbours on the node affect it.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">13.2</span><span class="m-title">Node saturation</span><span class="m-sum">Two vCPUs can both be 100% used. If nothing waits on one, it is efficient. If 20 single-threaded apps wait on the other, it is saturated and they all see latency.</span></summary>
-        <ul><li>Utilization alone would hide this, and you might blame something else, such as the network.</li><li>Watch saturation metrics as you add pods to a node. Use pressure stall information (PSI) metrics.</li><li>PSI shows whether threads wait on CPU, or whether every thread is stalled on memory or I/O.</li><li>The guide&#x27;s query is <code>topk(3, ((irate(node_pressure_io_stalled_seconds_total[1m])) * 100))</code>. In its chart, every thread was stalled on I/O 45% of the time at the peak.</li><li>Those are wasted CPU cycles. Knowing it lets you get much of that vCPU time back.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> A node can be fully used and either efficient or saturated, and utilization cannot tell which.</p>
+        <p class="m-how"><strong>How you get it:</strong> Watch pressure stall information (PSI) metrics as you add pods to a node.</p>
+        <ul><li>PSI shows whether threads wait on CPU, or whether every thread is stalled on memory or I/O.</li><li>The guide&#x27;s query is <code>topk(3, ((irate(node_pressure_io_stalled_seconds_total[1m])) * 100))</code>. In its chart, every thread was stalled on I/O 45% of the time at the peak.</li><li>Those are wasted CPU cycles. Knowing it lets you get much of that vCPU time back.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">13.3</span><span class="m-title">Use HPA v2</span><span class="m-sum">Use the <code>autoscaling/v2</code> HPA API. Older versions could get stuck in some edge cases, and could only double pods per step, which hurt small deployments that must scale fast.</span></summary>
-        <ul><li>v2 can scale on several criteria at once, and on custom and external metrics.</li><li>The guide&#x27;s example scales on the highest of three: 50% average CPU, 1k packets per second per pod, or 10k requests per second on an Ingress.</li><li>It is only there to show the flexibility. The guide advises against complex rules that are hard to troubleshoot.</li><li>Better to scale on a custom or external metric that shows saturation. You still have to find it and export it to Kubernetes.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Older HPA versions could get stuck, and could only double pods per step.</p>
+        <p class="m-how"><strong>How you get it:</strong> Use the autoscaling/v2 HPA. It can scale on several metrics at once, including custom and external ones.</p>
+        <pre><code>apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+...
+spec:
+  ...
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 50
+  - type: Pods
+    pods:
+      metric:
+        name: packets-per-second
+      target:
+        type: AverageValue
+        averageValue: 1k
+  - type: Object
+    object:
+      metric:
+        name: requests-per-second
+      describedObject:
+        apiVersion: networking.k8s.io/v1
+        kind: Ingress
+        name: main-route
+      target:
+        type: Value
+        value: 10k</code></pre>
+        <ul><li>It is only there to show the flexibility. The guide advises against complex rules that are hard to troubleshoot.</li><li>Better to scale on a custom or external metric that shows saturation. You still have to find it and export it to Kubernetes.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">13.4</span><span class="m-title">Scale on threads for smooth scaling</span><span class="m-sum">The active thread queue count in Apache is one such metric. If all threads are in use, the app is saturated, whatever each thread waits on.</span></summary>
-        <ul><li>Thread exhaustion can trigger a new pod with a full thread pool.</li><li>It also sets your buffer. With a pool of 10, scaling at 4 threads suits apps that must scale fast under heavy load. Scaling at 8 is more efficient when traffic rises slowly.</li><li>On CPU, the guide&#x27;s deployment spiked from 50 to 250 pods and straight back down. That spiky scaling is the leading cause of churn.</li><li>On a metric at the app&#x27;s real sweet spot, scaling was smooth, and a smaller set of pods did the work of hundreds.</li><li>Real data shows this is the top factor in cluster scalability. A saturation metric also lets you alarm on the real bottleneck.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Scaling on CPU makes pod counts spike up and down, which is the leading cause of churn.</p>
+        <p class="m-how"><strong>How you get it:</strong> Scale on a saturation metric, such as the active thread count in Apache.</p>
+        <ul><li>Thread exhaustion can trigger a new pod with a full thread pool.</li><li>It also sets your buffer. With a pool of 10, scaling at 4 threads suits apps that must scale fast under heavy load. Scaling at 8 is more efficient when traffic rises slowly.</li><li>On a metric at the app&#x27;s real sweet spot, scaling was smooth, and a smaller set of pods did the work of hundreds.</li><li>Real data shows this is the top factor in cluster scalability. A saturation metric also lets you alarm on the real bottleneck.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">13.5</span><span class="m-title">Measure before setting CPU limits</span><span class="m-sum">A CPU limit is a counter that resets every 100ms. It tracks how much CPU a container used across the node in that window.</span></summary>
-        <ul><li>A common error is thinking the app runs only on its &quot;assigned&quot; vCPU. CFS does not assign cores, so large thread pools run on every vCPU.</li><li>64 threads on 64 cores add up to a large bill in one 100ms window. It may happen only during garbage collection, so it is easy to miss.</li><li>Measure use over time with <code>container_cpu_usage_seconds_total</code>, divided down to match the 100ms window.</li><li>After you set the limit, watch for unexpected throttling with <code>container_cpu_cfs_throttled_seconds_total</code>.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> A CPU limit counts use across every vCPU in each 100ms window, so thread pools can hit it without you noticing.</p>
+        <p class="m-how"><strong>How you get it:</strong> Measure CPU use over time before you set a limit, then watch for throttling.</p>
+        <ul><li>A common error is thinking the app runs only on its &quot;assigned&quot; vCPU. CFS does not assign cores, so large thread pools run on every vCPU.</li><li>Measure use over time with <code>container_cpu_usage_seconds_total</code>, divided down to match the 100ms window.</li><li>After you set the limit, watch for unexpected throttling with <code>container_cpu_cfs_throttled_seconds_total</code>.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">13.6</span><span class="m-title">Memory requests and limits</span><span class="m-sum">Memory requests go unused once scheduling is done, because cgroup v1 cannot compress memory as it does CPU. That leaves limits, which kill the pod outright on a leak.</span></summary>
-        <ul><li>Sizing memory is hard. The Linux file system uses memory as a cache that grows, and it is hard to tell how much of it could be reclaimed.</li><li>Being able to &quot;compress&quot; memory was a main reason for cgroup v2.</li><li>Kubernetes now has <code>memory.min</code> and <code>memory.high</code> under <code>requests.memory</code>. Past <code>memory.high</code>, the kernel can reclaim the container&#x27;s memory down to <code>memory.min</code>.</li><li>To choose <code>memory.min</code>, use memory pressure stall metrics to spot thrashing. Controllers such as fbtax can set it from them.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Under cgroup v1 memory cannot be compressed like CPU, so a leak hits the limit and the pod is killed.</p>
+        <p class="m-how"><strong>How you get it:</strong> Use the cgroup v2 settings under <code>requests.memory</code>, and choose <code>memory.min</code> from memory pressure stall metrics.</p>
+        <ul><li>Sizing memory is hard. The Linux file system uses memory as a cache that grows, and it is hard to tell how much of it could be reclaimed.</li><li>Kubernetes now has <code>memory.min</code> and <code>memory.high</code> under <code>requests.memory</code>. Past <code>memory.high</code>, the kernel can reclaim the container&#x27;s memory down to <code>memory.min</code>.</li><li>To choose <code>memory.min</code>, use memory pressure stall metrics to spot thrashing. Controllers such as fbtax can set it from them.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">13.7</span><span class="m-title">Keep the ideas apart</span><span class="m-sum">It is easy to mix up utilization and saturation, and Linux performance rules and scheduler logic.</span></summary>
-        <ul><li>Keep them apart. Performance and scale are closely linked.</li><li>Needless scaling causes performance problems, which then cause scaling problems.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Mixing up utilization and saturation, or Linux rules and scheduler logic, leads to poor scaling choices.</p>
+        <p class="m-how"><strong>How you get it:</strong> Keep these ideas apart, because needless scaling causes performance problems and those cause scaling problems.</p>
       </details></li>
     </ul>
   </section>
@@ -511,27 +853,39 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">14.1</span><span class="m-title">SLIs, SLOs and the deal</span><span class="m-sum">The Kubernetes Scalability SIG sets scalability goals with SLIs and SLOs. EKS runs the same code as upstream and keeps clusters within them.</span></summary>
-        <ul><li>An SLI is a measure of how well the system runs, such as request latency or count. An SLO is the value expected when it runs well, such as latency under 3 seconds.</li><li>These SLOs are about Kubernetes components. They are separate from the EKS SLAs, which cover the availability of the cluster endpoint.</li><li>Extensions such as CSI drivers, admission webhooks and autoscalers can change performance a lot. For example, a webhook with <code>failurePolicy=Ignore</code> can add API latency if its target is down.</li><li>The SIG&#x27;s deal is &quot;you promise, we promise&quot;: configure the cluster correctly, use extensions reasonably, and stay within the recommended limits. Then all SLOs are met.</li><li>The SLOs leave out plugins and outside limits such as node scaling and webhooks. They help developers make sure code changes do not slow Kubernetes down. The EKS team tests against them regularly.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> You need a shared bar for whether a cluster performs well at scale.</p>
+        <p class="m-how"><strong>How you get it:</strong> Use the upstream SLOs as your bar, and keep the cluster within the recommended limits.</p>
+        <ul><li>An SLI is a measure of how well the system runs, such as request latency or count. An SLO is the value expected when it runs well, such as latency under 3 seconds.</li><li>These SLOs are about Kubernetes components. They are separate from the EKS SLAs, which cover the availability of the cluster endpoint.</li><li>Extensions such as CSI drivers, admission webhooks and autoscalers can change performance a lot. For example, a webhook with <code>failurePolicy=Ignore</code> can add API latency if its target is down.</li><li>The SIG&#x27;s deal is &quot;you promise, we promise&quot;: configure the cluster correctly, use extensions reasonably, and stay within the recommended limits. Then all SLOs are met.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">14.2</span><span class="m-title">API request latency</span><span class="m-sum">Each is the 99th percentile per cluster-day, in a default install, leaving out virtual and aggregated resources and CRDs. The API server&#x27;s <code>--request-timeout</code> defaults to <code>1m0s</code>.</span></summary>
-        <ul><li><strong>Mutating</strong> calls (create, update, delete) on single objects, per resource and verb: at most 1 second. They cost more because the change is written to etcd before the object comes back.</li><li><strong>Read-only</strong> calls for a single resource, such as one pod: at most 1 second.</li><li>Read-only calls for many resources in a namespace or the whole cluster, such as <code>kubectl get pods -A</code>: at most 30 seconds.</li><li>Lists get longer because they return every object. Tens of thousands of pods at about 1 KiB of JSON each is 10MB or more.</li><li>The API server keeps a cache, so a read may come from it or from etcd. API list chunking lets clients make responses smaller.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Slow API calls slow down every client of the cluster.</p>
+        <p class="m-how"><strong>How you get it:</strong> Expect at most 1 second for single-object calls and 30 seconds for large lists, at the 99th percentile.</p>
+        <ul><li><strong>Mutating</strong> calls (create, update, delete) on single objects, per resource and verb: at most 1 second. They cost more because the change is written to etcd before the object comes back.</li><li>Read-only calls for many resources in a namespace or the whole cluster, such as <code>kubectl get pods -A</code>: at most 30 seconds.</li><li>Lists get longer because they return every object. Tens of thousands of pods at about 1 KiB of JSON each is 10MB or more.</li><li>The API server keeps a cache, so a read may come from it or from etcd. API list chunking lets clients make responses smaller.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">14.3</span><span class="m-title">Pod startup latency</span><span class="m-sum">From the pod&#x27;s creation timestamp to when a watch sees all its containers started: at most 5 seconds at the 99th percentile per cluster-day.</span></summary>
-        <ul><li>It leaves out image pulls and init containers.</li><li>It covers schedulable, stateless pods only, which use no persistent storage plugins.</li><li>It assumes ready worker nodes already exist for the pod.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> You need a bar for how fast a pod should start.</p>
+        <p class="m-how"><strong>How you get it:</strong> Expect pods to start within 5 seconds at the 99th percentile, not counting image pulls and init containers.</p>
+        <ul><li>It covers schedulable, stateless pods only, which use no persistent storage plugins.</li><li>It assumes ready worker nodes already exist for the pod.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">14.4</span><span class="m-title">API latency metrics</span><span class="m-sum">Kubernetes is adding Prometheus metrics that track the SLIs. The guide&#x27;s PromQL queries come from the community SLO dashboard.</span></summary>
-        <ul><li><code>apiserver_request_sli_duration_seconds</code> leaves out webhook time and APF queue waits. It exists from Kubernetes 1.27.</li><li><code>apiserver_request_duration_seconds</code> is the total time, including webhooks and APF waits. It is what your apps actually wait for.</li><li>Mutating queries filter on <code>CREATE|DELETE|PATCH|POST|PUT</code> and drop streaming calls such as <code>exec</code> and <code>portforward</code>, then take the 99th percentile over 5 minutes.</li><li>Read-only queries use <code>GET</code> with <code>scope=resource</code> (1s), or <code>LIST</code> with <code>scope=namespace</code> or <code>scope=cluster</code> (30s). The guide&#x27;s query notes give 5s for namespace lists.</li><li>Comparing SLI and total time shows where the delay comes from.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Metrics tell you whether the API meets its SLOs and where any delay comes from.</p>
+        <p class="m-how"><strong>How you get it:</strong> Compare the SLI duration metric with the total duration metric.</p>
+        <ul><li><code>apiserver_request_sli_duration_seconds</code> leaves out webhook time and APF queue waits. It exists from Kubernetes 1.27.</li><li><code>apiserver_request_duration_seconds</code> is the total time, including webhooks and APF waits. It is what your apps actually wait for.</li><li>Mutating queries filter on <code>CREATE|DELETE|PATCH|POST|PUT</code> and drop streaming calls such as <code>exec</code> and <code>portforward</code>, then take the 99th percentile over 5 minutes.</li><li>Read-only queries use <code>GET</code> with <code>scope=resource</code> (1s), or <code>LIST</code> with <code>scope=namespace</code> or <code>scope=cluster</code> (30s). The guide&#x27;s query notes give 5s for namespace lists.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">14.5</span><span class="m-title">Pod startup metrics</span><span class="m-sum">Two kubelet metrics show how much node scaling, image pulls and init containers delay a pod, next to the kubelet&#x27;s own work.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> You need to tell how much of a pod&#x27;s start delay comes from scheduling and node scaling, and how much from the kubelet.</p>
+        <p class="m-how"><strong>How you get it:</strong> Compare the two kubelet pod start metrics.</p>
         <ul><li><code>kubelet_pod_start_sli_duration_seconds</code> runs from pod creation to running containers. It includes waiting for node capacity and scheduling, but not image pulls or init containers. It exists from Kubernetes 1.27.</li><li><code>kubelet_pod_start_duration_seconds</code> runs from when the kubelet first sees the pod. It includes image pulls and init containers, but not scheduling or node scale-out.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">14.6</span><span class="m-title">Watch the SLOs on your cluster</span><span class="m-sum">The perf-tests repo has Grafana dashboards for cluster latency. They use kube-prometheus-stack, and Amazon Managed Prometheus and Grafana work too.</span></summary>
-        <ul><li>First apply the Prometheus rules the dashboards need, from <code>prometheus-rules.yaml</code> in perf-tests.</li><li>Check that the namespace in the file fits your setup, and that the labels match <code>prometheus.prometheusSpec.ruleSelector</code> if you use kube-prometheus-stack.</li><li>Then install the dashboards. <code>slo.json</code> shows the cluster against the Kubernetes SLOs.</li><li>For other views, use projects such as kube-state-metrics. Most common plugins also emit Prometheus metrics, and the Observability Best Practices Guide has more examples.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Without a dashboard, you cannot see your cluster against the SLOs at a glance.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add kube-prometheus-stack to the cluster, or use Amazon Managed Prometheus and Grafana, then load the perf-tests dashboards.</p>
+        <ul><li>The dashboards need the Prometheus rules in <code>prometheus-rules.yaml</code> from perf-tests.</li><li>Check that the namespace in the file fits your setup, and that the labels match <code>prometheus.prometheusSpec.ruleSelector</code> if you use kube-prometheus-stack.</li><li><code>slo.json</code> shows the cluster against the Kubernetes SLOs.</li><li>For other views, use projects such as kube-state-metrics. Most common plugins also emit Prometheus metrics, and the Observability Best Practices Guide has more examples.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -545,30 +899,44 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">15.1</span><span class="m-title">How quotas work</span><span class="m-sum">Your account has default quotas, upper limits on how much of each resource you can ask for. Each service sets its own, and most are per region.</span></summary>
-        <ul><li>Soft limits can be raised on request. Hard limits cannot.</li><li>Plan your apps around them, and review them now and then.</li><li>See usage and ask for increases in the Service Quotas console or with the AWS CLI.</li><li>The EKS User Guide lists the EKS quotas themselves. Each quota below has an ID of the form L-XXXXXXXX you can look up in the console.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> AWS accounts have upper limits on resources, and hitting one stops the cluster from growing.</p>
+        <p class="m-how"><strong>How you get it:</strong> Plan around the quotas, review them now and then, and ask for increases in the Service Quotas console.</p>
+        <ul><li>Soft limits can be raised on request. Hard limits cannot.</li><li>The EKS User Guide lists the EKS quotas themselves. Each quota below has an ID of the form L-XXXXXXXX you can look up in the console.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">15.2</span><span class="m-title">IAM quotas</span><span class="m-sum">These can cap how many clusters and IRSA roles you have in one account.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> IAM limits can cap how many clusters and IRSA roles one account holds.</p>
+        <p class="m-how"><strong>How you get it:</strong> Check these IAM quotas before you add clusters or IRSA roles.</p>
         <ul><li>Roles per account: 1,000 by default (L-FE177D64). Limits clusters or IRSA roles.</li><li>OpenID Connect providers per account: 100 (L-858F3967). IRSA uses OIDC, so this limits clusters per account.</li><li>Role trust policy length: 2,048 (L-C07B4B0D). Limits how many clusters one IAM role can be tied to for IRSA.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">15.3</span><span class="m-title">VPC quotas</span><span class="m-sum">Most VPC quotas limit your control over cluster networking or its connectivity. Some also cap nodes or clusters.</span></summary>
-        <ul><li>Fewer worker nodes: IPv4 CIDR blocks per VPC, 5 (L-83CA0A9D); network interfaces per Region, 5,000 (L-DF5E4CA3), which can also affect control plane scaling and updates.</li><li>Fewer clusters, or less networking control: VPCs per Region, 5 (L-F678F1CE); internet gateways per Region, 5 (L-A4707A72).</li><li>Network Address Usage, 64,000 (L-BB24F6E5), and peered Network Address Usage, 128,000 (L-CD17FD4B), affect the same two things.</li><li>Less networking control: security groups per network interface, 5 (L-2AFB9258); routes per route table, 50 (L-93826ACB); active peering connections per VPC, 50 (L-7E9ECCDB).</li><li>Rules per security group, inbound or outbound, 50 (L-0EA8095F). Some EKS controllers add rules.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> VPC quotas can cap nodes and clusters, and limit how you control networking.</p>
+        <p class="m-how"><strong>How you get it:</strong> Check these VPC quotas when you plan cluster networking.</p>
+        <ul><li>Fewer worker nodes: IPv4 CIDR blocks per VPC, 5 (L-83CA0A9D); network interfaces per Region, 5,000 (L-DF5E4CA3), which can also affect control plane scaling and updates.</li><li>Fewer clusters, or less networking control: VPCs per Region, 5 (L-F678F1CE); internet gateways per Region, 5 (L-A4707A72).</li><li>Less networking control: security groups per network interface, 5 (L-2AFB9258); routes per route table, 50 (L-93826ACB); active peering connections per VPC, 50 (L-7E9ECCDB).</li><li>Rules per security group, inbound or outbound, 50 (L-0EA8095F). Some EKS controllers add rules.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">15.4</span><span class="m-title">Load balancer quotas</span><span class="m-sum">All of these can limit how you control traffic coming into the cluster.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Load balancer quotas limit how you control traffic into the cluster.</p>
+        <p class="m-how"><strong>How you get it:</strong> Check these load balancer quotas before you expose many services.</p>
         <ul><li>Per Region: 50 Application Load Balancers (L-53DA6B97), 50 Network Load Balancers (L-69A177A2), 20 Classic Load Balancers (L-E9E9831D) and 3,000 target groups (L-B22855CB).</li><li>Targets: 1,000 per ALB (L-7E6692B2), 3,000 per NLB (L-EEF1AD04), and 500 per Availability Zone per NLB (L-B211E961).</li><li>Targets per target group per Region: 1,000 (L-A0D0B863).</li><li>Listeners per NLB: 50 (L-57A373D6).</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">15.5</span><span class="m-title">EC2, EBS, ECR and Secrets Manager quotas</span><span class="m-sum">These cap worker nodes, storage, backups and how many workloads you can run.</span></summary>
-        <ul><li>EC2: running On-Demand Standard instances (A, C, D, H, I, M, R, T, Z) and all Standard Spot requests are counted in vCPUs. The guide lists 5 as the default for both (L-1216C47A, L-34B43A08). They limit worker nodes.</li><li>EC2-VPC Elastic IPs: 5 (L-0263D0A3). Fewer NAT gateways means fewer VPCs, so maybe fewer clusters per region.</li><li>EBS: 100,000 snapshots per Region (L-309BACF6) limits backups for stateful apps. 50 TiB each of gp3 (L-7A658B76) and gp2 (L-D18FCD1D) storage limits nodes or PersistentVolumes.</li><li>ECR: 100,000 repositories (L-CFEB8E8D) and 20,000 images per repository (L-03A36CE1).</li><li>Secrets Manager: 500,000 secrets per Region (L-2F66C23C).</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> These quotas cap worker nodes, storage, backups and how many workloads you can run.</p>
+        <p class="m-how"><strong>How you get it:</strong> Check these quotas as the cluster grows.</p>
+        <ul><li>EC2: running On-Demand Standard instances (A, C, D, H, I, M, R, T, Z) and all Standard Spot requests are counted in vCPUs. The guide lists 5 as the default for both (L-1216C47A, L-34B43A08). They limit worker nodes.</li><li>EBS: 100,000 snapshots per Region (L-309BACF6) limits backups for stateful apps. 50 TiB each of gp3 (L-7A658B76) and gp2 (L-D18FCD1D) storage limits nodes or PersistentVolumes.</li><li>ECR: 100,000 repositories (L-CFEB8E8D) and 20,000 images per repository (L-03A36CE1).</li><li>Secrets Manager: 500,000 secrets per Region (L-2F66C23C).</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">15.6</span><span class="m-title">API request throttling</span><span class="m-sum">AWS services also throttle requests to stay fast and available for everyone. Each sets its own thresholds.</span></summary>
-        <ul><li>Check the service docs if workloads must make many API calls fast, or if you see throttling errors.</li><li>EC2 calls that set up network interfaces and IP addresses get throttled in large or fast-scaling clusters. The EC2 docs list rate limits and how to raise them.</li><li>Mutating calls customers hit: <code>CreateNetworkInterface</code>, <code>AttachNetworkInterface</code>, <code>DetachNetworkInterface</code>, <code>DeleteNetworkInterface</code>, <code>ModifyNetworkInterfaceAttribute</code>, <code>AssignPrivateIpAddresses</code>, <code>UnassignPrivateIpAddresses</code> and <code>DeleteTags</code>.</li><li>Read-only calls: <code>DescribeInstances</code>, <code>DescribeNetworkInterfaces</code>, <code>DescribeSecurityGroups</code>, <code>DescribeVpcs</code>, <code>DescribeVolumes</code>, <code>DescribeTags</code> and <code>DescribeDhcpOptions</code>.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> AWS services throttle API calls, and large or fast-scaling clusters make many EC2 calls.</p>
+        <p class="m-how"><strong>How you get it:</strong> Check the service docs for rate limits if workloads call AWS APIs fast or you see throttling errors.</p>
+        <ul><li>EC2 calls that set up network interfaces and IP addresses get throttled in large or fast-scaling clusters. The EC2 docs list rate limits and how to raise them.</li><li>Mutating calls customers hit: <code>CreateNetworkInterface</code>, <code>AttachNetworkInterface</code>, <code>DetachNetworkInterface</code>, <code>DeleteNetworkInterface</code>, <code>ModifyNetworkInterfaceAttribute</code>, <code>AssignPrivateIpAddresses</code>, <code>UnassignPrivateIpAddresses</code> and <code>DeleteTags</code>.</li><li>Read-only calls: <code>DescribeInstances</code>, <code>DescribeNetworkInterfaces</code>, <code>DescribeSecurityGroups</code>, <code>DescribeVpcs</code>, <code>DescribeVolumes</code>, <code>DescribeTags</code> and <code>DescribeDhcpOptions</code>.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">15.7</span><span class="m-title">Other known limits</span><span class="m-sum">A few more limits that show up at scale.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Some limits outside the main quotas only show up at scale.</p>
+        <p class="m-how"><strong>How you get it:</strong> Watch for these limits as the cluster grows.</p>
         <ul><li>The Route 53 API allows only 5 requests per second. Updating many domains with a tool like External DNS can be throttled and delayed.</li><li>Some Nitro instance types share a limit of 28 attachments across EBS volumes, network interfaces and NVMe instance store volumes. Many EBS volumes can cap pod density.</li><li>Each EC2 instance can track only so many connections. Past that, you may see communication errors. Watch <code>conntrack_allowance_available</code> and <code>conntrack_allowance_exceeded</code>.</li><li>On EKS, etcd storage is limited to <strong>8 GiB</strong>, following upstream guidance. Watch <code>apiserver_storage_size_bytes</code>, with alert rules such as <code>etcdBackendQuotaLowSpace</code> and <code>etcdExcessiveDatabaseGrowth</code>.</li></ul>
       </details></li>
     </ul>
