@@ -45,18 +45,25 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">1.1</span><span class="m-title">General guidelines</span><span class="m-sum">Three habits help keep microservices cheap in the cloud.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Microservices in the cloud waste money when they are tied to one infrastructure type or get more than they use.</p>
+        <p class="m-how"><strong>How you get it:</strong> Follow three habits: stay free of one infrastructure type, profile what you run, and pick the right purchase option.</p>
         <ul><li>Keep workloads free of ties to one infrastructure type, so they can run on the cheapest one. Some do need a given EC2 type, such as one with a GPU.</li><li>Profile production or pre-production and watch CPU and memory, with CloudWatch Container Insights or third-party tools. Then you can give each workload the right amount and waste less.</li><li>Use the EC2 purchase options: On-Demand, Spot and Savings Plans.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">1.2</span><span class="m-title">Three areas of cost work</span><span class="m-sum">The guide splits cost work in the cloud into three areas.</span></summary>
-        <ul><li><strong>Cost-effective resources</strong>: autoscaling, scaling down, policies and purchase options.</li><li><strong>Expenditure awareness</strong>: knowing what you spend, with AWS and third-party tools.</li><li><strong>Optimizing over time</strong>: right-sizing.</li><li>Every choice has trade-offs. Agree with your organization which practices matter most for the workload.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Cost work covers a lot of ground, and splitting it into areas shows where each task fits.</p>
+        <p class="m-how"><strong>How you get it:</strong> Work through the three areas, and agree with your organization which practices matter most for the workload.</p>
+        <ul><li><strong>Cost-effective resources</strong>: autoscaling, scaling down, policies and purchase options.</li><li><strong>Expenditure awareness</strong>: knowing what you spend, with AWS and third-party tools.</li><li><strong>Optimizing over time</strong>: right-sizing.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">1.3</span><span class="m-title">Who the guide is for</span><span class="m-sum">DevOps teams that run EKS clusters and the workloads on them. The topics can be read in any order.</span></summary>
-        <ul><li>Each topic lists recommendations, tools and best practices for cutting the cost of a cluster.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Teams that run EKS clusters need cost advice they can pick up one topic at a time.</p>
+        <p class="m-how"><strong>How you get it:</strong> Read the topics in any order. Each one lists recommendations, tools and best practices for cutting cluster cost.</p>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">1.4</span><span class="m-title">Services and features that help</span><span class="m-sum">AWS and Kubernetes offer a piece for each area.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Each area of cost work needs a service or feature you can act with.</p>
+        <p class="m-how"><strong>How you get it:</strong> Use the AWS service or Kubernetes feature that fits each area.</p>
         <ul><li>EC2 instance types, Savings Plans (and Reserved Instances) and Spot, each at a different price.</li><li>Auto Scaling with Kubernetes autoscaling policies. Savings Plans suit predictable workloads. EBS and EFS keep app data elastic and durable.</li><li>The Billing and Cost Management dashboard and Cost Explorer give an overview of usage. AWS Organizations gives finer billing detail.</li><li>CloudWatch Container Metrics show what the cluster uses, and Kubernetes tools help cut waste.</li></ul>
       </details></li>
     </ul>
@@ -71,23 +78,33 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">2.1</span><span class="m-title">See: measure and own the spend</span><span class="m-sum">This pillar sets how you measure, watch and assign cloud spend. People also call it observability or telemetry, and what it can see limits what you can optimize.</span></summary>
-        <ul><li>Know your starting point first. It guides what you do next.</li><li>Define and keep a tagging strategy. Tagged EKS clusters show their own cost in the Cost &amp; Usage Reports.</li><li>Report on and watch EKS usage with tools like Kubecost, and turn on the Cloud Intelligence Dashboards.</li><li>Assign costs to applications, lines of business and revenue streams.</li><li>Share efficiency KPIs with the business, such as a unit cost per transaction. A ride-sharing service might track cost per ride.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> You cannot cut what you cannot see, so cost work starts by measuring spend and who owns it.</p>
+        <p class="m-how"><strong>How you get it:</strong> Start with a tagging strategy and cost reports, then assign costs and share efficiency KPIs with the business.</p>
+        <ul><li>Know your starting point first. It guides what you do next.</li><li>Define and keep a tagging strategy. Tagged EKS clusters show their own cost in the Cost &amp; Usage Reports.</li><li>Report on and watch EKS usage with tools like Kubecost, and turn on the Cloud Intelligence Dashboards.</li><li>Share efficiency KPIs with the business, such as a unit cost per transaction. A ride-sharing service might track cost per ride.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">2.2</span><span class="m-title">Save: cut the cost</span><span class="m-sum">This pillar builds on See. Find and remove waste, design for cost, pick the best purchase option, such as On-Demand or Spot, and adapt as AWS services change.</span></summary>
-        <ul><li>These tasks depend on your environment. Ask what drives cost, what value each environment gives, and which purchase options and instance families suit each one.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Once you can see the spend, you need to remove waste and pay less for what is left.</p>
+        <p class="m-how"><strong>How you get it:</strong> Ask what drives cost in each environment, then act on waste, design and purchase options.</p>
+        <ul><li>These tasks depend on your environment. Ask what value each environment gives, and which purchase options and instance families suit each one.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">2.3</span><span class="m-title">The biggest cost drivers</span><span class="m-sum">The guide ranks the most common EKS cost drivers in this order.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Knowing which costs are largest tells you where to look first.</p>
+        <p class="m-how"><strong>How you get it:</strong> Look at compute first, then networking, then storage.</p>
         <ul><li><strong>Compute</strong>: mixing instance families and purchase options, and weighing scale against availability.</li><li><strong>Networking</strong>: running a cluster in 3 AZs can raise the cost of traffic between AZs.</li><li><strong>Storage</strong>: it depends on whether workloads are stateful or stateless and how they use each storage type.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">2.4</span><span class="m-title">Plan: budget and forecast</span><span class="m-sum">Once See is in place, clusters are tuned all the time, and planning can turn to three things.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> With spend visible and clusters tuned, the next need is to plan what the clusters will cost.</p>
+        <p class="m-how"><strong>How you get it:</strong> Turn planning to budgets and forecasts, the business value of EKS, and IT financial planning.</p>
         <ul><li>Budget and forecast cloud cost dynamically.</li><li>Put a number on the business value of EKS container services.</li><li>Tie EKS cost management into IT financial planning.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">2.5</span><span class="m-title">Run: keep the flywheel turning</span><span class="m-sum">Cost work never ends. It is a loop of small improvements.</span></summary>
-        <ul><li>An executive sponsor is key to bringing EKS cost work into the company&#x27;s FinOps effort.</li><li>It aligns stakeholders on what clusters cost, sets cost guardrails, and keeps tools and automation growing with the company.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Cost work never finishes, so it needs an owner and a loop that keeps running.</p>
+        <p class="m-how"><strong>How you get it:</strong> Get an executive sponsor, and bring EKS cost work into the company&#x27;s FinOps effort.</p>
+        <ul><li>It aligns stakeholders on what clusters cost, sets cost guardrails, and keeps tools and automation growing with the company.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -101,26 +118,38 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">3.1</span><span class="m-title">Cost Explorer</span><span class="m-sum">Cost Explorer shows AWS cost and usage over time, and its filters let you slice the data.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> You need to see what EKS costs before you can find who or what drives the spend.</p>
+        <p class="m-how"><strong>How you get it:</strong> Use the Cost Explorer filters to slice EKS cost and usage over time.</p>
         <ul><li>Filters show the cost of the EKS control plane and of Fargate pods.</li><li>They can also add up Fargate pod cost across regions, in both vCPU-hours and GB-hours.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">3.2</span><span class="m-title">Tag your clusters</span><span class="m-sum">You can add AWS tags to new and existing EKS clusters through the API, the console and the SDKs.</span></summary>
-        <ul><li>Tags on a cluster stay on the cluster resource. They do not reach the EC2 instances or load balancers it uses.</li><li><code>aws eks tag-resource</code> adds tags such as <code>team</code>, <code>env</code>, <code>bu</code> and <code>costcenter</code>. <code>aws eks list-tags-for-resource</code> lists them.</li><li>Once you activate cost allocation tags, AWS groups your costs by them in the cost allocation report.</li><li>EKS reads tags as plain strings with no meaning. You might use them to track each cluster&#x27;s owner and stack level.</li><li>Tags also make it easier to control access to the EKS API.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Without tags, the bill cannot tell you which team or cluster spent the money.</p>
+        <p class="m-how"><strong>How you get it:</strong> Tag each cluster through the EKS API, the console or the SDKs, then activate cost allocation tags.</p>
+        <ul><li>Tags on a cluster stay on the cluster resource. They do not reach the EC2 instances or load balancers it uses.</li><li>The guide&#x27;s example adds tags such as team, env, bu and costcenter.</li><li>EKS reads tags as plain strings with no meaning. You might use them to track each cluster&#x27;s owner and stack level.</li><li>Tags also make it easier to control access to the EKS API.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">3.3</span><span class="m-title">Trusted Advisor</span><span class="m-sum">Trusted Advisor runs checks in five categories: cost optimization, security, fault tolerance, performance and service limits.</span></summary>
-        <ul><li>For cost, it finds unused and idle resources and suggests reserved capacity commitments.</li><li>For EKS, look at EC2 instances with low use, Elastic IP addresses not attached to anything, idle load balancers and underused EBS volumes.</li><li>It also suggests Savings Plans and Reserved Instances for EC2 and Fargate, which trade a steady usage commitment for lower rates.</li><li>Its advice is generic, not specific to EKS.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Unused and idle resources keep costing money, and they are easy to miss.</p>
+        <p class="m-how"><strong>How you get it:</strong> Run the Trusted Advisor cost checks, and act on what they find.</p>
+        <ul><li>For EKS, look at EC2 instances with low use, Elastic IP addresses not attached to anything, idle load balancers and underused EBS volumes.</li><li>It also suggests Savings Plans and Reserved Instances for EC2 and Fargate, which trade a steady usage commitment for lower rates.</li><li>Its advice is generic, not specific to EKS.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">3.4</span><span class="m-title">kubectl top and describe</span><span class="m-sum">The Kubernetes Dashboard is archived and no longer recommended. Use <code>kubectl top</code> and <code>kubectl describe</code> instead, or Container Insights, Kubecost or SCAD.</span></summary>
-        <ul><li><code>kubectl top pods</code> and <code>kubectl top nodes</code> show current CPU and memory use.</li><li>For a node, it shows CPU in cores and memory in MiB, and what share of the node&#x27;s allocatable capacity that is.</li><li>Add <code>--containers</code> to see each container in a pod.</li><li><code>kubectl describe node</code> or <code>kubectl describe pod</code> shows what percent of capacity each request or limit takes.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> You need to see what pods and nodes use right now, to know where capacity goes.</p>
+        <p class="m-how"><strong>How you get it:</strong> Check current use with <code>kubectl top</code>, and the share of capacity each request or limit takes with <code>kubectl describe</code>.</p>
+        <ul><li>For a node, it shows CPU in cores and memory in MiB, and what share of the node&#x27;s allocatable capacity that is.</li><li>Add <code>--containers</code> to see each container in a pod.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">3.5</span><span class="m-title">Split Cost Allocation Data (SCAD)</span><span class="m-sum">SCAD adds container-level cost to the Cost and Usage Report (CUR). It splits the amortized cost of an EC2 instance across its pods, by the share of CPU and memory each one used.</span></summary>
-        <ul><li>Each pod gets two usage records an hour, for CPU and memory. Accelerated instances add a third for the accelerator: NVIDIA and AMD GPUs, Trainium and Inferentia.</li><li>It creates AWS-generated cost allocation tags, such as <code>aws:eks:namespace</code>, <code>aws:eks:cluster-name</code>, <code>aws:eks:node</code>, <code>aws:eks:workload-type</code>, <code>aws:eks:deployment</code> and <code>aws:eks:workload-name</code>.</li><li>Since October 2025 you can import up to 50 Kubernetes custom labels per pod as tags. They reach the CUR within 24 hours of activation.</li><li>Opt in under Cost Management preferences in the Billing console. Only management (payer) accounts can opt in, and member accounts can then see the data.</li><li>Pick a measurement basis (resource requests, Amazon Managed Service for Prometheus or Container Insights), then include the data in your CUR.</li><li>It is in legacy CUR and CUR 2.0 (through Data Exports), but not in Cost Explorer. Query it with Athena and view it in QuickSight with the Cloud Intelligence Dashboards, such as the SCAD containers dashboard. A Kubecost-based dashboard also exists.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Without it, the Cost and Usage Report shows cost only per EC2 instance, not per pod.</p>
+        <p class="m-how"><strong>How you get it:</strong> Opt in from the Billing console with a management (payer) account, pick a measurement basis, and include the data in your CUR.</p>
+        <ul><li>Each pod gets two usage records an hour, for CPU and memory. Accelerated instances add a third for the accelerator: NVIDIA and AMD GPUs, Trainium and Inferentia.</li><li>It creates AWS-generated cost allocation tags, such as <code>aws:eks:namespace</code>, <code>aws:eks:cluster-name</code>, <code>aws:eks:node</code>, <code>aws:eks:workload-type</code>, <code>aws:eks:deployment</code> and <code>aws:eks:workload-name</code>.</li><li>Since October 2025 you can import up to 50 Kubernetes custom labels per pod as tags. They reach the CUR within 24 hours of activation.</li><li>It is in legacy CUR and CUR 2.0 (through Data Exports), but not in Cost Explorer. Query it with Athena and view it in QuickSight with the Cloud Intelligence Dashboards, such as the SCAD containers dashboard. A Kubecost-based dashboard also exists.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">3.6</span><span class="m-title">Container Insights</span><span class="m-sum">Container Insights collects and sums up metrics and logs from containerized apps, on EKS on EC2 and on Kubernetes on EC2.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Cost follows what the cluster uses, so you need usage metrics at every level.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add CloudWatch Container Insights to the cluster.</p>
         <ul><li>The metrics cover CPU, memory, disk and network.</li><li>CloudWatch builds metrics at cluster, node, pod, task and service level.</li><li>The guide&#x27;s sample queries list nodes by average CPU (<code>node_cpu_utilization</code>), median CPU per container, and disk use per container.</li></ul>
       </details></li>
     </ul>
@@ -135,23 +164,32 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">4.1</span><span class="m-title">Kubecost</span><span class="m-sum">Kubecost runs on EKS and shows what the Kubernetes cluster costs. An AWS blog covers tracking costs in multi-tenant clusters with it.</span></summary>
-        <ul><li>The guide installs it with Helm 3, from the <code>kubecost/cost-analyzer</code> chart into a <code>kubecost</code> namespace.</li><li>Then <code>kubectl port-forward</code> to the <code>kubecost-cost-analyzer</code> deployment on port 9090 opens the dashboard.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> The AWS bill does not show you what the Kubernetes cluster itself costs.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add Kubecost to the cluster.</p>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">4.2</span><span class="m-title">Kubernetes Opex Analytics</span><span class="m-sum">It tracks what each project uses over time, so you do not overpay.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Without usage history per project, it is easy to keep paying for more than you use.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add Kubernetes Opex Analytics to the cluster.</p>
         <ul><li>Its reports cover the short term (7 days), the mid term (14 days) and the long term (12 months).</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">4.3</span><span class="m-title">Yotascale</span><span class="m-sum">Yotascale assigns Kubernetes cost from real cost data, not from generic market-rate estimates.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Cost estimates from generic market rates miss what you really pay.</p>
+        <p class="m-how"><strong>How you get it:</strong> Use Yotascale to assign Kubernetes cost from your real cost data.</p>
         <ul><li>That data includes Reserved Instance discounts and Spot prices.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">4.4</span><span class="m-title">Alcide Advisor</span><span class="m-sum">An agentless audit and compliance service for Kubernetes, from an APN Advanced Technology Partner.</span></summary>
-        <ul><li>It checks that cluster, node and pod config follows security best practices and your own rules.</li><li>It hardens the development stage before code reaches production.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Cluster, node and pod config can drift away from security best practices and your own rules.</p>
+        <p class="m-how"><strong>How you get it:</strong> Use Alcide Advisor to check that config before code reaches production.</p>
+        <ul><li>It checks that cluster, node and pod config follows security best practices and your own rules.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">4.5</span><span class="m-title">Smaller tools</span><span class="m-sum">The guide lists a few more tools.</span></summary>
-        <ul><li>The Kubernetes garbage collector deletes objects that once had an owner and no longer do.</li><li>Fargatecount tracks, as a custom CloudWatch metric, how many EKS pods have been deployed on Fargate in one region of one account.</li><li>Popeye scans a live cluster, not files on disk, and reports misconfigurations and other issues.</li><li>Kube Opsview is also in the guide&#x27;s list of tools.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Leftover objects, untracked Fargate pods and misconfigurations hide waste in a cluster.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add Popeye, Fargatecount or Kube Opsview to the cluster as you need them.</p>
+        <ul><li>The Kubernetes garbage collector deletes objects that once had an owner and no longer do.</li><li>Fargatecount tracks, as a custom CloudWatch metric, how many EKS pods have been deployed on Fargate in one region of one account.</li><li>Popeye scans a live cluster, not files on disk, and reports misconfigurations and other issues.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -165,23 +203,33 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">5.1</span><span class="m-title">The order of work</span><span class="m-sum">Adjusting resource needs over time matters more than the first estimate. Stale estimates raise cost and hurt performance and reliability.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Resource estimates go stale, and stale estimates raise cost and hurt performance and reliability.</p>
+        <p class="m-how"><strong>How you get it:</strong> Work in this order, and keep adjusting resource needs over time.</p>
         <ul><li>First, right-size workloads.</li><li>Second, reduce unused capacity.</li><li>Third, optimize capacity types, such as Spot, and accelerators, such as GPUs.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">5.2</span><span class="m-title">Right-size requests</span><span class="m-sum">In most clusters the bulk of cost is the EC2 instances that run workloads. You can only right-size them once you know what the workloads need.</span></summary>
-        <ul><li>Requests should match actual use. Requests set too high leave unused capacity, a large part of total cluster cost.</li><li>Give every container in a pod, sidecars included, its own requests and limits.</li><li>Goldilocks, KRR and Kubecost estimate requests and limits. Work out which metrics to scale on and the saturation point where performance drops.</li><li>Instance size and storage choices also affect performance, and so cost and reliability.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Requests set higher than real use leave capacity you pay for and never use.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add Goldilocks, KRR or Kubecost to estimate requests and limits for your containers.</p>
+        <ul><li>Give every container in a pod, sidecars included, its own requests and limits.</li><li>Work out which metrics to scale on, and the saturation point where performance drops.</li><li>Instance size and storage choices also affect performance, and so cost and reliability.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">5.3</span><span class="m-title">Three autoscalers together</span><span class="m-sum">The guide recommends HPA for the replica count, VPA for requests and limits per replica, and Karpenter or Cluster Autoscaler for the node count.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Replicas, requests per replica and node count all change over time, and each needs its own autoscaler.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add the Vertical Pod Autoscaler and Karpenter or Cluster Autoscaler, next to the Horizontal Pod Autoscaler.</p>
         <ul><li>Run VPA in auditing mode. It then suggests changes from observed metrics but does not change or restart pods.</li><li>Test any change to production workloads in a non-production environment first.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">5.4</span><span class="m-title">Scale safely with PDBs</span><span class="m-sum">The cheapest resources are the ones you do not provision. Start by making workloads state their needs and scale dynamically.</span></summary>
-        <ul><li>Use app metrics, <code>PodDisruptionBudgets</code> and Pod Readiness Gates so apps can scale up and down safely.</li><li>Cluster Autoscaler and Karpenter both respect PDBs, so a strict one can stop them from removing nodes.</li><li>Keep <code>minAvailable</code> below the pod count, with a buffer. In the guide&#x27;s example, 6 pods need at least 4 running, so <code>minAvailable</code> is 4.</li><li>That lets both autoscalers drain and evict pods from underused nodes.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Autoscalers must drain nodes to remove them, and a strict disruption budget can stop that.</p>
+        <p class="m-how"><strong>How you get it:</strong> Give each app a PodDisruptionBudget whose <code>minAvailable</code> stays below the pod count, with a buffer.</p>
+        <ul><li>Use app metrics, <code>PodDisruptionBudgets</code> and Pod Readiness Gates so apps can scale up and down safely.</li><li>Keep <code>minAvailable</code> below the pod count, with a buffer. In the guide&#x27;s example, 6 pods need at least 4 running, so <code>minAvailable</code> is 4.</li><li>That lets both autoscalers drain and evict pods from underused nodes.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">5.5</span><span class="m-title">HPA and KEDA</span><span class="m-sum">HPA changes the replica count based on CPU, memory or custom metrics, such as queue depth or connections per pod.</span></summary>
-        <ul><li>The Metrics Server covers the built-in CPU and memory metrics.</li><li>For other metrics, such as CloudWatch metrics or SQS queue depth, consider event-driven autoscaling such as KEDA.</li><li>Cutting consumption frees capacity, and autoscaling then removes nodes. Do not tune compute capacity by hand; the scheduler and node autoscalers are built for it.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Load changes, and the replica count should follow it.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add the Metrics Server for CPU and memory, and KEDA for other metrics such as CloudWatch metrics or SQS queue depth.</p>
+        <ul><li>Cutting consumption frees capacity, and autoscaling then removes nodes. Do not tune compute capacity by hand; the scheduler and node autoscalers are built for it.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -195,34 +243,99 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">6.1</span><span class="m-title">Karpenter and Cluster Autoscaler</span><span class="m-sum">Both add and remove nodes as pods come and go. Karpenter manages nodes in a different way, which can cut cost and use the cluster better.</span></summary>
-        <ul><li>As clusters and workloads grow, setting up node groups in advance gets harder. Set a baseline and keep adjusting it.</li><li>Cluster Autoscaler keeps each Auto Scaling group within its minimum and maximum, and only changes the desired count. It cannot go below the minimum.</li><li>Set desired to the nodes you need in business hours, and minimum to the nodes you need off hours.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Nodes you provision but do not use are pure cost.</p>
+        <p class="m-how"><strong>How you get it:</strong> With Cluster Autoscaler, set the Auto Scaling group desired count to what you need in business hours, and the minimum to what you need off hours.</p>
+        <ul><li>As clusters and workloads grow, setting up node groups in advance gets harder. Set a baseline and keep adjusting it.</li><li>Cluster Autoscaler keeps each Auto Scaling group within its minimum and maximum, and only changes the desired count. It cannot go below the minimum.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">6.2</span><span class="m-title">The priority expander</span><span class="m-sum">Cluster Autoscaler scales node groups that an admin creates ahead of time, each with instances of roughly the same CPU and memory. It saves nothing if workloads do not scale.</span></summary>
-        <ul><li>You can have several node groups, with different sizes and capacity types.</li><li>The priority expander scales the cheaper groups first. In the guide&#x27;s <code>ConfigMap</code>, a reserved group gets priority 50 and an on-demand group 10.</li><li>The same trick can put Graviton or Spot first.</li><li>Node groups give sensible defaults, such as spreading across AZs, but it is better to let apps state their own needs.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Node groups cost different amounts, and the autoscaler should grow the cheaper ones first.</p>
+        <p class="m-how"><strong>How you get it:</strong> Give Cluster Autoscaler a priority expander ConfigMap. Here the reserved group (50) wins over the on-demand group (10).</p>
+        <pre><code>apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cluster-autoscaler-priority-expander
+  namespace: kube-system
+data:
+  priorities: |-
+    10:
+      - .*ondemand.*
+    50:
+      - .*reserved.*</code></pre>
+        <ul><li>You can have several node groups, with different sizes and capacity types.</li><li>The same trick can put Graviton or Spot first.</li><li>Node groups give sensible defaults, such as spreading across AZs, but it is better to let apps state their own needs.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">6.3</span><span class="m-title">The descheduler</span><span class="m-sum">Cluster Autoscaler does not look at pod placement after scheduling. If you use it, also look at the Kubernetes descheduler.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Cluster Autoscaler does not look at pod placement again, so partly used nodes can stay.</p>
+        <p class="m-how"><strong>How you get it:</strong> If you use Cluster Autoscaler, add the Kubernetes descheduler to the cluster.</p>
         <ul><li>10 nodes at 60% use leave 40% of capacity unused. A 60% threshold in Cluster Autoscaler would only try to remove one node once use fell below it.</li><li>The descheduler looks at capacity and use after scheduling, and tries to keep total capacity above a threshold.</li><li>It can also evict pods because of node taints or new nodes. The default scheduler then places the evicted pods.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">6.4</span><span class="m-title">Karpenter consolidation</span><span class="m-sum">Karpenter has no node groups. Provisioners and node templates set broadly which EC2 instances it may create.</span></summary>
-        <ul><li>Bin packing fits more work onto fewer, right-sized instances. It cuts cost, but new work may start slower, mostly in big scale-ups.</li><li>Set <code>consolidation</code> to <code>enabled: true</code> in the provisioner. Karpenter then keeps bin packing and can pick cheaper nodes.</li><li>When the guide was written, Karpenter did not swap a running Spot instance for a cheaper Spot instance.</li><li>For work that cannot be stopped, such as long batch jobs without checkpoints, annotate pods with <code>karpenter.sh/do-not-evict: "true"</code>. Karpenter then does not remove their node by choice.</li><li>If such a pod lands on a draining node, the other pods are evicted but the node waits for it. Either way the node is cordoned.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Work spread over more nodes than it needs leaves capacity you pay for.</p>
+        <p class="m-how"><strong>How you get it:</strong> Turn on consolidation in the Karpenter provisioner. Karpenter then keeps bin packing and can pick cheaper nodes.</p>
+        <pre><code>apiVersion: karpenter.sh/v1
+kind: Provisioner
+metadata:
+  name: enable-binpacking
+spec:
+  consolidation:
+    enabled: true</code></pre>
+        <ul><li>Bin packing fits more work onto fewer, right-sized instances. It cuts cost, but new work may start slower, mostly in big scale-ups.</li><li>When the guide was written, Karpenter did not swap a running Spot instance for a cheaper Spot instance.</li></ul>
       </details></li>
       <li><details class="method">
-        <summary><span class="m-num">6.5</span><span class="m-title">Cluster Autoscaler scale-down settings</span><span class="m-sum">Node use is requested resources divided by capacity. <code>scale-down-utilization-threshold</code> defaults to 50%.</span></summary>
-        <ul><li><code>scale-down-unneeded-time</code> sets how long a node must be unneeded before it can go. The default is 10 minutes.</li><li>kube-scheduler moves the pods of a removed node to other nodes.</li><li>Test new values first, so the cluster does not scale down too early.</li><li>Protect pods that are costly to evict with the annotation <code>cluster-autoscaler.kubernetes.io/safe-to-evict=false</code>.</li></ul>
+        <summary><span class="m-num">6.5</span><span class="m-title">Keep work that cannot be stopped</span><span class="m-sum">Long batch jobs without checkpoints should not lose their node to consolidation.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Consolidation removes nodes, and some work cannot be stopped halfway.</p>
+        <p class="m-how"><strong>How you get it:</strong> Annotate those pods with <code>karpenter.sh/do-not-evict</code>. Karpenter then does not remove their node by choice.</p>
+        <pre><code>apiVersion: v1
+kind: Pod
+metadata:
+  name: label-demo
+  labels:
+    environment: production
+  annotations:
+    "karpenter.sh/do-not-evict": "true"
+spec:
+  ...</code></pre>
+        <ul><li>If such a pod lands on a draining node, the other pods are evicted but the node waits for it. Either way the node is cordoned.</li></ul>
       </details></li>
       <li><details class="method">
-        <summary><span class="m-num">6.6</span><span class="m-title">Tag the nodes</span><span class="m-sum">AWS tags track cost in detail, but they do not map to Kubernetes labels. Start with Kubernetes labels and tools like Kubecost for cost by pod and namespace.</span></summary>
-        <ul><li>Nodes need tags for billing data to show in Cost Explorer.</li><li>Managed node groups with Cluster Autoscaler: tag through the launch template.</li><li>Self-managed node groups: tag through the EC2 Auto Scaling group.</li><li>Karpenter nodes: tag with <code>spec.tags</code> in the node template.</li></ul>
+        <summary><span class="m-num">6.6</span><span class="m-title">Cluster Autoscaler scale-down settings</span><span class="m-sum">Node use is requested resources divided by capacity. <code>scale-down-utilization-threshold</code> defaults to 50%.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Underused nodes are capacity you pay for, so Cluster Autoscaler should remove them.</p>
+        <p class="m-how"><strong>How you get it:</strong> Tune <code>scale-down-utilization-threshold</code> and <code>scale-down-unneeded-time</code>, and test new values first.</p>
+        <ul><li><code>scale-down-unneeded-time</code> sets how long a node must be unneeded before it can go. The default is 10 minutes.</li><li>kube-scheduler moves the pods of a removed node to other nodes.</li></ul>
       </details></li>
       <li><details class="method">
-        <summary><span class="m-num">6.7</span><span class="m-title">Shared clusters</span><span class="m-sum">On a shared cluster you may not see other teams&#x27; workloads. Requests stop some noisy neighbours, such as CPU sharing, but not all, such as disk I/O exhaustion.</span></summary>
-        <ul><li>Isolate heavy users of shared resources with taints and tolerations. CPU pinning gives a container its own CPUs.</li><li>Node-level isolation costs more, but you may run BestEffort jobs there, or save with Reserved Instances, Graviton or Spot.</li><li>Shared clusters can also hit IP exhaustion, Kubernetes service limits or API scaling limits. The scalability guide covers these.</li><li>Resource Quotas cap what a namespace uses, and Karpenter provisioners can cap resources such as CPU and GPU. Review both often, so they do not block scaling.</li></ul>
+        <summary><span class="m-num">6.7</span><span class="m-title">Protect pods that are costly to evict</span><span class="m-sum">Cluster Autoscaler can leave a node alone when its pods are expensive to evict.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Scale-down evicts the pods on a node, and some pods are expensive to evict.</p>
+        <p class="m-how"><strong>How you get it:</strong> Annotate those pods with <code>cluster-autoscaler.kubernetes.io/safe-to-evict</code> set to false.</p>
+        <pre><code>apiVersion: v1
+kind: Pod
+metadata:
+  name: label-demo
+  labels:
+    environment: production
+  annotations:
+    "cluster-autoscaler.kubernetes.io/safe-to-evict": "false"
+spec:
+  ...</code></pre>
       </details></li>
       <li><details class="method">
-        <summary><span class="m-num">6.8</span><span class="m-title">Scale down on a schedule</span><span class="m-sum">Test and non-production clusters can scale to zero on weekends and off hours.</span></summary>
+        <summary><span class="m-num">6.8</span><span class="m-title">Tag the nodes</span><span class="m-sum">AWS tags track cost in detail, but they do not map to Kubernetes labels. Start with Kubernetes labels and tools like Kubecost for cost by pod and namespace.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> AWS tags and Kubernetes labels do not map to each other, so node cost needs its own tags.</p>
+        <p class="m-how"><strong>How you get it:</strong> Start with Kubernetes labels and a tool like Kubecost, and tag the nodes so billing data shows in Cost Explorer.</p>
+        <ul><li>Managed node groups with Cluster Autoscaler: tag through the launch template.</li><li>Self-managed node groups: tag through the EC2 Auto Scaling group.</li><li>Karpenter nodes: tag with <code>spec.tags</code> in the node template.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">6.9</span><span class="m-title">Shared clusters</span><span class="m-sum">On a shared cluster you may not see other teams&#x27; workloads. Requests stop some noisy neighbours, such as CPU sharing, but not all, such as disk I/O exhaustion.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Teams on one cluster share nodes, and a heavy user can hurt the others.</p>
+        <p class="m-how"><strong>How you get it:</strong> Isolate heavy users with taints and tolerations, and cap use with Resource Quotas and Karpenter provisioner limits.</p>
+        <ul><li>Node-level isolation costs more, but you may run BestEffort jobs there, or save with Reserved Instances, Graviton or Spot.</li><li>Shared clusters can also hit IP exhaustion, Kubernetes service limits or API scaling limits. The scalability guide covers these.</li><li>Resource Quotas cap what a namespace uses, and Karpenter provisioners can cap resources such as CPU and GPU. Review both often, so they do not block scaling.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">6.10</span><span class="m-title">Scale down on a schedule</span><span class="m-sum">Test and non-production clusters can scale to zero on weekends and off hours.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Test and non-production clusters cost money even when nobody uses them.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add cluster-turndown to the cluster, or use Karpenter, to scale to zero on a schedule.</p>
         <ul><li>cluster-turndown, from Kubecost, scales replicas to zero on a cron schedule.</li><li>Karpenter can do it too, as an AWS blog shows.</li></ul>
       </details></li>
     </ul>
@@ -237,31 +350,70 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">7.1</span><span class="m-title">Mix capacity types</span><span class="m-sum">The guide groups capacity into Spot, Savings Plans, On-Demand and Fargate. Each trades management work, availability and commitment differently.</span></summary>
-        <ul><li>No environment should rely on one type. Mix them in one cluster to fit each workload.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Each way of paying for compute trades management work, availability and commitment differently.</p>
+        <p class="m-how"><strong>How you get it:</strong> Mix capacity types in one cluster to fit each workload. No environment should rely on one type.</p>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">7.2</span><span class="m-title">Spot</span><span class="m-sum">Spot uses spare EC2 capacity in an AZ, at discounts of up to 90%. AWS can take instances back with a 2 minute notice.</span></summary>
-        <ul><li>Capacity is not always there. Apps with a long startup or shutdown may not suit Spot.</li><li>Use many instance types, and handle interruptions so nodes shut down safely.</li><li>Karpenter nodes and managed node groups handle interruption notices on their own. Self-managed nodes need the node termination handler.</li><li>Balance Spot and On-Demand with weighted provisioners in Karpenter, or mixed node groups with Cluster Autoscaler.</li><li>With both values in <code>karpenter.sh/capacity-type</code> and no choice in the pod, Karpenter picks Spot first, with the price-capacity-optimized strategy.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Spot is the cheapest capacity, but AWS can take it back.</p>
+        <p class="m-how"><strong>How you get it:</strong> Allow both capacity types in the Karpenter provisioner. When the pod does not choose, Karpenter picks Spot first.</p>
+        <pre><code>apiVersion: karpenter.sh/v1
+kind: Provisioner
+metadata:
+  name: spot-prioritized
+spec:
+  requirements:
+    - key: "karpenter.sh/capacity-type"
+      operator: In
+      values: ["spot", "on-demand"]</code></pre>
+        <ul><li>Capacity is not always there. Apps with a long startup or shutdown may not suit Spot.</li><li>Use many instance types, and handle interruptions so nodes shut down safely.</li><li>Karpenter nodes and managed node groups handle interruption notices on their own. Self-managed nodes need the node termination handler.</li><li>Balance Spot and On-Demand with weighted provisioners in Karpenter, or mixed node groups with Cluster Autoscaler.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">7.3</span><span class="m-title">Savings Plans, Reserved Instances and EDP</span><span class="m-sum">Savings Plans give lower prices for a 1 or 3 year compute commitment. They cover EC2 instances in EKS, and also Lambda and Fargate.</span></summary>
-        <ul><li>Compute Savings Plans cut EC2 cost by up to 66%, with no commitment to instance type, family or region.</li><li>EC2 Instance Savings Plans save up to 72% for one region and family. Any AZ, generation (such as c5 or c6) and size within it counts.</li><li>Reserved Instances also save up to 72% over On-Demand, and add a capacity guarantee in an AZ or region, for 1 or 3 years.</li><li>Discounts apply on their own. An Enterprise Agreement can add discounts through the AWS Enterprise Discount Program (EDP); ask your AWS sales rep.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Steady compute use costs less when you commit to it ahead of time.</p>
+        <p class="m-how"><strong>How you get it:</strong> Cover steady use with Savings Plans or Reserved Instances. The discounts apply on their own.</p>
+        <ul><li>Compute Savings Plans cut EC2 cost by up to 66%, with no commitment to instance type, family or region.</li><li>EC2 Instance Savings Plans save up to 72% for one region and family. Any AZ, generation (such as c5 or c6) and size within it counts.</li><li>Reserved Instances also save up to 72% over On-Demand, and add a capacity guarantee in an AZ or region, for 1 or 3 years.</li><li>An Enterprise Agreement can add discounts through the AWS Enterprise Discount Program (EDP). Ask your AWS sales rep.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">7.4</span><span class="m-title">On-Demand</span><span class="m-sum">On-Demand has no interruptions and no long commitment. To cut cost, use less of it.</span></summary>
-        <ul><li>Work out the cluster&#x27;s minimum and maximum capacity. Cover the minimum with a Savings Plan, use Spot where availability is not at risk, and On-Demand for the rest.</li><li>Remove underused nodes with <code>scale-down-utilization-threshold</code> in Cluster Autoscaler, or turn on consolidation in Karpenter.</li><li><code>ec2-instance-selector</code> lists instance types per region that work with EKS. The guide&#x27;s example asks for 2 vCPUs, 4 GB of memory and x86_64 in us-east-1.</li><li>cluster-turndown can scale non-production clusters down at night and on weekends.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> To cut cost in a cluster, you need to run less of it on On-Demand.</p>
+        <p class="m-how"><strong>How you get it:</strong> Cover the minimum capacity with a Savings Plan, use Spot where availability is not at risk, and On-Demand for the rest.</p>
+        <ul><li>Remove underused nodes with <code>scale-down-utilization-threshold</code> in Cluster Autoscaler, or turn on consolidation in Karpenter.</li><li><code>ec2-instance-selector</code> lists instance types per region that work with EKS. The guide&#x27;s example asks for 2 vCPUs, 4 GB of memory and x86_64 in us-east-1.</li><li>cluster-turndown can scale non-production clusters down at night and on weekends.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">7.5</span><span class="m-title">Fargate</span><span class="m-sum">Fargate is fully managed and runs one pod per node, sized to the pod&#x27;s CPU and memory.</span></summary>
-        <ul><li>Sizes go from .25 vCPU with 0.5 GB to 16 vCPU with 120 GB. The size combinations are limited: a pod needing 1 vCPU and 0.5 GB gets 1 vCPU and 2 GB.</li><li>Every pod is its own node, so the kubelet, log agents and DaemonSets repeat. DaemonSets are not supported and must become sidecars.</li><li>There is no bin packing or CPU over-provisioning. CPU and memory may cost more than on EC2, though you skip instance management.</li><li>Fargate pods can use a Compute Savings Plan.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Fargate removes instance management, but its sizing rules change what you pay.</p>
+        <p class="m-how"><strong>How you get it:</strong> Check how each pod fits the Fargate sizes, and weigh the saved instance management against CPU and memory that may cost more.</p>
+        <ul><li>Sizes go from .25 vCPU with 0.5 GB to 16 vCPU with 120 GB. The size combinations are limited: a pod needing 1 vCPU and 0.5 GB gets 1 vCPU and 2 GB.</li><li>Every pod is its own node, so the kubelet, log agents and DaemonSets repeat. DaemonSets are not supported and must become sidecars.</li><li>Fargate pods can use a Compute Savings Plan.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">7.6</span><span class="m-title">Graviton and mixed architectures</span><span class="m-sum">Graviton is up to 20% cheaper and 60% more energy efficient than x86. Containers must be built for arm.</span></summary>
-        <ul><li>EKS clusters can mix amd64 and arm64. With multi-arch images, allow both in a Karpenter provisioner through <code>kubernetes.io/arch</code>.</li><li>For steady performance, keep each workload on one architecture, and use the other only when capacity runs out.</li><li>With Cluster Autoscaler, create a Graviton node group and add tolerations to the workloads.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Graviton is cheaper than x86, but only for containers built for arm.</p>
+        <p class="m-how"><strong>How you get it:</strong> Allow both architectures in the Karpenter provisioner, for multi-arch images.</p>
+        <pre><code>apiVersion: karpenter.sh/v1
+kind: Provisioner
+metadata:
+  name: default
+spec:
+  requirements:
+  - key: "kubernetes.io/arch"
+    operator: In
+    values: ["arm64", "amd64"]</code></pre>
+        <ul><li>For steady performance, keep each workload on one architecture, and use the other only when capacity runs out.</li><li>With Cluster Autoscaler, create a Graviton node group and add tolerations to the workloads.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">7.7</span><span class="m-title">GPUs and FPGAs</span><span class="m-sum">Accelerators can speed up a workload a lot, but the workload must be tuned for them.</span></summary>
-        <ul><li>Many ML and AI workloads use GPUs, requested through resource limits such as <code>nvidia.com/gpu: "1"</code>.</li><li>Some GPUs can be shared. The guide points to the virtual GPU device plugin, NVIDIA time-slicing and Multi-Instance GPU (MIG).</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Accelerators can speed up ML and AI work a lot, but only when the workload is tuned for them.</p>
+        <p class="m-how"><strong>How you get it:</strong> Request the GPU in the container resource limits.</p>
+        <pre><code>spec:
+  template:
+    spec:
+    - containers:
+      ...
+      resources:
+          limits:
+            nvidia.com/gpu: "1"</code></pre>
+        <ul><li>Some GPUs can be shared. The guide points to the virtual GPU device plugin, NVIDIA time-slicing and Multi-Instance GPU (MIG).</li></ul>
       </details></li>
     </ul>
   </section>
@@ -275,23 +427,70 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">8.1</span><span class="m-title">Why traffic crosses AZs</span><span class="m-sum">High availability means spreading workloads across AZs. With VPCs, ELBs and registries added, data transfer and processing add cost.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Spreading across AZs for availability means traffic crosses AZs, and that costs money.</p>
+        <p class="m-how"><strong>How you get it:</strong> Know that kube-proxy spreads Service traffic across all pods, whatever their AZ, and measure your cross-AZ bytes.</p>
         <ul><li>Topology labels such as <code>topology.kubernetes.io/zone</code> graduated in Kubernetes 1.17, and later enabled topology-aware routing.</li><li>A Service gets EndpointSlices that list pod addresses, their nodes and topology. With the VPC CNI, kube-proxy runs on every node. It routes traffic based on those EndpointSlices.</li><li>On EKS, kube-proxy mostly uses iptables NAT rules (or nftables or IPVS) and spreads traffic across all pods, whatever their AZ.</li><li>In large deployments that can add latency and inter-AZ charges. An AWS blog shows how to measure cross-AZ pod bytes.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">8.2</span><span class="m-title">Topology aware routing</span><span class="m-sum">Formerly Topology Aware Hints. Turn it on with the Service annotation <code>service.kubernetes.io/topology-mode: Auto</code>.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> By default, Service traffic goes to pods in any AZ, which adds cross-AZ cost.</p>
+        <p class="m-how"><strong>How you get it:</strong> Annotate the Service with the topology mode Auto.</p>
+        <pre><code>apiVersion: v1
+kind: Service
+metadata:
+  name: orders-service
+  namespace: ecommerce
+  annotations:
+    service.kubernetes.io/topology-mode: Auto
+spec:
+  selector:
+    app: orders
+  type: ClusterIP
+  ...</code></pre>
         <ul><li>The EndpointSlice controller shares endpoints out by zone and sets a hint for the zone each one should serve. kube-proxy routes by the hints.</li><li>It may hint another zone, to keep traffic even.</li><li>The guide says it is still beta. It works best with evenly spread workloads, and may skip hints when zones are unbalanced or capacity shifts, as with Spot.</li><li>Use it with pod topology spread constraints.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">8.3</span><span class="m-title">Traffic distribution</span><span class="m-sum">Added in Kubernetes 1.30 and GA in 1.33. It is simpler and more predictable than topology aware routing.</span></summary>
-        <ul><li><code>trafficDistribution: PreferClose</code> sends traffic to endpoints in the same zone first, and falls back to any endpoint.</li><li>In 1.35, <code>PreferClose</code> was deprecated and renamed <code>PreferSameZone</code>. The old name still works as an alias.</li><li>One zone&#x27;s endpoints can get overloaded. A single HPA across AZs then adds pods everywhere, and Karpenter may add nodes in the quiet AZs.</li><li>Fix it with a deployment and HPA per zone, and with topology spread constraints.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Topology aware routing tries to keep load even, and that made its behavior hard to predict.</p>
+        <p class="m-how"><strong>How you get it:</strong> Set <code>trafficDistribution</code> on the Service. <code>PreferClose</code> sends traffic to same-zone endpoints first.</p>
+        <pre><code>apiVersion: v1
+kind: Service
+metadata:
+  name: orders-service
+  namespace: ecommerce
+spec:
+  trafficDistribution: PreferClose
+  ...</code></pre>
+        <ul><li>In 1.35, <code>PreferClose</code> was deprecated and renamed <code>PreferSameZone</code>. The old name still works as an alias.</li><li>One zone&#x27;s endpoints can get overloaded. A single HPA across AZs then adds pods everywhere, and Karpenter may add nodes in the quiet AZs.</li><li>Fix it with a deployment and HPA per zone, and with topology spread constraints.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">8.4</span><span class="m-title">PreferSameNode</span><span class="m-sum">Alpha in 1.33 and GA in 1.35. kube-proxy prefers endpoints on the client&#x27;s own node, then the same zone, then any healthy endpoint.</span></summary>
-        <ul><li>It suits DaemonSet-style services (node-local DNS, log collectors, local caches), very low-latency work, and chatty node-local traffic.</li><li>There is no cross-AZ cost while local or same-zone endpoints exist. Unlike <code>internalTrafficPolicy: Local</code>, it never drops traffic.</li><li>It needs server pods on most or all nodes, can overload busy nodes, and is a preference, not a guarantee. Rolling updates cause short fallbacks.</li><li><code>internalTrafficPolicy: Local</code> and <code>externalTrafficPolicy: Local</code> take precedence, and drop traffic when no local endpoint exists. kube-proxy must be 1.35 or later.</li><li><code>PreferSameZone</code> fits standard multi-AZ deployments. <code>PreferSameNode</code> fits DaemonSets, local caches and high-replica services.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> For DaemonSet-style and very low-latency services, even a hop to another node in the zone is too far.</p>
+        <p class="m-how"><strong>How you get it:</strong> Set <code>trafficDistribution</code> to <code>PreferSameNode</code> on the Service.</p>
+        <pre><code>apiVersion: v1
+kind: Service
+metadata:
+  name: local-cache
+  namespace: platform
+spec:
+  trafficDistribution: PreferSameNode
+  ...</code></pre>
+        <ul><li>It suits DaemonSet-style services (node-local DNS, log collectors, local caches), very low-latency work, and chatty node-local traffic.</li><li>There is no cross-AZ cost while local or same-zone endpoints exist. Unlike <code>internalTrafficPolicy: Local</code>, it never drops traffic.</li><li>It needs server pods on most or all nodes, can overload busy nodes, and is a preference, not a guarantee. Rolling updates cause short fallbacks.</li><li><code>internalTrafficPolicy: Local</code> and <code>externalTrafficPolicy: Local</code> take precedence, and drop traffic when no local endpoint exists. kube-proxy must be 1.35 or later.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">8.5</span><span class="m-title">Keep nodes in one AZ</span><span class="m-sum">The guide strongly recommends several AZs. If you accept less reliability for lower network cost, you can keep nodes in one AZ.</span></summary>
-        <ul><li>Cluster Autoscaler: a node group whose subnets are all in one AZ.</li><li>Karpenter: a <code>topology.kubernetes.io/zone</code> requirement, such as us-west-2a.</li><li>With nodes in many AZs, use <code>nodeSelector</code> or <code>nodeAffinity</code> on that label to schedule pods into one AZ.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Nodes in one AZ have no cross-AZ traffic, at the cost of reliability.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add a zone requirement to the Karpenter provisioner. This one keeps nodes in us-west-2a.</p>
+        <pre><code>apiVersion: karpenter.sh/v1
+kind: Provisioner
+metadata:
+  name: single-az
+spec:
+  requirements:
+  - key: "topology.kubernetes.io/zone"
+    operator: In
+    values: ["us-west-2a"]</code></pre>
+        <ul><li>Cluster Autoscaler: a node group whose subnets are all in one AZ.</li><li>With nodes in many AZs, use <code>nodeSelector</code> or <code>nodeAffinity</code> on that label to schedule pods into one AZ.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -305,22 +504,74 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">9.1</span><span class="m-title">Why keep traffic on the node</span><span class="m-sum">Besides cost, apps that talk often may need low latency. For example, Microservice A on Node 1 should always call Microservice B on Node 1.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Microservices that talk often need low latency, and a call to another node adds to it.</p>
+        <p class="m-how"><strong>How you get it:</strong> Keep chatty pods on the same node when latency matters, not only in the same AZ.</p>
         <ul><li>Calling a replica on another node hurts performance, more so if that node is in another AZ.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">9.2</span><span class="m-title">The internal traffic policy</span><span class="m-sum">By default, Service traffic goes to any endpoint at random. With <code>internalTrafficPolicy: Local</code>, it only goes to endpoints on the node it came from.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Service traffic goes to any endpoint at random, even one on another node in another AZ.</p>
+        <p class="m-how"><strong>How you get it:</strong> Set <code>internalTrafficPolicy</code> to <code>Local</code> on the Service.</p>
+        <pre><code>apiVersion: v1
+kind: Service
+metadata:
+  name: orders-service
+  namespace: ecommerce
+spec:
+  selector:
+    app: orders
+  type: ClusterIP
+  ...
+  internalTrafficPolicy: Local</code></pre>
         <ul><li>That lowers both network cost and latency for the workload.</li><li>It cannot be combined with topology aware routing.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">9.3</span><span class="m-title">When traffic is dropped</span><span class="m-sum">With no endpoint on the same node, the traffic is dropped.</span></summary>
-        <ul><li>In the guide&#x27;s example, A has 2 replicas on Nodes 1 and 2, and all 3 replicas of B are on Node 3. They cannot talk.</li><li>With 2 of B&#x27;s replicas on Nodes 1 and 2 they can, but the third has no peer. That may be fine if it serves outside traffic.</li><li>Run enough replicas, spread pods evenly, and put talking pods together with pod affinity.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> With the Local policy, a call that has no endpoint on its own node is dropped.</p>
+        <p class="m-how"><strong>How you get it:</strong> Run enough replicas, spread pods evenly, and put talking pods together with pod affinity.</p>
+        <ul><li>In the guide&#x27;s example, A has 2 replicas on Nodes 1 and 2, and all 3 replicas of B are on Node 3. They cannot talk.</li><li>With 2 of B&#x27;s replicas on Nodes 1 and 2 they can, but the third has no peer. That may be fine if it serves outside traffic.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">9.4</span><span class="m-title">With topology spread constraints</span><span class="m-sum">Spread constraints help get the right number of replicas onto different nodes.</span></summary>
-        <ul><li>The guide&#x27;s example spreads 6 replicas across zones with <code>maxSkew: 1</code> and <code>whenUnsatisfiable: ScheduleAnyway</code>.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> The Local policy only works when the right replicas sit on the right nodes.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add <code>topologySpreadConstraints</code> to the Deployment. This one spreads 6 replicas across zones.</p>
+        <pre><code>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: express-test
+spec:
+  replicas: 6
+  ...
+  template:
+    ...
+    spec:
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: "topology.kubernetes.io/zone"
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app: express-test</code></pre>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">9.5</span><span class="m-title">With pod affinity</span><span class="m-sum">Pod affinity asks the scheduler to place pods that talk a lot together.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Under the Local policy, pods that talk a lot have to share a node.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add a required <code>podAffinity</code> rule on <code>kubernetes.io/hostname</code> to the Deployment.</p>
+        <pre><code>spec:
+  ...
+  template:
+    ...
+    spec:
+      affinity:
+        podAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchExpressions:
+              - key: app
+                operator: In
+                values:
+                - orders
+            topologyKey: "kubernetes.io/hostname"</code></pre>
         <ul><li>Strict rules (<code>requiredDuringSchedulingIgnoredDuringExecution</code>) on <code>kubernetes.io/hostname</code> give better co-location.</li></ul>
       </details></li>
     </ul>
@@ -335,23 +586,33 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">10.1</span><span class="m-title">Load balancer modes</span><span class="m-sum">The AWS Load Balancer Controller creates ALBs and NLBs, in instance mode or ip mode.</span></summary>
-        <ul><li>Instance mode opens a NodePort on every node and spreads traffic evenly across the nodes.</li><li>If the pod is on another node in another AZ, kube-proxy adds a cross-AZ hop and a charge. With even spread, that is likely.</li><li>Ip mode sends traffic straight to the pod, with no data transfer charges.</li><li>The guide recommends ip mode, with the load balancer in all the subnets of the VPC.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> In instance mode, traffic from the load balancer can take an extra hop across AZs.</p>
+        <p class="m-how"><strong>How you get it:</strong> Use ip mode, with the load balancer in all the subnets of the VPC.</p>
+        <ul><li>Instance mode opens a NodePort on every node and spreads traffic evenly across the nodes.</li><li>If the pod is on another node in another AZ, kube-proxy adds a cross-AZ hop and a charge. With even spread, that is likely.</li><li>Ip mode sends traffic straight to the pod, with no data transfer charges.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">10.2</span><span class="m-title">Images from ECR</span><span class="m-sum">Data into an ECR private registry is free, and so is transfer in the same region. Transfer to the internet or across regions is charged on both sides.</span></summary>
-        <ul><li>Copy images into your workloads&#x27; region with ECR replication. You pay once, and pulls in that region are free.</li><li>Pull through interface VPC endpoints. Going through NAT and internet gateways to ECR&#x27;s public endpoint costs more.</li><li>For very large images, build custom AMIs with the images already cached, to cut pull time and transfer.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Image pulls across regions or out to the internet are charged.</p>
+        <p class="m-how"><strong>How you get it:</strong> Copy images into your workloads&#x27; region with ECR replication, and pull them through interface VPC endpoints.</p>
+        <ul><li>You then pay for replication once, and pulls in that region are free.</li><li>Going through NAT and internet gateways to ECR&#x27;s public endpoint costs more.</li><li>For very large images, build custom AMIs with the images already cached, to cut pull time and transfer.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">10.3</span><span class="m-title">NAT gateways</span><span class="m-sum">A NAT gateway lets resources with private IPs share one public IP to reach the internet.</span></summary>
-        <ul><li>Put a NAT gateway in each AZ, so internet traffic stays in its own AZ and avoids inter-AZ transfer.</li><li>You then pay for the extra NAT gateways.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> With one NAT gateway, traffic from the other AZs crosses AZs to reach it.</p>
+        <p class="m-how"><strong>How you get it:</strong> Put a NAT gateway in each AZ.</p>
+        <ul><li>Internet traffic then stays in its own AZ.</li><li>You then pay for the extra NAT gateways.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">10.4</span><span class="m-title">VPC endpoints</span><span class="m-sum">VPC endpoints reach AWS services without the internet. The traffic stays on the AWS network.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Traffic to AWS services through NAT and the internet costs more than it needs to.</p>
+        <p class="m-how"><strong>How you get it:</strong> Reach AWS services through VPC endpoints.</p>
         <ul><li>Gateway endpoints exist only for S3 and DynamoDB. They have no hourly or transfer charge, but do not work over VPC peering, VPN or Direct Connect.</li><li>Interface endpoints work for many services. They have an hourly charge plus a data processing charge, but inter-AZ transfer is not charged.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">10.5</span><span class="m-title">Between VPCs</span><span class="m-sum">Linking VPCs in one region through internet gateways, with NAT gateways or instances, costs data processing and transfer, and more across AZs.</span></summary>
-        <ul><li>VPC peering is the recommended way: no transfer charge within one AZ, and a charge across AZs.</li><li>Peering is not transitive, so it suits 1:1 links.</li><li>For 3 or more VPCs that need transitive links, use a Transit Gateway. It is billed by the hour and for data sent to it, with no destination cost for inter-AZ traffic through it.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Linking VPCs through internet gateways costs data processing and transfer.</p>
+        <p class="m-how"><strong>How you get it:</strong> Use VPC peering for 1:1 links, and a Transit Gateway for 3 or more VPCs that need transitive links.</p>
+        <ul><li>Peering has no transfer charge within one AZ, and a charge across AZs.</li><li>Peering is not transitive, so it suits 1:1 links.</li><li>Transit Gateway is billed by the hour and for data sent to it, with no destination cost for inter-AZ traffic through it.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -365,23 +626,42 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">11.1</span><span class="m-title">Weigh the mesh first</span><span class="m-sum">A mesh has strong network features that can cut cost. Think about the complexity and operational work it adds before you adopt one.</span></summary>
-        <ul><li>The rest of this branch uses Istio as the example.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> A mesh can cut network cost, but it adds complexity and work to run.</p>
+        <p class="m-how"><strong>How you get it:</strong> Weigh that work before you adopt one. The rest of this branch uses Istio as the example.</p>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">11.2</span><span class="m-title">Istio locality weighted distribution</span><span class="m-sum">Destination Rules apply policy after routing. Locality weights set what percent of traffic goes where, by where it comes from.</span></summary>
-        <ul><li>The source can be an external load balancer or a pod in the cluster.</li><li>With all endpoints up, weighted round robin picks the locality. If some fail, the weights adjust on their own.</li><li>Understand your traffic first, with tracing such as X-Ray or Jaeger.</li><li>On the Service behind the Ingress Gateway, it cuts cross-zone egress compared with even or random spread.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Even or random spread across zones sends traffic across AZs when it could stay local.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add an Istio DestinationRule with locality weights. Here 70% of the traffic from eu-west-1a stays in eu-west-1a.</p>
+        <pre><code>apiVersion: networking.istio.io/v1beta1
+kind: DestinationRule
+metadata:
+  name: express-test-dr
+spec:
+  host: express-test.default.svc.cluster.local
+  trafficPolicy:
+    loadBalancer:
+      localityLbSetting:
+        distribute:
+        - from: eu-west-1/eu-west-1a/
+          to:
+            "eu-west-1/eu-west-1a/_": 70
+            "eu-west-1/eu-west-1b/_": 20
+            "eu-west-1/eu-west-1c/_": 10
+        ...</code></pre>
+        <ul><li>With all endpoints up, weighted round robin picks the locality. If some fail, the weights adjust on their own.</li><li>Understand your traffic first, with tracing such as X-Ray or Jaeger.</li><li>The smallest weight is 1%, to keep failover zones and regions.</li></ul>
       </details></li>
       <li><details class="method">
-        <summary><span class="m-num">11.3</span><span class="m-title">The example weights</span><span class="m-sum">The guide&#x27;s rule for 3 AZs in <code>eu-west-1</code> keeps 70% of each zone&#x27;s traffic in that zone.</span></summary>
-        <ul><li>The rest goes 20% and 10% to the other zones.</li><li>The smallest weight is 1%, to keep failover zones and regions.</li><li>A diagram shows 60% of traffic from eu-west-1a staying there and 40% going to eu-west-1b.</li></ul>
-      </details></li>
-      <li><details class="method">
-        <summary><span class="m-num">11.4</span><span class="m-title">Istio plus the internal traffic policy</span><span class="m-sum">Combine Destination Rules for outside traffic with <code>internalTrafficPolicy: Local</code> for traffic between pods.</span></summary>
+        <summary><span class="m-num">11.3</span><span class="m-title">Istio plus the internal traffic policy</span><span class="m-sum">Combine Destination Rules for outside traffic with <code>internalTrafficPolicy: Local</code> for traffic between pods.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Network cost comes from both incoming traffic and traffic between pods.</p>
+        <p class="m-how"><strong>How you get it:</strong> Combine Destination Rules for incoming traffic with <code>internalTrafficPolicy: Local</code> for calls between pods.</p>
         <ul><li>How depends on each microservice&#x27;s role, the traffic between them, and how they are spread across the cluster.</li><li>In the guide&#x27;s example, the Destination Rule sends 80% of incoming traffic to APP A&#x27;s pods in AZ 1 and 20% to AZ 2.</li><li>APP A&#x27;s nested call to APP C works from Node 1, which has a local APP C. From Node 3, which has no APP C replica, it fails.</li></ul>
       </details></li>
       <li><details class="method">
-        <summary><span class="m-num">11.5</span><span class="m-title">Check it in the proxy</span><span class="m-sum">Istio can show the upstream clusters and endpoints a proxy knows about.</span></summary>
-        <ul><li><code>curl localhost:15000/clusters</code> in the <code>istio-proxy</code> container lists endpoints and stats such as <code>rq_total</code>.</li><li>With the Local policy, the <code>graphql</code> proxy sees only the <code>orders</code> replica on its node. Without it, it sees all of them with an even share, which costs more across zones.</li><li>When no <code>orders</code> replica shares the node, the call to <code>graphql</code> returns 200 but its nested call to <code>orders</code> returns 503.</li></ul>
+        <summary><span class="m-num">11.4</span><span class="m-title">Check it in the proxy</span><span class="m-sum">Istio can show the upstream clusters and endpoints a proxy knows about.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> You need to see which endpoints a proxy uses, to know if traffic stays local.</p>
+        <p class="m-how"><strong>How you get it:</strong> Ask the <code>istio-proxy</code> container which upstream clusters and endpoints it knows, and compare <code>rq_total</code>.</p>
+        <ul><li>With the Local policy, the <code>graphql</code> proxy sees only the <code>orders</code> replica on its node. Without it, it sees all of them with an even share, which costs more across zones.</li><li>When no <code>orders</code> replica shares the node, the call to <code>graphql</code> returns 200 but its nested call to <code>orders</code> returns 503.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -395,27 +675,39 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">12.1</span><span class="m-title">Ephemeral volumes</span><span class="m-sum">For scratch space, caches and read-only inputs such as config and secrets, which do not need to survive restarts.</span></summary>
-        <ul><li>Most of them, such as emptyDir, configMap, downwardAPI, secret and hostpath, sit on a local writable device (usually the root disk) or in RAM.</li><li>So pick a host volume that is cheap and fast.</li><li>Start with gp3 as the root volume. It is the newest general purpose SSD on EBS and up to 20% cheaper per GB than gp2.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Scratch space, caches and config sit on the host disk or in RAM, so the host volume sets their cost.</p>
+        <p class="m-how"><strong>How you get it:</strong> Start with gp3 as the root volume.</p>
+        <ul><li>Most of them, such as emptyDir, configMap, downwardAPI, secret and hostpath, sit on a local writable device (usually the root disk) or in RAM.</li><li>It is the newest general purpose SSD on EBS, and up to 20% cheaper per GB than gp2.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">12.2</span><span class="m-title">EC2 instance stores</span><span class="m-sum">Disks physically attached to the host. They cost nothing extra, so they are cheaper than instances with large EBS volumes.</span></summary>
-        <ul><li>You attach them only at launch. They last as long as the instance and cannot move to another one.</li><li>Partition, configure and format them in EC2 user data and mount them as a HostPath. Or use the Local Persistent Volume Static Provisioner, which offers them through PVCs and adds node affinity.</li><li>The data is still ephemeral. It goes when the instance ends.</li><li>IOPS are shared with the host, and pods get tied to one host, so check workload needs first.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Large EBS volumes cost extra, while instance store disks come with the instance.</p>
+        <p class="m-how"><strong>How you get it:</strong> Use instance stores for ephemeral data, mounted as a HostPath or offered through the Local Persistent Volume Static Provisioner.</p>
+        <ul><li>You attach them only at launch. They last as long as the instance and cannot move to another one.</li><li>The data is still ephemeral. It goes when the instance ends.</li><li>IOPS are shared with the host, and pods get tied to one host, so check workload needs first.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">12.3</span><span class="m-title">Persistent volumes</span><span class="m-sum">PVs keep data beyond a pod&#x27;s life, for example for databases. Their cost depends on the storage type and how apps use it.</span></summary>
-        <ul><li>The guide covers EBS, EFS, FSx for Lustre and FSx for NetApp ONTAP.</li><li>EBS suits random reads and writes, and long, continuous throughput. The EBS CSI driver manages EBS volumes through PVs, PVCs and storage classes.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Some apps, such as databases, need data to outlive the pod.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add the EBS CSI driver to the cluster for EBS volumes.</p>
+        <ul><li>The guide covers EBS, EFS, FSx for Lustre and FSx for NetApp ONTAP.</li><li>EBS suits random reads and writes, and long, continuous throughput.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">12.4</span><span class="m-title">Choose gp3</span><span class="m-sum">Use gp3 for its balance of price and performance. It scales IOPS and throughput separately from size.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> The volume type sets both the price and the performance you get.</p>
+        <p class="m-how"><strong>How you get it:</strong> Use gp3, and move gp2 volumes to it.</p>
         <ul><li>Move from gp2 to gp3. A blog shows it with backup and restore through CSI Volume Snapshots, which needs downtime.</li><li>Without downtime: PVC annotations with EBS CSI driver v1.19.0+, or the VolumeAttributesClass API from EKS v1.31 with EBS CSI driver 1.35.</li><li>One gp3 volume reaches 16,000 IOPS, 1,000 MiB/s and 16 TiB. The newest Provisioned IOPS SSD reaches 256,000 IOPS, 4,000 MiB/s and 64 TiB.</li><li>For more than gp3 gives, consider io2 Block Express, for example for SAP HANA or large low-latency databases. Not every instance supports it.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">12.5</span><span class="m-title">Watch and resize</span><span class="m-sum">Know the app&#x27;s baseline and check volumes for over-provisioning, such as provisioned IOPS that go unused.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Over-provisioned volumes, such as provisioned IOPS that go unused, cost money for nothing.</p>
+        <p class="m-how"><strong>How you get it:</strong> Start small, grow volumes as data grows, and check them with Trusted Advisor, Popeye and Compute Optimizer.</p>
         <ul><li>Start small and grow volumes with the EBS CSI driver&#x27;s resize feature. Volumes can only grow.</li><li>Trusted Advisor finds unattached volumes and volumes with very little writing. Popeye finds unused PVs and PVCs and mount errors.</li><li>Compute Optimizer suggests EBS type, size and IOPS from the peak use of the past 14 days, and estimates the monthly savings.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">12.6</span><span class="m-title">Snapshot retention</span><span class="m-sum">EBS snapshots after the first are incremental, which saves time and storage. Without a retention policy, old ones pile up cost at scale.</span></summary>
-        <ul><li>The EBS CSI driver supports volume snapshots.</li><li>For backups through the AWS API, Data Lifecycle Manager (DLM) automates creating, keeping and deleting snapshots and EBS-backed AMIs.</li><li>DLM cannot be used through the EBS CSI driver.</li><li>In Kubernetes, Velero backs up EBS PVs, and a TTL flag makes backups expire.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Old snapshots pile up cost at scale when nothing deletes them.</p>
+        <p class="m-how"><strong>How you get it:</strong> For EBS persistent volumes, add Velero to the cluster and give backups a TTL.</p>
+        <ul><li>The EBS CSI driver supports volume snapshots.</li><li>For backups through the AWS API, Data Lifecycle Manager (DLM) automates creating, keeping and deleting snapshots and EBS-backed AMIs.</li><li>DLM cannot be used through the EBS CSI driver.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -429,23 +721,33 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">13.1</span><span class="m-title">Amazon EFS</span><span class="m-sum">A serverless, elastic file system that many containers can mount across nodes and AZs. You pay only for what you store.</span></summary>
-        <ul><li>It grows and shrinks with your files, so there is no capacity planning.</li><li>Use the EFS CSI driver. It can create access points, but the file system must exist first and go into the storage class.</li><li>It suits Wordpress, Drupal, JIRA, Git, Jupyter and home directories.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Many containers across nodes and AZs may need to share the same files.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add the EFS CSI driver to the cluster.</p>
+        <ul><li>It grows and shrinks with your files, so there is no capacity planning.</li><li>It can create access points, but the file system must exist first and go into the storage class.</li><li>It suits Wordpress, Drupal, JIRA, Git, Jupyter and home directories.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">13.2</span><span class="m-title">EFS storage classes</span><span class="m-sum">There are four: Standard and Standard-IA, and One Zone and One Zone-IA.</span></summary>
-        <ul><li>Lifecycle management moves files not used for 7, 14, 30, 60 or 90 days to an IA class, which can cut storage cost by up to 92%.</li><li>Intelligent-Tiering watches access patterns and moves files to the best class.</li><li>The CSI driver cannot set classes, lifecycle or Intelligent-Tiering. Do that in the console or the EFS API.</li><li>The driver does not work with Windows container images.</li><li><code>--vol-metrics-opt-in</code> has a known memory issue on large file systems. The guide recommends turning it off there.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Not every file is read every day, and rarely read files can sit in a cheaper class.</p>
+        <p class="m-how"><strong>How you get it:</strong> Use lifecycle management or Intelligent-Tiering. Set them in the console or the EFS API, because the CSI driver cannot.</p>
+        <ul><li>Lifecycle management moves files not used for 7, 14, 30, 60 or 90 days to an IA class, which can cut storage cost by up to 92%.</li><li>Intelligent-Tiering watches access patterns and moves files to the best class.</li><li>The driver does not work with Windows container images.</li><li><code>--vol-metrics-opt-in</code> has a known memory issue on large file systems. The guide recommends turning it off there.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">13.3</span><span class="m-title">FSx for Lustre</span><span class="m-sum">A parallel file system for throughput up to hundreds of GB/s and sub-millisecond latency, used for ML training, financial models, HPC and video.</span></summary>
-        <ul><li>Use the FSx for Lustre CSI driver. FSx for Lustre does not work with Windows container images.</li><li>Link it to S3. Data then loads lazily from S3, and you can write results back to S3 and delete the file system.</li><li>Scratch deployments do not replicate and cut cost for short-term work. Persistent ones replicate within an AZ for longer-term storage, on SSD or HDD. Set the deployment type in the StorageClass parameters.</li><li>Choose SSD for latency or top IOPS, and HDD for throughput work that is not latency-sensitive.</li><li>Set data compression to <code>LZ4</code> there too. It is lossless; the default, <code>NONE</code>, turns compression off.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> ML training, HPC and similar work need very high throughput from shared storage.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add the FSx for Lustre CSI driver to the cluster, and link the file system to S3.</p>
+        <ul><li>FSx for Lustre does not work with Windows container images.</li><li>Scratch deployments do not replicate and cut cost for short-term work. Persistent ones replicate within an AZ for longer-term storage, on SSD or HDD. Set the deployment type in the StorageClass parameters.</li><li>Choose SSD for latency or top IOPS, and HDD for throughput work that is not latency-sensitive.</li><li>Set data compression to <code>LZ4</code> there too. It is lossless; the default, <code>NONE</code>, turns compression off.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">13.4</span><span class="m-title">FSx for NetApp ONTAP</span><span class="m-sum">Managed shared storage on NetApp ONTAP, reachable from Linux, Windows and macOS, in AWS or on premises.</span></summary>
-        <ul><li>It has two tiers: an SSD primary tier for active data, and an elastic capacity pool tier for rarely used data.</li><li>Compression and deduplication on the capacity pool save more. FabricPool moves data between the tiers by access pattern.</li><li>NetApp Astra Trident provides the CSI driver for EKS.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Active data and rarely used data need different storage, at different prices.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add NetApp Astra Trident, the CSI driver for FSx for NetApp ONTAP, to the cluster.</p>
+        <ul><li>It has two tiers: an SSD primary tier for active data, and an elastic capacity pool tier for rarely used data.</li><li>Compression and deduplication on the capacity pool save more. FabricPool moves data between the tiers by access pattern.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">13.5</span><span class="m-title">Keep images small</span><span class="m-sum">Images are cached on the host in layers, so smaller images need less disk.</span></summary>
-        <ul><li>Use scratch or distroless base images. They also shrink the attack surface and the pull time.</li><li>Slim.ai helps make small images. Multi-stage builds copy only what the final image needs.</li><li>The kubelet cleans up unused images every five minutes and unused containers every minute. Tune this with the <code>KubeletConfiguration</code>.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Images are cached on the host in layers, so big images use more disk.</p>
+        <p class="m-how"><strong>How you get it:</strong> Build from scratch or distroless base images, and use multi-stage builds.</p>
+        <ul><li>They also shrink the attack surface and the pull time.</li><li>Slim.ai helps make small images.</li><li>The kubelet cleans up unused images every five minutes and unused containers every minute. Tune this with the <code>KubeletConfiguration</code>.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -459,27 +761,68 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">14.1</span><span class="m-title">Control plane logs</span><span class="m-sum">Each control plane log type goes to CloudWatch, with the standard ingestion and storage charges. Check that each one is needed.</span></summary>
-        <ul><li>In non-production, turn on specific types, such as API server logs, only for analysis, then turn them off.</li><li>In production, where events may not happen again, you can turn them all on.</li><li>Since 9/5/2023, EKS logs count as Vended Logs in CloudWatch Logs, with volume discount pricing.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Each control plane log type costs ingestion and storage in CloudWatch.</p>
+        <p class="m-how"><strong>How you get it:</strong> In non-production, turn on types such as API server logs only for analysis. In production you can turn them all on.</p>
+        <ul><li>Since 9/5/2023, EKS logs count as Vended Logs in CloudWatch Logs, with volume discount pricing.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">14.2</span><span class="m-title">Stream control plane logs to S3</span><span class="m-sum">CloudWatch Logs subscriptions can forward chosen logs to S3, which is cheaper for the long term than keeping them in CloudWatch forever.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Keeping logs in CloudWatch forever costs more than keeping them in S3.</p>
+        <p class="m-how"><strong>How you get it:</strong> Forward chosen logs to S3 with CloudWatch Logs subscriptions.</p>
         <ul><li>The guide&#x27;s example streams a critical production log group to S3 after 15 days.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">14.3</span><span class="m-title">Set retention</span><span class="m-sum">CloudWatch keeps logs forever by default. Set retention per log group, from 1 day to 10 years, in the console or the API.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> CloudWatch keeps logs forever by default, and you pay to store them.</p>
+        <p class="m-how"><strong>How you get it:</strong> Set retention per log group, from 1 day to 10 years, in the console or the API.</p>
         <ul><li>Development rarely needs long retention.</li><li>Production may, for troubleshooting, compliance and capacity planning, for example around a holiday peak.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">14.4</span><span class="m-title">Where logs go</span><span class="m-sum">Storage drives observability cost, and S3 with its tiers can cut it.</span></summary>
-        <ul><li>Send less critical logs, such as development ones, straight to S3 with Fluent Bit&#x27;s <code>[OUTPUT]</code> section.</li><li>Send critical production logs to CloudWatch for quick analysis. That does not cut cost right away. For more savings, export them to S3.</li><li>For the long term, export CloudWatch logs to S3, then use Lifecycle rules or Intelligent-Tiering. In the guide&#x27;s example, production logs stay in CloudWatch for more than 30 days, then go to S3.</li><li>Query old logs in S3 with Athena.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Storage drives observability cost, and not every log needs CloudWatch.</p>
+        <p class="m-how"><strong>How you get it:</strong> Send less critical logs straight to S3 with a Fluent Bit <code>[OUTPUT]</code> section.</p>
+        <pre><code>[OUTPUT]
+        Name eks_to_s3
+        Match application.*
+        bucket $S3_BUCKET name
+        region us-east-2
+        store_dir /var/log/fluentbit
+        total_file_size 30M
+        upload_timeout 3m</code></pre>
+        <ul><li>Send critical production logs to CloudWatch for quick analysis. That does not cut cost right away. For more savings, export them to S3.</li><li>For the long term, export CloudWatch logs to S3, then use Lifecycle rules or Intelligent-Tiering. In the guide&#x27;s example, production logs stay in CloudWatch for more than 30 days, then go to S3.</li><li>Query old logs in S3 with Athena.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">14.5</span><span class="m-title">Lower log levels</span><span class="m-sum">Apps and nodes log by default. Match each app&#x27;s level to the workload and environment.</span></summary>
-        <ul><li><code>INFO</code> is the usual default and can be noisy. Use <code>DEBUG</code> in development and <code>ERROR</code> or <code>FATAL</code> in production.</li><li>On Bottlerocket nodes, the kubelet <code>log-level</code> defaults to 2. Go above 2 for debugging, and to 0 for only critical events in production.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Apps and nodes log by default, and noisy log levels make more data to pay for.</p>
+        <p class="m-how"><strong>How you get it:</strong> Lower log levels where you can. On Bottlerocket nodes, set the kubelet <code>log-level</code> in the node settings.</p>
+        <pre><code>[settings.kubernetes]
+log-level = 2
+...</code></pre>
+        <ul><li><code>INFO</code> is the usual default and can be noisy. Use <code>DEBUG</code> in development and <code>ERROR</code> or <code>FATAL</code> in production.</li><li>The default is 2. Go above 2 for debugging, and to 0 for only critical events in production.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">14.6</span><span class="m-title">Filter logs</span><span class="m-sum">The default EKS Fluent Bit setup sends all container logs to CloudWatch, with Kubernetes metadata added.</span></summary>
-        <ul><li>A <code>[FILTER]</code> section can trim the data before it is sent.</li><li>The guide&#x27;s example lifts the <code>kubernetes</code> metadata out, removes chosen keys, and nests the rest back.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Logs carry Kubernetes metadata you may not need, and you pay to send and store it.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add <code>[FILTER]</code> sections to Fluent Bit. These lift the <code>kubernetes</code> metadata out, remove chosen keys, and nest the rest back.</p>
+        <pre><code>    [FILTER]
+        Name                nest
+        Match               application.*
+        Operation           lift
+        Nested_under        kubernetes
+        Add_prefix          Kube.
+    [FILTER]
+        Name                modify
+        Match               application.*
+        Remove              Kube.&lt;Metadata_1&gt;
+        Remove              Kube.&lt;Metadata_2&gt;
+        Remove              Kube.&lt;Metadata_3&gt;
+    [FILTER]
+        Name                nest
+        Match               application.*
+        Operation           nest
+        Wildcard            Kube.*
+        Nested_under        kubernetes
+        Remove_prefix       Kube.</code></pre>
       </details></li>
     </ul>
   </section>
@@ -493,27 +836,60 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">15.1</span><span class="m-title">Collect only what matters</span><span class="m-sum">Fewer metrics mean lower retention cost. Work back from what you and your stakeholders need.</span></summary>
-        <ul><li>Find the workload&#x27;s KPIs, the golden signals, and compute SLIs, SLOs and SLAs with CloudWatch and Metric Math.</li><li>Link cluster, node and infrastructure metrics to those KPIs, and store business and operational metrics where you can compare them.</li><li>EKS exposes control plane, kube-state-metrics, pod and node metrics, and you likely do not need them all. The EKS essential metrics guide is a baseline.</li><li>The guide&#x27;s Prometheus example keeps only kubelet metrics with <code>relabel_configs</code> and drops some container metrics with <code>metric_relabel_configs</code>.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Every metric you collect costs retention, and you likely do not need them all.</p>
+        <p class="m-how"><strong>How you get it:</strong> Keep only what you need in the Prometheus scrape config. This one keeps kubelet metrics and drops some container metrics.</p>
+        <pre><code>  kubernetes_sd_configs:
+  ...
+  relabel_configs:
+  - source_labels: [__meta_kubernetes_service_label_k8s_app]
+    regex: kubelet
+    action: keep
+  metric_relabel_configs:
+  - source_labels: [__name__]
+    regex: container_(network_tcp_usage_total|network_udp_usage_total|tasks_state|cpu_load_average_10s)
+    action: drop</code></pre>
+        <ul><li>Find the workload&#x27;s KPIs, the golden signals, and compute SLIs, SLOs and SLAs with CloudWatch and Metric Math.</li><li>Link cluster, node and infrastructure metrics to those KPIs, and store business and operational metrics where you can compare them.</li><li>EKS exposes control plane, kube-state-metrics, pod and node metrics, and you likely do not need them all. The EKS essential metrics guide is a baseline.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">15.2</span><span class="m-title">Cut cardinality</span><span class="m-sum">Cardinality is how unique the values are across a metric&#x27;s dimensions. Higher cardinality means more data, more storage and more cost.</span></summary>
-        <ul><li>In Prometheus, each unique set of labels is a new series.</li><li>If you only chart a metric per cluster, drop lower labels such as namespace.</li><li><code>topk_max(5, max_over_time(scrape_samples_scraped[1h]))</code> finds the targets with the most series. The same form with <code>scrape_series_added</code> finds the highest churn.</li><li>Grafana Mimirtool (<code>mimirtool analyze</code>) finds high-cardinality metrics that no dashboard uses.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Higher cardinality means more series, more storage and more cost.</p>
+        <p class="m-how"><strong>How you get it:</strong> Drop labels you do not chart, such as namespace for per-cluster views, and find the worst metrics with PromQL or Mimirtool.</p>
+        <ul><li>In Prometheus, each unique set of labels is a new series.</li><li><code>topk_max(5, max_over_time(scrape_samples_scraped[1h]))</code> finds the targets with the most series. The same form with <code>scrape_series_added</code> finds the highest churn.</li><li>Grafana Mimirtool (<code>mimirtool analyze</code>) finds high-cardinality metrics that no dashboard uses.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">15.3</span><span class="m-title">Mind the granularity</span><span class="m-sum">Collecting every second instead of every minute stores much more.</span></summary>
-        <ul><li>Pick intervals fine enough to catch short issues and coarse enough to stay cheap. Use coarser ones for capacity planning.</li><li>The default ADOT EKS add-on collector scrapes Prometheus every 15s. Raise it to collect less.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Fine-grained collection stores much more data than coarse collection.</p>
+        <p class="m-how"><strong>How you get it:</strong> Pick intervals fine enough to catch short issues and coarse enough to stay cheap. Raise the 15s scrape interval of the ADOT EKS add-on collector.</p>
+        <ul><li>Use coarser intervals for capacity planning.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">15.4</span><span class="m-title">Sample traces</span><span class="m-sum">Trace cost comes from the data sent to X-Ray, so deleting traces afterwards saves nothing.</span></summary>
-        <ul><li>The X-Ray default sampling rate is conservative. Sampling rules control how much you gather.</li><li>The guide&#x27;s example rule samples every <code>PUT</code> to <code>/history/*</code>, with a default of 1 fixed target and a 0.1 rate.</li><li>Load rules from a JSON document through the SDK, or set them in the console.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> X-Ray charges for the trace data you send, so deleting traces later saves nothing.</p>
+        <p class="m-how"><strong>How you get it:</strong> Define X-Ray sampling rules to control how much you gather, from a JSON document through the SDK or in the console.</p>
+        <ul><li>The guide&#x27;s example rule samples every <code>PUT</code> to <code>/history/*</code>, with a default of 1 fixed target and a 0.1 rate.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">15.5</span><span class="m-title">Tail sampling with ADOT</span><span class="m-sum">Tail sampling decides after all spans of a request finish, so less raw data goes to CloudWatch.</span></summary>
-        <ul><li>Sampling 1% of landing-page and 10% of payment-page requests might give 300 traces in 30 minutes. A tail rule for certain errors could leave 200.</li><li>The pipeline runs <code>groupbytrace</code>, <code>tail_sampling</code> and a batch processor before the <code>awsxray</code> exporter.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> You want to keep only the traces that matter, such as ones with certain errors.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add a tail sampling pipeline to the ADOT collector config.</p>
+        <pre><code>processors:
+  groupbytrace:
+    wait_duration: 10s
+    num_traces: 300
+  ...
+service:
+  pipelines:
+    traces/tailsampling:
+      receivers: [otlp]
+      processors: [groupbytrace, tail_sampling, batch/tracesampling]
+      exporters: [awsxray]</code></pre>
+        <ul><li>Sampling 1% of landing-page and 10% of payment-page requests might give 300 traces in 30 minutes. A tail rule for certain errors could leave 200.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">15.6</span><span class="m-title">Store traces in S3</span><span class="m-sum">Export traces to S3 before their retention ends, and use Lifecycle rules to pick the storage class.</span></summary>
-        <ul><li>Intelligent-Tiering can move traces 90 days old to long-term storage. Query them later with Athena.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Old traces can still be useful, but they need cheaper storage.</p>
+        <p class="m-how"><strong>How you get it:</strong> Export traces to S3 before their retention ends, and use Lifecycle rules or Intelligent-Tiering.</p>
+        <ul><li>Query them later with Athena.</li></ul>
       </details></li>
     </ul>
   </section>
