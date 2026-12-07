@@ -1141,7 +1141,7 @@ spec:
         <summary><span class="m-num">17.6</span><span class="m-title">ACM Private CA for Istio</span><span class="m-sum">You can stop <code>istiod</code> acting as the root CA and use ACM Private CA for mTLS between workloads instead, ideally in short-lived CA mode.</span></summary>
         <p class="m-why"><strong>Why it exists:</strong> By default istiod is the root CA, and you may want a managed CA instead.</p>
         <p class="m-how"><strong>How you get it:</strong> Add the cert-manager istio-csr add-on, so ACM Private CA issues the workload certificates.</p>
-        <ul><li>By default, <code>istio-agent</code> sends a certificate signing request (CSR) with the service account token to <code>istiod</code>.</li><li><code>istiod</code> is both the registration authority, which verifies the CSR, and the CA, which issues a SPIFFE identity document (SVID).</li><li>Install Istio, for example with the Istio Operator, with <code>caAddress</code> set to <code>istio-csr</code> and <code>ENABLE_CA_SERVER</code> set to <code>false</code>. Then deploy workloads and enforce mTLS.</li></ul>
+        <ul><li>By default, <code>istio-agent</code> sends a certificate signing request (CSR) with the service account token to <code>istiod</code>.</li><li><code>istiod</code> is both the registration authority, which verifies the CSR, and the CA, which issues a SPIFFE identity document (SVID).</li><li>With istio-csr, workload CSRs go to istio-csr instead of <code>istiod</code>, which stops being the certificate provider for the mesh.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">17.7</span><span class="m-title">Tools and resources</span><span class="m-sum">Workshops, blogs and tools the guide points to.</span></summary>
@@ -1303,7 +1303,7 @@ parameters:
         <summary><span class="m-num">20.5</span><span class="m-title">Keep people off the nodes</span><span class="m-sum">Use SSM Session Manager instead of SSH. Access is controlled with IAM, not keys that can be lost or shared, and it logs the commands run.</span></summary>
         <p class="m-why"><strong>Why it exists:</strong> SSH keys can be lost or shared, and SSH keeps no record of the commands run.</p>
         <p class="m-how"><strong>How you get it:</strong> Add the SSM agent to the nodes, and use SSM Session Manager instead of SSH.</p>
-        <ul><li>Since August 19th, 2020, managed node groups support custom AMIs and launch templates, so you can bake in the SSM agent or install it at bootstrap. A DaemonSet can install it too.</li><li>The guide gives a smaller policy: the <code>ssmmessages</code> channel actions and <code>ssm:UpdateInstanceInformation</code> for sessions, plus <code>ec2messages</code> actions for Run Command.</li><li>Then connect with <code>aws ssm start-session --target</code> and the node&#x27;s instance ID. Consider adding permissions for Session Manager logging.</li></ul>
+        <ul><li>Since August 19th, 2020, managed node groups support custom AMIs and launch templates.</li><li>The guide gives a smaller policy: the <code>ssmmessages</code> channel actions and <code>ssm:UpdateInstanceInformation</code> for sessions, plus <code>ec2messages</code> actions for Run Command.</li><li>Consider adding permissions for Session Manager logging.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">20.6</span><span class="m-title">Private subnets and Amazon Inspector</span><span class="m-sum">Put workers on private subnets to keep them away from the internet, where attacks often start.</span></summary>
@@ -1418,7 +1418,7 @@ spec:
         <summary><span class="m-num">22.5</span><span class="m-title">Capture volatile evidence</span><span class="m-sum">Save what would be lost when the node stops.</span></summary>
         <p class="m-why"><strong>Why it exists:</strong> Memory, processes and open ports are lost when the node stops.</p>
         <p class="m-how"><strong>How you get it:</strong> Use LiME and Volatility, or Automated Forensics Orchestrator for Amazon EC2, to capture memory.</p>
-        <ul><li>Dump a netstat tree of running processes and open ports.</li><li>Save container state with the runtime, for example <code>crictl ps</code> and <code>crictl logs</code> with containerd, or <code>nerdctl inspect</code>.</li><li>Docker also has <code>docker diff</code> for file changes and <code>docker checkpoint</code> to save all state, RAM included.</li><li>Pause the container, and snapshot the instance&#x27;s EBS volumes.</li></ul>
+        <ul><li>Record the running processes and open ports.</li><li>Save the container&#x27;s processes, logs, file changes and state with the container runtime&#x27;s own tools.</li><li>Pause the container, and snapshot the instance&#x27;s EBS volumes.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">22.6</span><span class="m-title">Redeploy</span><span class="m-sum">After the evidence is saved, roll out the fix, start new pods, then delete the vulnerable ones.</span></summary>
