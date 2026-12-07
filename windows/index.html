@@ -45,10 +45,14 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">1.1</span><span class="m-title">Topics on nodes and images</span><span class="m-sum">The first topics are about the nodes and what runs on them.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Windows nodes and containers work differently from Linux ones, so they need advice of their own.</p>
+        <p class="m-how"><strong>How you get it:</strong> Start with the topics on the nodes and what runs on them. Each topic is a branch below.</p>
         <ul><li>Managing the EKS optimized Windows AMI.</li><li>Setting up gMSA for Windows pods and containers.</li><li>Hardening Windows worker nodes, and scanning container images.</li><li>Windows Server versions and licences, logging, and monitoring.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">1.2</span><span class="m-title">Topics on workloads</span><span class="m-sum">The rest are about networking and running workloads.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Once the nodes are right, Windows workloads still need their own care for networking, memory, scheduling and storage.</p>
+        <p class="m-how"><strong>How you get it:</strong> Read the workload topics next, in any order.</p>
         <ul><li>Windows networking, and avoiding OOM errors.</li><li>Patching Windows servers and containers.</li><li>Running mixed Linux and Windows workloads, and pod security contexts.</li><li>Persistent storage, and hardening Windows container images.</li></ul>
       </details></li>
     </ul>
@@ -63,19 +67,40 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">2.1</span><span class="m-title">What is in the AMI</span><span class="m-sum">The EKS optimized Windows AMIs are built on Windows Server 2019 and Windows Server 2022, as a base for EKS nodes.</span></summary>
-        <ul><li>By default they include kubelet, kube-proxy, the AWS IAM Authenticator for Kubernetes, csi-proxy and containerd.</li><li>You can read the AMI ID from the AWS Systems Manager Parameter Store instead of looking it up by hand. This needs the <code>ssm:GetParameter</code> IAM permission.</li><li>The guide&#x27;s example uses <code>aws ssm get-parameter</code> to get the latest Windows Server 2019 LTSC Core AMI for Kubernetes 1.21.</li><li>The version number in the AMI name is the Kubernetes build that the AMI is made for.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Windows nodes need a base image that already holds the Kubernetes parts, and you need a way to find its ID.</p>
+        <p class="m-how"><strong>How you get it:</strong> Read the latest AMI ID from the Systems Manager Parameter Store instead of looking it up by hand.</p>
+        <ul><li>By default they include kubelet, kube-proxy, the AWS IAM Authenticator for Kubernetes, csi-proxy and containerd.</li><li>This needs the <code>ssm:GetParameter</code> IAM permission.</li><li>The version number in the AMI name is the Kubernetes build that the AMI is made for.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">2.2</span><span class="m-title">Keep one AMI and kubelet version</span><span class="m-sum">For production, run the same EKS optimized Windows AMI and kubelet version across the whole cluster.</span></summary>
-        <ul><li>That makes troubleshooting faster and the cluster more consistent.</li><li>Amazon EC2 Image Builder can create and maintain custom EKS optimized Windows AMIs for the cluster.</li><li>In Image Builder you choose the Windows Server version, the AWS Windows Server AMI release date or the OS build version.</li><li>Its build components step lets you pick existing EKS optimized Windows artifacts and kubelet versions.</li><li>Read the Windows Server version and licence page before you choose a base image, because of release channel updates.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Different AMI and kubelet versions across one cluster make troubleshooting slower and the cluster less consistent.</p>
+        <p class="m-how"><strong>How you get it:</strong> Build and keep your own EKS optimized Windows AMI with Amazon EC2 Image Builder, and use it on every node.</p>
+        <ul><li>In Image Builder you choose the Windows Server version, the AWS Windows Server AMI release date or the OS build version.</li><li>Its build components step lets you pick existing EKS optimized Windows artifacts and kubelet versions.</li><li>Read the Windows Server version and licence page before you choose a base image, because of release channel updates.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">2.3</span><span class="m-title">Launch faster</span><span class="m-sum">With a custom AMI, turning on Fast Launch can start Windows nodes up to 65% faster.</span></summary>
-        <ul><li>Fast Launch keeps a set of pre-provisioned snapshots. Sysprep specialize, the Windows Out of Box Experience (OOBE) and the needed reboots are already done in them.</li><li>Later launches use these snapshots, so scaling out and replacing nodes take less time.</li><li>You can turn it on only for AMIs you own, in the EC2 console or the AWS CLI. The number of snapshots kept can be set.</li><li>It does not work with the default Amazon-provided EKS optimized AMI. Build a custom AMI first.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> New Windows nodes are slow to start, because of Sysprep, the out-of-box setup and the reboots they need.</p>
+        <p class="m-how"><strong>How you get it:</strong> Build a custom AMI, then turn on Fast Launch for it in the EC2 console or the AWS CLI.</p>
+        <ul><li>Fast Launch keeps a set of pre-provisioned snapshots. Sysprep specialize, the Windows Out of Box Experience (OOBE) and the needed reboots are already done in them.</li><li>Later launches use these snapshots, so scaling out and replacing nodes take less time.</li><li>It works only for AMIs you own, and you can set how many snapshots it keeps.</li><li>It does not work with the default Amazon-provided EKS optimized AMI. Build a custom AMI first.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">2.4</span><span class="m-title">Cache base layers in the AMI</span><span class="m-sum">Windows images are large, so pulling and extracting them can delay pod start by several minutes.</span></summary>
-        <ul><li>An image for a containerized .NET Framework app averages about 8.24GB.</li><li>containerd pulls layers in parallel but extracts them one after another, and extraction is I/O heavy. It can take more than 8 minutes.</li><li>The fix is an extra EC2 Image Builder component that pulls the needed images while the AMI is built. Pods then reach Running much sooner.</li><li>The guide&#x27;s example component runs PowerShell, logs in to ECR, and runs <code>ctr image pull</code> for each image.</li><li>Check that the Image Builder IAM role, <code>EC2InstanceProfileForImageBuilder</code>, has the needed policies attached.</li><li>An AWS blog post walks through this caching strategy step by step.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Big Windows images take minutes to pull and extract, so pods are slow to reach Running.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add an EC2 Image Builder component that pulls the images while the AMI is built, and attach it to the image recipe.</p>
+        <pre><code>name: ContainerdPull
+...
+phases:
+  - name: build
+    steps:
+      - name: containerdpull
+        action: ExecutePowerShell
+        inputs:
+          commands:
+            - Set-ExecutionPolicy Unrestricted -Force
+            - (Get-ECRLoginCommand).Password | docker login --username AWS --password-stdin 111000111000.dkr.ecr.us-east-1.amazonaws.com
+            - ctr image pull mcr.microsoft.com/dotnet/framework/aspnet:latest
+            - ctr image pull 111000111000.dkr.ecr.us-east-1.amazonaws.com/myappcontainerimage:latest</code></pre>
+        <ul><li>An image for a containerized .NET Framework app averages about 8.24GB.</li><li>containerd pulls layers in parallel but extracts them one after another, and extraction is I/O heavy. It can take more than 8 minutes.</li><li>Check that the Image Builder IAM role, <code>EC2InstanceProfileForImageBuilder</code>, has the needed policies attached.</li><li>An AWS blog post walks through this caching strategy step by step.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -89,19 +114,31 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">3.1</span><span class="m-title">Why gMSA</span><span class="m-sum">Windows apps such as .NET apps often use Active Directory for sign-in, with NTLM or Kerberos.</span></summary>
-        <ul><li>To exchange Kerberos tickets with Active Directory, a server must be domain-joined.</li><li>Windows containers do not support domain joins. Containers are short-lived, so joins would also burden the Active Directory RID pool.</li><li>gMSA accounts let resources such as Windows containers, NLB and server farms use Windows authentication.</li><li>With gMSA, the Windows node exchanges the Kerberos ticket for the container.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Windows apps often sign in through Active Directory, but Windows containers cannot join a domain.</p>
+        <p class="m-how"><strong>How you get it:</strong> Use a gMSA account, so the Windows node gets the Kerberos ticket for the container. Then set up the nodes in one of the two ways below.</p>
+        <ul><li>To exchange Kerberos tickets with Active Directory, a server must be domain-joined.</li><li>Windows containers do not support domain joins. Containers are short-lived, so joins would also burden the Active Directory RID pool.</li><li>gMSA accounts let resources such as Windows containers, NLB and server farms use Windows authentication.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">3.2</span><span class="m-title">Option 1: domain-joined nodes</span><span class="m-sum">The node joins the domain, and its AD computer account fetches the gMSA identity for the pod.</span></summary>
-        <ul><li>You can manage and harden the nodes with the Active Directory GPOs you already have.</li><li>It adds work and slows node joins, because startup needs extra reboots.</li><li>Active Directory also needs cleaning up after the cluster terminates nodes.</li><li>An AWS blog post covers this setup step by step.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> The node needs a way into Active Directory to fetch the gMSA identity for the pod.</p>
+        <p class="m-how"><strong>How you get it:</strong> Join the Windows nodes to the domain when you want to manage them with your existing GPOs and can accept slower joins.</p>
+        <ul><li>It adds work and slows node joins, because startup needs extra reboots.</li><li>Active Directory also needs cleaning up after the cluster terminates nodes.</li><li>An AWS blog post covers this setup step by step.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">3.3</span><span class="m-title">Option 2: domainless nodes</span><span class="m-sum">The node stays out of the domain. A portable Active Directory user and password fetches the gMSA identity.</span></summary>
-        <ul><li>The user and password are kept in AWS Secrets Manager or the Systems Manager Parameter Store.</li><li>An AWS plugin called <code>ccg_plugin</code> reads them and passes them to containerd, which gets the gMSA identity for the pod.</li><li>Nodes need no Active Directory steps at startup, which saves work for AD admins.</li><li>An AWS blog post covers this setup too.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Joining nodes to the domain slows their startup and adds work for Active Directory admins.</p>
+        <p class="m-how"><strong>How you get it:</strong> Keep the nodes out of the domain, and store a portable Active Directory user and password in Secrets Manager or the Parameter Store.</p>
+        <ul><li>An AWS plugin called <code>ccg_plugin</code> reads them and passes them to containerd, which gets the gMSA identity for the pod.</li><li>Nodes need no Active Directory steps at startup, which saves work for AD admins.</li><li>An AWS blog post covers this setup too.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">3.4</span><span class="m-title">Set up the app as well</span><span class="m-sum">The pod can use gMSA, but the app or service must also be set up for Windows authentication.</span></summary>
-        <ul><li>For IIS, the guide&#x27;s Dockerfile installs the <code>Web-Windows-Auth</code> feature.</li><li>It then sets the app pool identity type, turns off anonymous authentication and turns on Windows authentication for the site.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> A pod with a gMSA account still cannot sign users in if the app is not set up for Windows authentication.</p>
+        <p class="m-how"><strong>How you get it:</strong> For IIS, add these lines to the Dockerfile. They install Windows authentication and turn it on for the site.</p>
+        <pre><code>RUN Install-WindowsFeature -Name Web-Windows-Auth -IncludeAllSubFeature
+RUN Import-Module WebAdministration; Set-ItemProperty 'IIS:\AppPools\SiteName' -name processModel.identityType -value 2
+RUN Import-Module WebAdministration; Set-WebConfigurationProperty -Filter '/system.webServer/security/authentication/anonymousAuthentication' -Name Enabled -Value False -PSPath 'IIS:\' -Location 'SiteName'
+RUN Import-Module WebAdministration; Set-WebConfigurationProperty -Filter '/system.webServer/security/authentication/windowsAuthentication' -Name Enabled -Value True -PSPath 'IIS:\' -Location 'SiteName'</code></pre>
+        <ul><li>It then sets the app pool identity type, turns off anonymous authentication and turns on Windows authentication for the site.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -115,23 +152,44 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">4.1</span><span class="m-title">Harden your own AMI</span><span class="m-sum">Hardening means OS settings, patches and removing software you do not need, to shrink the attack surface.</span></summary>
-        <ul><li>Build your own EKS optimized Windows AMI with the hardening settings your company needs.</li><li>AWS ships a new EKS optimized Windows AMI each month with the latest Windows Server security patches.</li><li>Hardening the AMI is still your job, with self-managed and managed node groups alike.</li><li>Tools include the Microsoft Security Compliance Toolkit and Security Baselines. For production, also apply CIS Benchmarks on top of the AMI.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> An OS left as it ships has more settings and software open than you need, and that gives attackers more to aim at.</p>
+        <p class="m-how"><strong>How you get it:</strong> Build your own EKS optimized Windows AMI with your company&#x27;s hardening settings, using the Microsoft Security Compliance Toolkit and Security Baselines. For production, add CIS Benchmarks on top.</p>
+        <ul><li>AWS ships a new EKS optimized Windows AMI each month with the latest Windows Server security patches.</li><li>Hardening the AMI is still your job, with self-managed and managed node groups alike.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">4.2</span><span class="m-title">Use Windows Server Core</span><span class="m-sum">Server Core is a minimal install option of the EKS optimized Windows AMI.</span></summary>
-        <ul><li>It needs less disk: 6GB, against 10GB for Windows Server with Desktop experience.</li><li>It has a smaller attack surface, with less code and fewer APIs.</li><li>Replace nodes with new ones built from the latest EKS optimized AMI. AWS publishes one every month, whatever EKS version you run.</li><li>A node that runs more than 45 days without an in-place update or a replacement falls short of security best practice.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> A full Windows install has more code and APIs for attackers to use, and it takes more disk.</p>
+        <p class="m-how"><strong>How you get it:</strong> Run Windows Server Core, and keep replacing nodes with the latest monthly EKS optimized AMI.</p>
+        <ul><li>It needs less disk: 6GB, against 10GB for Windows Server with Desktop experience.</li><li>It has a smaller attack surface, with less code and fewer APIs.</li><li>A node that runs more than 45 days without an in-place update or a replacement falls short of security best practice.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">4.3</span><span class="m-title">No RDP</span><span class="m-sum">Treat Windows nodes as short-lived hosts: no management connections, no updates and no troubleshooting on them.</span></summary>
-        <ul><li>Ship every change as a new custom AMI and roll it out by updating the Auto Scaling group.</li><li>Turn off RDP at deploy time by setting <code>allow: false</code> under <code>ssh</code> in the eksctl node group.</li><li>If you need access, use AWS Systems Manager Session Manager for a PowerShell session through the console and the SSM agent.</li><li>Session Manager needs the <code>AmazonSSMManagedInstanceCore</code> policy on the node&#x27;s IAM role. The eksctl example adds it under <code>attachPolicyARNs</code>.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> RDP lets people change and fix nodes by hand, but Windows nodes should be short-lived hosts that you replace, not repair.</p>
+        <p class="m-how"><strong>How you get it:</strong> Turn RDP off in the eksctl node group, and attach the Session Manager policy for when you do need access.</p>
+        <pre><code>nodeGroups:
+- name: windows-ng
+  ...
+  amiFamily: WindowsServer2019CoreContainer
+  ssh:
+    allow: false
+  iam:
+    attachPolicyARNs:
+      - arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy
+      ...
+      - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore</code></pre>
+        <ul><li>Ship every change as a new custom AMI and roll it out by updating the Auto Scaling group.</li><li>If you need access, use AWS Systems Manager Session Manager for a PowerShell session through the console and the SSM agent.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">4.4</span><span class="m-title">Amazon Inspector</span><span class="m-sum">Inspector checks apps for exposure, vulnerabilities and drift from best practice, and lists the findings by severity.</span></summary>
-        <ul><li>It can run a CIS Benchmark assessment on Windows nodes.</li><li>To install it on Server Core, download <code>AWSAgentInstall.exe</code>, copy it to the node and run <code>.\AWSAgentInstall.exe /install</code> in PowerShell.</li><li>In the guide&#x27;s first run it found issues from the CVE database. Use them to harden nodes or to build a hardened AMI.</li><li>Findings show in the Inspector console or API, on their own or in assessment reports.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> You need to know which weak spots and known CVEs your Windows nodes have.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add Amazon Inspector, which can run a CIS Benchmark assessment on the Windows nodes.</p>
+        <ul><li>In the guide&#x27;s first run it found issues from the CVE database. Use them to harden nodes or to build a hardened AMI.</li><li>Findings show in the Inspector console or API, on their own or in assessment reports.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">4.5</span><span class="m-title">GuardDuty and EC2 security</span><span class="m-sum">GuardDuty watches for malicious activity, and shows you attacks on Windows nodes.</span></summary>
-        <ul><li>Examples it sees are RDP brute force and port probe attacks.</li><li>It protects AWS accounts, workloads and data stored in Amazon S3.</li><li>Also read the security best practices for Amazon EC2 Windows instances, to add controls at every layer.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Attacks on Windows nodes, such as RDP brute force and port probes, are slow to find by reading event logs yourself.</p>
+        <p class="m-how"><strong>How you get it:</strong> Turn on Amazon GuardDuty to see malicious activity against the Windows nodes.</p>
+        <ul><li>It protects AWS accounts, workloads and data stored in Amazon S3.</li><li>Also read the security best practices for Amazon EC2 Windows instances, to add controls at every layer.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -145,11 +203,9 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">5.1</span><span class="m-title">ECR scans only Linux images</span><span class="m-sum">Image scanning checks container images for a wide range of operating system vulnerabilities.</span></summary>
-        <ul><li>Amazon ECR can currently scan only Linux container images.</li><li>For Windows images, add a third-party scanner to your existing CI/CD pipeline.</li></ul>
-      </details></li>
-      <li><details class="method">
-        <summary><span class="m-num">5.2</span><span class="m-title">Third-party scanners</span><span class="m-sum">The guide names Anchore, Palo Alto Prisma Cloud and Trend Micro Deep Security Smart Check.</span></summary>
-        <ul><li>Each vendor documents how to scan images stored in Amazon ECR.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Container images can ship with operating system vulnerabilities, and ECR cannot scan Windows images for them.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add Anchore, Palo Alto Prisma Cloud or Trend Micro Deep Security Smart Check to your existing CI/CD pipeline.</p>
+        <ul><li>Amazon ECR can currently scan only Linux container images.</li><li>Each vendor documents how to scan images stored in Amazon ECR.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -163,14 +219,18 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">6.1</span><span class="m-title">Windows Server version</span><span class="m-sum">The EKS optimized Windows AMI uses the Datacenter edition of Windows Server 2019 and 2022, from the Long-Term Servicing Channel (LTSC).</span></summary>
-        <ul><li>Datacenter edition has no limit on the number of containers on a node.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> You need to know which Windows edition the nodes run, and whether it limits the containers on a node.</p>
+        <p class="m-how"><strong>How you get it:</strong> Count on the Datacenter edition in the EKS optimized Windows AMI. It sets no limit on containers per node.</p>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">6.2</span><span class="m-title">The LTSC model</span><span class="m-sum">LTSC used to be called the Long-Term Servicing Branch.</span></summary>
-        <ul><li>A new major Windows Server version comes out every 2-3 years.</li><li>Each version gets 5 years of mainstream support and 5 years of extended support.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Choosing a base image means knowing how long its Windows version gets updates.</p>
+        <p class="m-how"><strong>How you get it:</strong> Plan for a new major Windows Server version every 2-3 years, each with 5 years of mainstream and 5 years of extended support.</p>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">6.3</span><span class="m-title">Licensing</span><span class="m-sum">When you launch an EC2 instance from a Windows Server AMI, Amazon covers the licence cost and licence compliance.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Windows Server needs a licence, and someone has to pay for it and keep it compliant.</p>
+        <p class="m-how"><strong>How you get it:</strong> Launch the nodes from a Windows Server AMI, and Amazon covers the licence cost and compliance.</p>
         <ul><li>You do not buy the Windows Server licence for these nodes yourself.</li></ul>
       </details></li>
     </ul>
@@ -185,15 +245,21 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">7.1</span><span class="m-title">Windows pods do not write STDOUT</span><span class="m-sum">Most container apps log to STDOUT, and the runtime usually writes that to a file. Windows pods do not produce STDOUT.</span></summary>
-        <ul><li>LogMonitor reads ETW (Event Tracing for Windows), Windows Event Logs and app logs from Windows containers.</li><li>It formats them and pipes them to STDOUT.</li><li>fluent-bit or fluentd can then stream them to a target such as Amazon CloudWatch.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Log collectors read STDOUT, but Windows pods do not write to it.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add LogMonitor to the Windows containers, then fluent-bit or fluentd to stream the logs to a target such as CloudWatch.</p>
+        <ul><li>LogMonitor reads ETW (Event Tracing for Windows), Windows Event Logs and app logs from Windows containers.</li><li>It formats them and pipes them to STDOUT.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">7.2</span><span class="m-title">Collect with a DaemonSet</span><span class="m-sum">A DaemonSet is a common way to collect STDOUT and STDERR logs from pods.</span></summary>
-        <ul><li>It handles log routing, filtering and enrichment apart from the app.</li><li>A fluentd DaemonSet can send these and other app logs to a log aggregator.</li><li>An AWS blog post explains streaming Windows pod logs to CloudWatch.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> You want log routing, filtering and enrichment handled apart from each app.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add a fluentd DaemonSet to the cluster to send the logs to your log aggregator.</p>
+        <ul><li>An AWS blog post explains streaming Windows pod logs to CloudWatch.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">7.3</span><span class="m-title">Logging advice</span><span class="m-sum">The general logging advice is the same for Windows workloads.</span></summary>
-        <ul><li>Write structured logs, such as JSON or SYSLOG, so ready-made parsers can read them.</li><li>Centralize logs. Dedicated logging containers can collect and forward messages from all containers.</li><li>Keep verbosity low except while debugging. Noisy logs strain the logging system and hide important events.</li><li>Log the app details and a transaction or request ID. A pod name such as <code>windows-twryrqyw</code> means little on its own.</li><li>A common way to add IDs is a logging aspect or interceptor that puts a unique ID in the MDC (mapped diagnostic context) for each request.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Logs from many short-named pods are hard to search and trace without a few rules.</p>
+        <p class="m-how"><strong>How you get it:</strong> Write structured logs, centralize them, keep verbosity low, and log the app details with a request ID.</p>
+        <ul><li>Write structured logs, such as JSON or SYSLOG, so ready-made parsers can read them.</li><li>Centralize logs. Dedicated logging containers can collect and forward messages from all containers.</li><li>Log the app details and a transaction or request ID. A pod name such as <code>windows-twryrqyw</code> means little on its own.</li><li>A common way to add IDs is a logging aspect or interceptor that puts a unique ID in the MDC (mapped diagnostic context) for each request.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -207,23 +273,81 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">8.1</span><span class="m-title">Prometheus basics</span><span class="m-sum">Prometheus is a graduated CNCF project, and the most popular monitoring system with native Kubernetes support.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> You need metrics and alerts on containers, pods, nodes and the cluster.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add Prometheus to the cluster.</p>
         <ul><li>It collects metrics on containers, pods, nodes and clusters, and AlertsManager lets you program alerts.</li><li>Metrics are stored as time series named by metric name and key/value pairs, and queried with PromQL.</li><li>It pulls metrics from HTTP(S) endpoints that exporters expose, and from the Kubernetes API through kube state metrics.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">8.2</span><span class="m-title">node exporter does not work on Windows</span><span class="m-sum">node exporter suits Linux host metrics, but it will not work on Windows nodes.</span></summary>
-        <ul><li>In a mixed cluster, the stable Prometheus Helm chart leaves failed pods on the Windows nodes.</li><li>Treat the Windows node group apart, and install the Windows exporter there instead.</li><li>Use taints and tolerations or RuntimeClass to keep node exporter on Linux nodes only.</li><li>Install the Windows exporter while bootstrapping the node, or with a tool such as Chef, Ansible or SSM.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> In a mixed cluster, node exporter pods fail on the Windows nodes, so those nodes send no host metrics.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add the Windows exporter to the Windows nodes, and keep node exporter on the Linux nodes.</p>
+        <ul><li>In a mixed cluster, the stable Prometheus Helm chart leaves failed pods on the Windows nodes.</li><li>Use taints and tolerations or RuntimeClass to keep node exporter on Linux nodes only.</li><li>On Windows the exporter runs on the host itself, not as a DaemonSet as on Linux.</li><li>It exports CPU, memory and disk I/O use, and can watch IIS sites and apps, network interfaces and services.</li></ul>
       </details></li>
       <li><details class="method">
-        <summary><span class="m-num">8.3</span><span class="m-title">Install the exporter</span><span class="m-sum">On Windows, the WMI exporter runs on the host itself, not as a DaemonSet.</span></summary>
-        <ul><li>The releases page has .msi installers. The installer sets up <code>windows_exporter</code> as a Windows service and adds a Windows firewall exception.</li><li>Without parameters it runs with the default collectors, ports and other settings.</li><li>The guide&#x27;s example downloads v0.13.0 and passes <code>ENABLED_COLLECTORS</code> to <code>msiexec</code>.</li><li>It exports CPU, memory and disk I/O use, and can watch IIS sites and apps, network interfaces and services.</li><li>By default it exposes every enabled collector, which is the recommended way. For advanced use, the <code>collect[]</code> parameter filters collectors.</li></ul>
+        <summary><span class="m-num">8.3</span><span class="m-title">Scrape config</span><span class="m-sum">Metrics are served at <code>/metrics</code> on port 9182 by default.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Prometheus pulls metrics, so it has to be told where the Windows exporters are.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add a scrape job with the Windows node IPs on port 9182 to the Prometheus configuration.</p>
+        <pre><code>scrape_configs:
+    ...
+    - job_name: "wmi_exporter"
+      scrape_interval: 10s
+      static_configs:
+        - targets: ['&lt;windows-node1-ip&gt;:9182', '&lt;windows-node2-ip&gt;:9182', ...]</code></pre>
+        <ul><li>By default the exporter exposes every enabled collector, which is the recommended way.</li><li>The ServiceMonitor in the next item is the better way to add targets.</li></ul>
       </details></li>
       <li><details class="method">
-        <summary><span class="m-num">8.4</span><span class="m-title">Scrape config</span><span class="m-sum">Metrics are served at <code>/metrics</code> on port 9182 by default.</span></summary>
-        <ul><li>Add a scrape config job with the Windows node IPs on port 9182 as targets. The example scrapes every 10s.</li><li>Reload the Prometheus configuration by sending HUP to its process.</li></ul>
-      </details></li>
-      <li><details class="method">
-        <summary><span class="m-num">8.5</span><span class="m-title">ServiceMonitor, the better way</span><span class="m-sum">The recommended way to add targets is a ServiceMonitor, a CRD from the Prometheus operator.</span></summary>
-        <ul><li>The operator&#x27;s controller turns the ServiceMonitors you define into Prometheus configuration.</li><li>A ServiceMonitor picks Services by label, and those Services point to the pods to scrape.</li><li>For Windows nodes, create an Endpoints object with the node IPs, a headless Service and a ServiceMonitor.</li><li>In the example all three use the label <code>k8s-app: wmiexporter</code> and port 9182, and the ServiceMonitor scrapes every 30s.</li><li>Prometheus also supports dynamic target discovery.</li></ul>
+        <summary><span class="m-num">8.4</span><span class="m-title">ServiceMonitor, the better way</span><span class="m-sum">The recommended way to add targets is a ServiceMonitor, a CRD from the Prometheus operator.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> You want the Prometheus configuration built for you from Kubernetes objects, not edited by hand.</p>
+        <p class="m-how"><strong>How you get it:</strong> Create an Endpoints object with the Windows node IPs, a headless Service and a ServiceMonitor, all labelled <code>k8s-app: wmiexporter</code>.</p>
+        <pre><code>apiVersion: v1
+kind: Endpoints
+metadata:
+  labels:
+    k8s-app: wmiexporter
+  name: wmiexporter
+  namespace: kube-system
+subsets:
+- addresses:
+  - ip: NODE-ONE-IP
+    targetRef:
+      kind: Node
+      name: NODE-ONE-NAME
+  ...
+  ports:
+  - name: http-metrics
+    port: 9182
+    protocol: TCP
+---
+apiVersion: v1
+kind: Service ##Headless Service
+metadata:
+  labels:
+    k8s-app: wmiexporter
+  name: wmiexporter
+  namespace: kube-system
+spec:
+  clusterIP: None
+  ...
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor ##Custom ServiceMonitor Object
+metadata:
+  labels:
+    k8s-app: wmiexporter
+  name: wmiexporter
+  namespace: monitoring
+spec:
+  endpoints:
+  - interval: 30s
+    port: http-metrics
+  jobLabel: k8s-app
+  namespaceSelector:
+    matchNames:
+    - kube-system
+  selector:
+    matchLabels:
+      k8s-app: wmiexporter</code></pre>
+        <ul><li>The operator&#x27;s controller turns the ServiceMonitors you define into Prometheus configuration.</li><li>A ServiceMonitor picks Services by label, and those Services point to the pods to scrape.</li><li>Prometheus also supports dynamic target discovery.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -237,23 +361,33 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">9.1</span><span class="m-title">How Windows containers network</span><span class="m-sum">On Windows, the Host Compute Service (HCS) sits between containerd and the containers. The Host Network Service (HNS) sets the node&#x27;s network topology.</span></summary>
-        <ul><li>Linux containers use namespaces, the union file system and cgroups instead.</li><li>With HCS and HNS, Windows containers network like virtual machines.</li><li>Each container gets a virtual network adapter (vNIC) on a Hyper-V virtual switch (vSwitch).</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Windows containers do not use Linux namespaces and cgroups, so they get their network in another way.</p>
+        <p class="m-how"><strong>How you get it:</strong> Expect each Windows container to network like a virtual machine, with its own vNIC on a Hyper-V vSwitch.</p>
+        <ul><li>Linux containers use namespaces, the union file system and cgroups instead.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">9.2</span><span class="m-title">IP addresses per node</span><span class="m-sum">Each Windows node supports only one ENI. The VPC Resource Controller, in the control plane, manages its IP addresses.</span></summary>
-        <ul><li>The pod count depends on the node size and the free IPv4 addresses.</li><li>Secondary IP mode, the default: pod IPs are the IPv4 addresses the primary interface supports, minus 1 for the ENI&#x27;s primary address.</li><li>With prefix delegation, the controller hands out <code>/28</code> prefixes, so that number is multiplied by 16.</li><li>For an m5.large: 10 - 1 = 9 IPs by default, or (10 - 1) × 16 = 144 with prefix delegation.</li><li>IPv6 is not supported on Windows nodes yet.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Each Windows node has one ENI, so the IP addresses on it cap how many pods fit.</p>
+        <p class="m-how"><strong>How you get it:</strong> Work out pod capacity from the IPv4 addresses on the primary interface: minus 1 by default, then times 16 with prefix delegation.</p>
+        <ul><li>With prefix delegation, the controller hands out <code>/28</code> prefixes, so that number is multiplied by 16.</li><li>For an m5.large: 10 - 1 = 9 IPs by default, or (10 - 1) × 16 = 144 with prefix delegation.</li><li>IPv6 is not supported on Windows nodes yet.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">9.3</span><span class="m-title">Saving IP addresses</span><span class="m-sum">If saving subnet IPs matters most, the guide generally advises against prefix delegation.</span></summary>
-        <ul><li>If you still use it, its parameters can tune how IPs are requested and allocated.</li><li>Secondary IP mode cannot be tuned. <code>minimum-ip-target</code> and <code>warm-ip-target</code> work only with prefix delegation.</li><li>In secondary IP mode the controller usually keeps 3 unused warm IPs on each node.</li><li>To waste fewer, run more pods per node. Or make the subnet larger, or give Windows nodes their own subnets.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Warm IPs and /28 prefixes can waste addresses in a small subnet.</p>
+        <p class="m-how"><strong>How you get it:</strong> Avoid prefix delegation when saving subnet IPs matters most. In secondary IP mode, run more pods per node, grow the subnet or give Windows nodes their own subnets.</p>
+        <ul><li>Secondary IP mode cannot be tuned. <code>minimum-ip-target</code> and <code>warm-ip-target</code> work only with prefix delegation.</li><li>In secondary IP mode the controller usually keeps 3 unused warm IPs on each node.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">9.4</span><span class="m-title">Port exhaustion and DSR</span><span class="m-sum">Nodes with more than 100 services risk port exhaustion, with the error <code>Policy creation failed: hcnCreateLoadBalancer failed in Win32: The specified port already exists.</code></span></summary>
-        <ul><li>Direct Server Return (DSR) sends requests and responses on different paths. It speeds up pod traffic and lowers the risk, so the guide recommends it.</li><li>DSR is on by default in the Windows Server SAC EKS optimized AMIs.</li><li>For Windows Server 2019 LTSC AMIs, turn it on at provisioning, with Windows Server 2019 Full or Core as the eksctl <code>amiFamily</code>.</li><li>On Windows Server 2019 and later, pass the kube-proxy flags <code>--feature-gates WinDSR=true</code> and <code>--enable-dsr</code> at startup, in the user data of the self-managed node group launch template.</li><li>A Microsoft networking blog and the Windows Containers on AWS lab show how to check that it is on.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Windows nodes with more than 100 services can run out of ports and fail to create load balancer policies.</p>
+        <p class="m-how"><strong>How you get it:</strong> Turn on Direct Server Return. On Windows Server 2019 LTSC AMIs, pick Windows Server 2019 Full or Core as the eksctl <code>amiFamily</code> and add the kube-proxy flags <code>--feature-gates WinDSR=true</code> and <code>--enable-dsr</code> to the launch template user data.</p>
+        <ul><li>Direct Server Return (DSR) sends requests and responses on different paths. It speeds up pod traffic and lowers the risk, so the guide recommends it.</li><li>DSR is on by default in the Windows Server SAC EKS optimized AMIs.</li><li>A Microsoft networking blog and the Windows Containers on AWS lab show how to check that it is on.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">9.5</span><span class="m-title">CNI and network policies</span><span class="m-sum">The AWS VPC CNI is the usual plugin for both Windows and Linux nodes.</span></summary>
-        <ul><li>To avoid IP exhaustion with an overlay network, the Calico CNI can replace it.</li><li>Move from open pod traffic to network policies. Project Calico supports them on Linux and Windows nodes, without needing its CNI, and the guide recommends it.</li><li>The Security chapter&#x27;s network advice applies too, but Security Groups for Pods is not supported on Windows yet.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Pods can reach any other pod by default, and the VPC CNI can run short of IP addresses.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add Project Calico to the cluster for network policies on both Linux and Windows nodes. Its CNI can also replace the VPC CNI if you need an overlay network.</p>
+        <ul><li>Calico network policies do not need the Calico CNI.</li><li>The Security chapter&#x27;s network advice applies too, but Security Groups for Pods is not supported on Windows yet.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -267,15 +401,33 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">10.1</span><span class="m-title">No OOM killer</span><span class="m-sum">Windows has no out-of-memory process killer. Processes page to disk instead of being OOM killed.</span></summary>
-        <ul><li>Windows treats all user-mode memory allocations as virtual, and pagefiles are mandatory.</li><li>If memory is over-provisioned and physical memory runs out, paging can slow performance.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Windows pages to disk when memory runs out, so an overloaded node slows down instead of killing a process.</p>
+        <p class="m-how"><strong>How you get it:</strong> Do not count on an OOM killer on Windows. Reserve memory for the system and set pod requests and limits, as the next items show.</p>
+        <ul><li>Windows treats all user-mode memory allocations as virtual, and pagefiles are mandatory.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">10.2</span><span class="m-title">Reserve memory for the system</span><span class="m-sum">On Windows, the kubelet and system reserve flags do not cap memory for the kubelet or for node processes.</span></summary>
-        <ul><li>You can still use them to lower NodeAllocatable, together with memory limits in pod specs.</li><li>Reserve at least 2GB of memory for the OS and processes.</li><li>With the CloudFormation template for self-managed Windows nodes, put the flags in <code>BootstrapArguments</code>, which is the same as <code>KubeletExtraArgs</code>.</li><li>The guide&#x27;s values are <code>--kube-reserved memory=0.5Gi,ephemeral-storage=1Gi</code>, <code>--system-reserved memory=1.5Gi,ephemeral-storage=1Gi</code> and <code>--eviction-hard memory.available&lt;200Mi,nodefs.available&lt;10%</code>.</li><li>With eksctl, follow its docs on customizing the kubelet.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Without a reserve, pods can be given the memory that the OS and its processes need.</p>
+        <p class="m-how"><strong>How you get it:</strong> Pass these kubelet flags in <code>BootstrapArguments</code> of the CloudFormation template for self-managed Windows nodes.</p>
+        <pre><code>--kube-reserved memory=0.5Gi,ephemeral-storage=1Gi --system-reserved memory=1.5Gi,ephemeral-storage=1Gi --eviction-hard memory.available&lt;200Mi,nodefs.available&lt;10%</code></pre>
+        <ul><li>You can still use them to lower NodeAllocatable, together with memory limits in pod specs.</li><li>Reserve at least 2GB of memory for the OS and processes.</li><li>With eksctl, follow its docs on customizing the kubelet.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">10.3</span><span class="m-title">Requests and limits</span><span class="m-sum">Know the minimum memory your image needs, the base image plus app layers, and set it as the container&#x27;s memory request.</span></summary>
-        <ul><li>Per Microsoft, a Nano Server base image needs at least 30MB and Server Core 45MB. Components such as .NET Framework and IIS add more.</li><li>Also set a limit, so a faulty app cannot use up all of the node&#x27;s memory.</li><li>The scheduler uses requests to pick a node with room. The guide&#x27;s IIS example requests 128Mi and 0.1 CPU, with limits of 800Mi and 1 CPU.</li><li>This lowers the risk of running out of memory but does not remove it. Set CloudWatch alerts and fixes for memory exhaustion.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Without requests the scheduler cannot pick a node with room, and without limits a faulty app can use all of the node&#x27;s memory.</p>
+        <p class="m-how"><strong>How you get it:</strong> Set memory and CPU requests and limits on each Windows container.</p>
+        <pre><code>spec:
+  - name: iis
+    image: mcr.microsoft.com/windows/servercore/iis:windowsservercore-ltsc2019
+    resources:
+      limits:
+        cpu: 1
+        memory: 800Mi
+      requests:
+        cpu: .1
+        memory: 128Mi
+```</code></pre>
+        <ul><li>Per Microsoft, a Nano Server base image needs at least 30MB and Server Core 45MB. Components such as .NET Framework and IIS add more.</li><li>This lowers the risk of running out of memory but does not remove it. Set CloudWatch alerts and fixes for memory exhaustion.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -289,15 +441,21 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">11.1</span><span class="m-title">Replace, do not patch</span><span class="m-sum">Treat Windows nodes as immutable. Launch new nodes from an updated AMI instead of updating old ones.</span></summary>
-        <ul><li>Tools such as Systems Manager Patch Manager, WSUS or System Center Configuration Manager suit ordinary Windows servers, not EKS nodes.</li><li>EC2 Image Builder automates AMI builds with recipes and components, both Amazon-managed and your own.</li><li>The Amazon-managed <code>update-windows</code> component updates Windows Server before the AMI is made.</li><li>Link the new AMI to the node group&#x27;s Auto Scaling group through a launch template. Then terminate the old nodes, and new ones launch from the new AMI.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Patching each node in place, as you would an ordinary Windows server, does not suit nodes that should be immutable.</p>
+        <p class="m-how"><strong>How you get it:</strong> Build an updated AMI with EC2 Image Builder and its <code>update-windows</code> component, link it to the node group through a launch template, then replace the old nodes.</p>
+        <ul><li>Tools such as Systems Manager Patch Manager, WSUS or System Center Configuration Manager suit ordinary Windows servers, not EKS nodes.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">11.2</span><span class="m-title">Cached base images</span><span class="m-sum">The EKS optimized AMIs come with two cached Windows images: <code>mcr.microsoft.com/windows/servercore</code> and <code>mcr.microsoft.com/windows/nanoserver</code>.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Windows base images are big, and pulling them when a pod starts is slow.</p>
+        <p class="m-how"><strong>How you get it:</strong> Keep the nodes current. The two cached base images are updated along with the host OS.</p>
         <ul><li>They are updated with the host OS. Microsoft ships base image fixes as an ordinary Windows update on the host.</li><li>Staying current makes both the node and its containers more secure.</li><li>Caching images in the AMI moves the costly file extraction to AMI build time, so containers start and take traffic sooner.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">11.3</span><span class="m-title">Image sizes</span><span class="m-sum">A push uploads only the layers your image adds, and a pull downloads the compressed size.</span></summary>
-        <ul><li>The guide&#x27;s fluentd Windows LTSC image is 533.05MB in ECR but shows 6.96GB in <code>docker image ls</code>.</li><li>Of that, the Windows Server Core 2019 LTSC base image is 5.74GB and is already on disk. Only 1.2GB more lands on disk.</li><li>In another example, the <code>fluentd-windows-sac2004</code> push uploaded only 390.18MB.</li><li>So large numbers in the size column are not a worry. Likely more than 70% is already on disk as a cached image.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> The size column for Windows images looks alarming and can mislead you about how much is downloaded.</p>
+        <p class="m-how"><strong>How you get it:</strong> Look at the compressed size in ECR, not the size column. Most of an image is often a cached base image already on disk.</p>
+        <ul><li>The guide&#x27;s fluentd Windows LTSC image is 533.05MB in ECR but shows 6.96GB in <code>docker image ls</code>.</li><li>Of that, the Windows Server Core 2019 LTSC base image is 5.74GB and is already on disk. Only 1.2GB more lands on disk.</li><li>In another example, the <code>fluentd-windows-sac2004</code> push uploaded only 390.18MB.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -311,26 +469,82 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">12.1</span><span class="m-title">Mixed clusters</span><span class="m-sum">A cluster can mix Linux and Windows nodes, and even several Windows versions.</span></summary>
-        <ul><li>Use node selectors together with taints and tolerations to keep each workload on its own OS.</li><li>The main goal is to keep existing Linux workloads working.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> A Windows container runs only on Windows and a Linux container only on Linux, so each pod must land on the right OS.</p>
+        <p class="m-how"><strong>How you get it:</strong> Combine node selectors with taints and tolerations, so existing Linux workloads keep working.</p>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">12.2</span><span class="m-title">Node selectors</span><span class="m-sum">Every node has the default labels <code>kubernetes.io/os</code> (windows or linux) and <code>kubernetes.io/arch</code>.</span></summary>
-        <ul><li>A pod without a selector such as <code>"kubernetes.io/os": windows</code> may land on any node.</li><li>That is a problem, because Windows containers run only on Windows and Linux containers only on Linux.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> A pod with no OS node selector may land on any node, Windows or Linux.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add the <code>kubernetes.io/os</code> node selector to the Windows pod spec.</p>
+        <pre><code>nodeSelector:
+    kubernetes.io/os: windows</code></pre>
+        <ul><li>That is a problem, because Windows containers run only on Windows and Linux containers only on Linux.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">12.3</span><span class="m-title">Taint the Windows nodes</span><span class="m-sum">When changing many existing Linux deployments and Helm charts is hard, taint the Windows nodes instead.</span></summary>
-        <ul><li>An example kubelet flag is <code>--register-with-taints=&#x27;os=windows:NoSchedule&#x27;</code>.</li><li>eksctl can set the taint in the cluster config, for example <code>os: "windows:NoSchedule"</code>.</li><li>Then the scheduler sends only pods that tolerate the taint to Windows nodes. Windows pods carry the toleration and the <code>kubernetes.io/os: windows</code> selector.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Changing the node selectors of many existing Linux deployments and Helm charts is a lot of work.</p>
+        <p class="m-how"><strong>How you get it:</strong> Taint the Windows nodes in the eksctl cluster config, and give Windows pods a matching toleration and the OS node selector.</p>
+        <pre><code>NodeGroups:
+  - name: windows-ng
+    amiFamily: WindowsServer2022FullContainer
+    ...
+    taints:
+      os: "windows:NoSchedule"
+
+nodeSelector:
+    kubernetes.io/os: windows
+tolerations:
+    - key: "os"
+      operator: "Equal"
+      value: "windows"
+      effect: "NoSchedule"</code></pre>
+        <ul><li>An example kubelet flag is <code>--register-with-taints=&#x27;os=windows:NoSchedule&#x27;</code>.</li><li>Then the scheduler sends only pods that tolerate the taint to Windows nodes. Windows pods carry the toleration and the <code>kubernetes.io/os: windows</code> selector.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">12.4</span><span class="m-title">Match the Windows build</span><span class="m-sum">A pod&#x27;s Windows base image must match the node&#x27;s kernel build version.</span></summary>
-        <ul><li>Kubernetes 1.17 adds the label <code>node.kubernetes.io/windows-build</code> on its own. On older versions, add it to Windows nodes by hand.</li><li>It holds the major, minor and build number. Server full 2022 LTSC is <code>10.0.20348</code>, and Server core 2019 LTSC is <code>10.0.17763</code>.</li><li><code>kubectl get nodes -o wide</code> shows the build in the KERNEL-VERSION column.</li><li>When node groups run different Windows versions, add that label to the pod&#x27;s nodeSelector.</li><li>The Windows Server Semi-Annual Channel (SAC) was retired on August 9, 2022. LTSC is now the main release channel.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> A pod&#x27;s Windows base image must match the node&#x27;s kernel build, and one cluster can run several Windows builds.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add the <code>node.kubernetes.io/windows-build</code> label to the pod&#x27;s node selector.</p>
+        <pre><code>nodeSelector:
+    kubernetes.io/os: windows
+    node.kubernetes.io/windows-build: '10.0.20348'
+tolerations:
+    ...</code></pre>
+        <ul><li>Kubernetes 1.17 adds the label <code>node.kubernetes.io/windows-build</code> on its own. On older versions, add it to Windows nodes by hand.</li><li>It holds the major, minor and build number. Server full 2022 LTSC is <code>10.0.20348</code>, and Server core 2019 LTSC is <code>10.0.17763</code>.</li><li><code>kubectl get nodes -o wide</code> shows the build in the KERNEL-VERSION column.</li><li>The Windows Server Semi-Annual Channel (SAC) was retired on August 9, 2022. LTSC is now the main release channel.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">12.5</span><span class="m-title">RuntimeClass</span><span class="m-sum">A RuntimeClass can hold the node selector and tolerations, so pods only have to name it.</span></summary>
-        <ul><li>The example RuntimeClass <code>windows-2022</code> sets the os, arch and windows-build selectors and the os toleration.</li><li>Pods then use it with <code>runtimeClassName: windows-2022</code>.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Without it, every Windows pod repeats the same node selector and tolerations.</p>
+        <p class="m-how"><strong>How you get it:</strong> Create a RuntimeClass that holds them, and name it in the pod spec with <code>runtimeClassName</code>.</p>
+        <pre><code>apiVersion: node.k8s.io/v1beta1
+kind: RuntimeClass
+metadata:
+  name: windows-2022
+handler: 'docker'
+scheduling:
+  nodeSelector:
+    kubernetes.io/os: 'windows'
+    kubernetes.io/arch: 'amd64'
+    node.kubernetes.io/windows-build: '10.0.20348'
+  tolerations:
+  - effect: NoSchedule
+    key: os
+    operator: Equal
+    value: "windows"
+```
+---
+apiVersion: apps/v1
+kind: Deployment
+spec:
+  ...
+  template:
+    ...
+    spec:
+      runtimeClassName: windows-2022</code></pre>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">12.6</span><span class="m-title">Managed node groups</span><span class="m-sum">EKS managed node groups have supported Windows since December 15, 2022, with the same workflows and tools as Linux.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Operations teams want to run Windows nodes with the same workflows and tools as Linux nodes.</p>
+        <p class="m-how"><strong>How you get it:</strong> Use EKS managed node groups for Windows, with one of the supported AMI families.</p>
         <ul><li>Full and core AMIs of Windows Server 2019 and 2022 are supported.</li><li>The AMI families are <code>WINDOWS_CORE_2019_x86_64</code>, <code>WINDOWS_FULL_2019_x86_64</code>, <code>WINDOWS_CORE_2022_x86_64</code> and <code>WINDOWS_FULL_2022_x86_64</code>.</li></ul>
       </details></li>
     </ul>
@@ -345,19 +559,39 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">13.1</span><span class="m-title">Use PSS, not PSP</span><span class="m-sum">PodSecurityPolicy (PSP) was deprecated in Kubernetes v1.21 and removed in v1.25. Pod Security Standards (PSS) are the recommended way now.</span></summary>
-        <ul><li>PSP was a cluster-level resource that blocked misconfigured pods.</li><li>PSS is the official Kubernetes standard, usually applied through security contexts in the pod and container specs.</li><li>It has three profiles: privileged (no limits), baseline (minimal limits, the default) and restricted (the strictest).</li><li>Start with baseline. It balances security and friction and needs few exceptions. If you use PSPs, switch to PSS.</li><li>Tools such as OPA and Kyverno can enforce PSS, and Kyverno has the full set of PSS policies.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Pods need rules that block risky settings before they run, and PSP, which did that, is gone.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add Kyverno or OPA to the cluster to enforce the Pod Security Standards. Start with the baseline profile.</p>
+        <ul><li>PSS is the official Kubernetes standard, usually applied through security contexts in the pod and container specs.</li><li>It has three profiles: privileged (no limits), baseline (minimal limits, the default) and restricted (the strictest).</li><li>If you use PSPs, switch to PSS.</li><li>Kyverno has the full set of PSS policies.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">13.2</span><span class="m-title">What is different on Windows</span><span class="m-sum">Windows runs each container in a Job object with a system namespace filter, and the filter cannot be turned off.</span></summary>
-        <ul><li>So system privileges cannot be claimed on the host, and privileged containers are not available on Windows.</li><li><code>windowsOptions</code> are the only documented Windows security context options. The rest are general options.</li><li>The Kubernetes docs list which security context fields Windows supports, compared with Linux.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Linux security context habits, such as privileged containers, do not carry over to Windows.</p>
+        <p class="m-how"><strong>How you get it:</strong> Do not plan on privileged containers for Windows pods. Use <code>windowsOptions</code> for Windows settings, and check the Kubernetes docs for the fields Windows supports.</p>
+        <ul><li>So system privileges cannot be claimed on the host, and privileged containers are not available on Windows.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">13.3</span><span class="m-title">Run-as user</span><span class="m-sum"><code>runAsUserName</code> is a rough Windows equivalent of the Linux <code>runAsUser</code> setting.</span></summary>
-        <ul><li>Pod-level settings apply to all containers. A container-level setting wins over the pod-level one.</li><li>Example values are <code>ContainerAdministrator</code>, <code>ContainerUser</code>, <code>NT AUTHORITY\NETWORK SERVICE</code> and <code>NT AUTHORITY\LOCAL SERVICE</code>.</li><li>In general, run containers as ContainerUser. Users are not shared with the host, but ContainerAdministrator has extra rights inside the container.</li><li>There are username limits to know about, listed in the Kubernetes docs.</li><li>Use ContainerAdministrator only when needed, such as to set PATH: switch with <code>USER</code>, run <code>setx /M PATH</code>, then switch back to ContainerUser.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> A container that runs as ContainerAdministrator has extra rights inside the container that most apps do not need.</p>
+        <p class="m-how"><strong>How you get it:</strong> Set <code>runAsUserName</code> to ContainerUser in the pod&#x27;s <code>windowsOptions</code>. A container-level setting overrides it.</p>
+        <pre><code>apiVersion: v1
+kind: Pod
+metadata:
+  name: run-as-username-pod-demo
+spec:
+  securityContext:
+    windowsOptions:
+      runAsUserName: "ContainerUser"
+  containers:
+  - name: run-as-username-demo
+  nodeSelector:
+    kubernetes.io/os: windows
+```</code></pre>
+        <ul><li>Pod-level settings apply to all containers. A container-level setting wins over the pod-level one.</li><li>Example values are <code>ContainerAdministrator</code>, <code>ContainerUser</code>, <code>NT AUTHORITY\NETWORK SERVICE</code> and <code>NT AUTHORITY\LOCAL SERVICE</code>.</li><li>There are username limits to know about, listed in the Kubernetes docs.</li><li>Use ContainerAdministrator only when needed, such as to set PATH: switch with <code>USER</code>, run <code>setx /M PATH</code>, then switch back to ContainerUser.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">13.4</span><span class="m-title">Secrets on disk</span><span class="m-sum">On Windows, secrets are written in clear text to the node&#x27;s volume, not to in-memory tmpfs as on Linux.</span></summary>
-        <ul><li>Protect the secrets file location with file ACLs.</li><li>Encrypt the volume with BitLocker.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Windows writes secrets in clear text to the node&#x27;s volume, not to memory as Linux does.</p>
+        <p class="m-how"><strong>How you get it:</strong> Lock down the secrets file location with file ACLs, and encrypt the volume with BitLocker.</p>
       </details></li>
     </ul>
   </section>
@@ -371,19 +605,54 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">14.1</span><span class="m-title">In-tree and out-of-tree</span><span class="m-sum">In-tree plugins are built and shipped inside Kubernetes. Out-of-tree (CSI) drivers are installed on the cluster separately.</span></summary>
-        <ul><li>Adding an in-tree plugin meant checking code into the core Kubernetes repo.</li><li>CSI gives vendors a standard interface, so they can update drivers outside the Kubernetes release cycle.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Storage vendors need a way to ship and update drivers without waiting for Kubernetes releases.</p>
+        <p class="m-how"><strong>How you get it:</strong> Know which kind each plugin is. In-tree plugins ship with Kubernetes, and CSI drivers are installed on the cluster and updated on their own.</p>
+        <ul><li>Adding an in-tree plugin meant checking code into the core Kubernetes repo.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">14.2</span><span class="m-title">EBS with an NTFS StorageClass</span><span class="m-sum">On EKS, Windows supports the in-tree <code>awsElasticBlockStore</code> plugin. It needs an extra StorageClass with NTFS as the <code>fsType</code>.</span></summary>
-        <ul><li>The default StorageClass, <code>gp2</code>, uses ext4.</li><li>The example class <code>gp2-windows</code> uses the provisioner <code>kubernetes.io/aws-ebs</code>, type gp2, <code>fsType: ntfs</code> and <code>WaitForFirstConsumer</code>.</li><li>A PVC in the <code>windows</code> namespace then asks that class for 1Gi with ReadWriteOnce.</li><li>A Windows Deployment mounts the claim at <code>C:\data</code>. Running <code>ls</code> in the pod shows the data folder, which the EBS volume provides.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> The default EBS StorageClass formats volumes as ext4, and the in-tree plugin on Windows needs NTFS.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add a StorageClass with <code>fsType: ntfs</code>, and point the PVCs of Windows pods at it.</p>
+        <pre><code>kind: StorageClass
+apiVersion: storage.k8s.io/v1
+metadata:
+  name: gp2-windows
+provisioner: kubernetes.io/aws-ebs
+parameters:
+  type: gp2
+  fsType: ntfs
+volumeBindingMode: WaitForFirstConsumer</code></pre>
+        <ul><li>A PVC in the <code>windows</code> namespace then asks that class for 1Gi with ReadWriteOnce.</li><li>A Windows Deployment mounts the claim at <code>C:\data</code>. Running <code>ls</code> in the pod shows the data folder, which the EBS volume provides.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">14.3</span><span class="m-title">CSI drivers and csi-proxy</span><span class="m-sum">CSI node plugins need privileged host operations. On Windows these go through csi-proxy, a binary installed on each node.</span></summary>
-        <ul><li>CSI plugins ship as container images, usually a node plugin DaemonSet plus controller plugins.</li><li>On Linux, node plugins usually run as privileged containers.</li><li>The EKS optimized Windows AMI includes csi-proxy from April 2022.</li><li>The SMB CSI Driver lets Windows nodes use Amazon FSx for Windows File Server, Amazon FSx for NetApp ONTAP SMB shares and AWS Storage Gateway File Gateway.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> CSI node plugins need privileged host operations, and Windows has no privileged containers.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add the SMB CSI Driver to the cluster to use FSx for Windows File Server, FSx for NetApp ONTAP SMB shares or Storage Gateway File Gateway.</p>
+        <ul><li>The EKS optimized Windows AMI includes csi-proxy from April 2022.</li><li>CSI plugins ship as container images, usually a node plugin DaemonSet plus controller plugins.</li><li>On Linux, node plugins usually run as privileged containers.</li><li>An AWS blog shows how to set up the SMB CSI Driver with FSx for Windows File Server.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">14.4</span><span class="m-title">SMB Global Mapping</span><span class="m-sum">SMB Global Mapping mounts an FSx for Windows File Server share on the host and passes folders into containers.</span></summary>
-        <ul><li>The container needs no server, share, user name or password. The host handles that, and the container sees plain local storage.</li><li>The orchestrator does not see the mount, and it goes through HostPath, which can raise security concerns.</li><li>In the example, <code>G:\Directory\app-state</code> on the node is mounted at <code>C:\dotnetapp\app-state</code> in the pod.</li><li>An AWS blog post shows the full setup.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Containers that use a file share should not each hold the server, share, user name and password.</p>
+        <p class="m-how"><strong>How you get it:</strong> Mount the SMB share on the node, then pass a folder on it into the pod with a hostPath volume.</p>
+        <pre><code>apiVersion: v1
+kind: Pod
+metadata:
+  name: test-fsx
+spec:
+  containers:
+  - name: test-fsx
+    image: mcr.microsoft.com/windows/servercore:ltsc2019
+    ...
+    volumeMounts:
+      - mountPath: C:\dotnetapp\app-state
+        name: test-mount
+  volumes:
+    - name: test-mount
+      hostPath:
+        path: G:\Directory\app-state
+        type: Directory
+  ...</code></pre>
+        <ul><li>The orchestrator does not see the mount, and it goes through HostPath, which can raise security concerns.</li><li>An AWS blog post shows the full setup.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -397,27 +666,45 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">15.1</span><span class="m-title">Why harden images</span><span class="m-sum">When hardened Windows servers move into containers, many hardening steps get left out.</span></summary>
-        <ul><li>Teams often secure only the container host, and skip the base OS image and services such as IIS.</li><li>Containers run in isolated namespaces but still share kernel primitives with the host.</li><li>Attackers usually aim for lateral movement, using weak container settings to reach sensitive data.</li><li>The guide focuses on Windows containers that host ASP.NET sites on IIS.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Teams that harden their Windows servers often leave that hardening out when they move to containers.</p>
+        <p class="m-how"><strong>How you get it:</strong> Harden the image itself, from the base OS to services such as IIS, not only the container host.</p>
+        <ul><li>Containers run in isolated namespaces but still share kernel primitives with the host.</li><li>Attackers usually aim for lateral movement, using weak container settings to reach sensitive data.</li><li>The guide covers four areas: account policies, audit policies, IIS security and least privilege, with Dockerfile code for each.</li><li>The guide focuses on Windows containers that host ASP.NET sites on IIS.</li></ul>
       </details></li>
       <li><details class="method">
-        <summary><span class="m-num">15.2</span><span class="m-title">Four areas</span><span class="m-sum">The page covers account security policies, audit policies, IIS security and least privilege.</span></summary>
-        <ul><li>For each one it explains the risk, shows Dockerfile code, and then explains each setting.</li></ul>
-      </details></li>
-      <li><details class="method">
-        <summary><span class="m-num">15.3</span><span class="m-title">Why account policies</span><span class="m-sum">Password and lockout rules protect against password attacks, even in short-lived containers.</span></summary>
+        <summary><span class="m-num">15.2</span><span class="m-title">Why account policies</span><span class="m-sum">Password and lockout rules protect against password attacks, even in short-lived containers.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Weak passwords and unlimited login attempts leave even short-lived containers open to password attacks.</p>
+        <p class="m-how"><strong>How you get it:</strong> Enforce password length, age and lockout rules inside the container, the same as on your other Windows servers.</p>
         <ul><li>A minimum length and complexity make weak passwords less likely.</li><li>A maximum password age makes users change passwords regularly.</li><li>Locking accounts after failed attempts stops brute-force attacks.</li><li>The same rules everywhere help with compliance such as HIPAA and PCI-DSS, with multi-user apps, with long-running containers, and where VMs and containers mix.</li></ul>
       </details></li>
       <li><details class="method">
-        <summary><span class="m-num">15.4</span><span class="m-title">Account policy settings</span><span class="m-sum">The example Dockerfile runs <code>NET ACCOUNTS /MINPWLEN:14 /MAXPWAGE:60 /MINPWAGE:14 /LOCKOUTTHRESHOLD:5</code>.</span></summary>
+        <summary><span class="m-num">15.3</span><span class="m-title">Account policy settings</span><span class="m-sum">The example Dockerfile runs <code>NET ACCOUNTS /MINPWLEN:14 /MAXPWAGE:60 /MINPWAGE:14 /LOCKOUTTHRESHOLD:5</code>.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Every container built from the image should get the same password and lockout rules.</p>
+        <p class="m-how"><strong>How you get it:</strong> Run <code>NET ACCOUNTS</code> in the Dockerfile.</p>
+        <pre><code># Configure account policies for password complexity and lockout
+RUN powershell -Command \
+      "Write-Output 'Configuring Account Policies (Password/Lockout)...'; \
+      NET ACCOUNTS /MINPWLEN:14 /MAXPWAGE:60 /MINPWAGE:14 /LOCKOUTTHRESHOLD:5</code></pre>
         <ul><li><code>MINPWLEN</code> 14 is the minimum password length. The range is 0-14 characters and the default is six.</li><li><code>MAXPWAGE</code> 60 is how many days a password stays valid. The range is 1-999 and the default is 90. UNLIMITED sets no limit, and it cannot be less than <code>MINPWAGE</code>.</li><li><code>LOCKOUTTHRESHOLD</code> 5 locks the account after 5 wrong attempts.</li></ul>
       </details></li>
       <li><details class="method">
-        <summary><span class="m-num">15.5</span><span class="m-title">Why audit policies</span><span class="m-sum">Audit logs show sign-in attempts and privilege use inside the container.</span></summary>
-        <ul><li>They help spot unauthorized access and suspicious behaviour, and meet rules such as HIPAA, PCI-DSS and GDPR.</li><li>After a breach they help trace what the attackers did. Alerts on events such as failed logins catch attacks early.</li><li>Logging privileged operations shows who touched sensitive resources.</li><li>Events are captured while the container runs, even though it is short-lived.</li><li>Forward them to a central system, such as the ELK stack or AWS CloudWatch.</li></ul>
+        <summary><span class="m-num">15.4</span><span class="m-title">Why audit policies</span><span class="m-sum">Audit logs show sign-in attempts and privilege use inside the container.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Without audit logs you cannot see sign-in attempts or privilege use inside a container, or trace a breach later.</p>
+        <p class="m-how"><strong>How you get it:</strong> Turn on audit policies in the image, and forward the events to a central system such as the ELK stack or CloudWatch.</p>
+        <ul><li>They help spot unauthorized access and suspicious behaviour, and meet rules such as HIPAA, PCI-DSS and GDPR.</li><li>After a breach they help trace what the attackers did. Alerts on events such as failed logins catch attacks early.</li><li>Logging privileged operations shows who touched sensitive resources.</li><li>Events are captured while the container runs, even though it is short-lived.</li></ul>
       </details></li>
       <li><details class="method">
-        <summary><span class="m-num">15.6</span><span class="m-title">Audit policy settings</span><span class="m-sum">The example sets the registry value <code>SCENoApplyLegacyAuditPolicy</code> to 0 and runs <code>auditpol</code> for the Logon subcategory.</span></summary>
-        <ul><li>The value 0 turns off the legacy audit policy format, so the newer, more detailed audit policies apply.</li><li>The guide says Logon auditing records both successful and failed logons. Its example command shows <code>/failure:enable</code>.</li><li>The example also copies LogMonitor into the image, so the container writes its logs to STDOUT.</li></ul>
+        <summary><span class="m-num">15.5</span><span class="m-title">Audit policy settings</span><span class="m-sum">The example sets the registry value <code>SCENoApplyLegacyAuditPolicy</code> to 0 and runs <code>auditpol</code> for the Logon subcategory.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Windows logs only the security events its audit policy asks for, so the container needs that policy set.</p>
+        <p class="m-how"><strong>How you get it:</strong> Set the audit policy in the Dockerfile, and copy LogMonitor in so the events reach STDOUT.</p>
+        <pre><code># Configure audit policies for logging security events
+RUN powershell -Command \
+    "Write-Host 'Configuring Audit Policy..'; \
+    Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Lsa' -Name 'SCENoApplyLegacyAuditPolicy' -Value 0; \
+    auditpol /set /category:"Logon/Logoff" /subcategory:"Logon" /failure:enable
+# Creates STDOUT on Windows Containers (check GitHub LogMonitor:: https://github.com/microsoft/windows-container-tools/blob/main/LogMonitor/README.md)
+COPY LogMonitor.exe LogMonitorConfig.json 'C:\\LogMonitor\\'
+WORKDIR /LogMonitor</code></pre>
+        <ul><li>The value 0 turns off the legacy audit policy format, so the newer, more detailed audit policies apply.</li><li>The guide says Logon auditing records both successful and failed logons. Its example command shows <code>/failure:enable</code>.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -431,27 +718,86 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">16.1</span><span class="m-title">Why IIS settings matter</span><span class="m-sum">Isolation is not enough. A badly set up IIS can show its server version or folder lists, or send data unencrypted.</span></summary>
-        <ul><li>Security headers help against cross-site scripting (XSS), clickjacking and information disclosure.</li><li>Compression saves bandwidth, and logging the right fields helps troubleshooting.</li><li>Setting it all in the Dockerfile keeps every new container the same, with less manual work and fewer mistakes.</li><li>It also helps meet rules such as PCI-DSS and HIPAA, which ask for HTTPS and request logs.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> A badly set up IIS can show its version or folder lists, or send data unencrypted, even inside a container.</p>
+        <p class="m-how"><strong>How you get it:</strong> Set IIS up in the Dockerfile, so every new container gets the same safe settings.</p>
+        <ul><li>Security headers help against cross-site scripting (XSS), clickjacking and information disclosure.</li><li>Compression saves bandwidth, and logging the right fields helps troubleshooting.</li><li>It also helps meet rules such as PCI-DSS and HIPAA, which ask for HTTPS and request logs.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">16.2</span><span class="m-title">HTTPS only</span><span class="m-sum">If the container terminates SSL, remove the HTTP binding on port 80 and add HTTPS on port 443.</span></summary>
-        <ul><li>Then all traffic to IIS is encrypted.</li><li>Use this step only when SSL ends inside the container.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Plain HTTP on port 80 sends data unencrypted.</p>
+        <p class="m-how"><strong>How you get it:</strong> If SSL ends in the container, remove the port 80 HTTP binding and add HTTPS on port 443 in the Dockerfile.</p>
+        <pre><code># Enforce HTTPS (disable HTTP) -- Only if container is target for SSL termination
+RUN powershell -Command \
+    "$httpBinding = Get-WebBinding -Name 'Default Web Site' -Protocol http | Where-Object { $_.bindingInformation -eq '*:80:' }; \
+    if ($httpBinding) { Remove-WebBinding -Name 'Default Web Site' -Protocol http -Port 80; } \
+    $httpsBinding = Get-WebBinding -Name 'Default Web Site' -Protocol https | Where-Object { $_.bindingInformation -eq '*:443:' }; \
+    if (-not $httpsBinding) { New-WebBinding -Name 'Default Web Site' -Protocol https -Port 443 -IPAddress '*'; }"</code></pre>
+        <ul><li>Then all traffic to IIS is encrypted.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">16.3</span><span class="m-title">Security headers</span><span class="m-sum">The example adds response headers to IIS.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> IIS is a common target for cross-site scripting, clickjacking and information disclosure.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add the security response headers in the Dockerfile.</p>
+        <pre><code># Use secure headers
+RUN powershell -Command \
+    "Write-Host 'Adding security headers...'; \
+    ...
+    Add-WebConfigurationProperty -pspath 'MACHINE/WEBROOT/APPHOST' -filter "system.webServer/httpProtocol/customHeaders" -name "." -value @{name='Strict-Transport-Security';value='max-age=31536000; includeSubDomains'}; \
+    Add-WebConfigurationProperty -pspath 'MACHINE/WEBROOT/APPHOST' -filter "system.webServer/httpProtocol/customHeaders" -name "." -value @{name='X-Content-Type-Options';value='nosniff'}; \
+    Add-WebConfigurationProperty -pspath 'MACHINE/WEBROOT/APPHOST' -filter "system.webServer/httpProtocol/customHeaders" -name "." -value @{name='X-XSS-Protection';value='1; mode=block'}; \
+    Add-WebConfigurationProperty -pspath 'MACHINE/WEBROOT/APPHOST' -filter "system.webServer/httpProtocol/customHeaders" -name "." -value @{name='X-Frame-Options';value='DENY'};"</code></pre>
         <ul><li><code>Strict-Transport-Security</code> with <code>max-age=31536000; includeSubDomains</code> makes browsers use only HTTPS, for 1 year and on all subdomains.</li><li><code>X-Content-Type-Options: nosniff</code> stops browsers from MIME-sniffing a response away from the declared Content-Type.</li><li><code>X-XSS-Protection: 1; mode=block</code> turns on the browser&#x27;s XSS protection.</li><li><code>X-Frame-Options: DENY</code> stops the page from loading in iframes, against clickjacking.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">16.4</span><span class="m-title">Log the client IP</span><span class="m-sum">Add <code>X-Forwarded-For</code> as a custom IIS log field.</span></summary>
-        <ul><li>By default IIS logs only the IP of the load balancer or reverse proxy.</li><li>This field records the real client IP for audits, analytics and troubleshooting.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> By default IIS logs only the IP of the load balancer or reverse proxy, not the real client.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add <code>X-Forwarded-For</code> as a custom IIS log field in the Dockerfile.</p>
+        <pre><code>RUN powershell -Command \
+    ...
+    Add-WebConfigurationProperty -pspath 'MACHINE/WEBROOT/APPHOST' -filter 'system.applicationHost/sites/siteDefaults/logFile/customFields' -name "." -value @{logFieldName='X-Forwarded-For';sourceName='X-Forwarded-For';sourceType='RequestHeader'}; \</code></pre>
+        <ul><li>This field records the real client IP for audits, analytics and troubleshooting.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">16.5</span><span class="m-title">Hide details</span><span class="m-sum">Set <code>removeServerHeader</code> to true, so responses do not show the IIS version.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Server version headers, folder lists and default error pages tell attackers more than they need to know.</p>
+        <p class="m-how"><strong>How you get it:</strong> In the Dockerfile, remove the Server header, turn off directory browsing and pass the app&#x27;s own error pages through.</p>
+        <pre><code># Disable IIS version disclosure
+RUN powershell -Command \
+    "Write-Host 'Disabling IIS version disclosure...'; \
+    Import-Module WebAdministration; \
+    Set-WebConfigurationProperty -pspath 'MACHINE/WEBROOT/APPHOST' -filter "system.webServer/security/requestFiltering" -name "removeServerHeader" -value "true";"
+
+# Set IIS Logging Best Practices
+RUN powershell -Command \
+    Set-WebConfigurationProperty -pspath 'MACHINE/WEBROOT/APPHOST' -filter "system.webServer/directoryBrowse" -name "enabled" -value "false"; \
+    Set-WebConfigurationProperty -pspath 'MACHINE/WEBROOT/APPHOST' -filter "system.webServer/httpErrors" -name "existingResponse" -value "PassThrough"; \</code></pre>
         <ul><li>Turn off directory browsing, so IIS shows no folder list when there is no default document.</li><li>Set <code>existingResponse</code> under <code>httpErrors</code> to PassThrough, so the app&#x27;s own error pages show instead of the IIS defaults.</li><li>The guide also lists detailed error mode, which shows detailed errors to local requests only.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">16.6</span><span class="m-title">Compression and folder rights</span><span class="m-sum">Turn on dynamic and static compression to cut bandwidth and load times.</span></summary>
-        <ul><li>The example enables <code>IIS-HttpCompressionDynamic</code> and sets <code>doDynamicCompression</code> and <code>doStaticCompression</code> to true.</li><li>It uses <code>Set-Acl</code> to give IIS_IUSRS and Users Read and Execute rights on <code>C:\inetpub\wwwroot</code>.</li><li>They can read the files but not change them, which limits tampering.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Uncompressed responses waste bandwidth, and loose folder rights let files in the web root be changed.</p>
+        <p class="m-how"><strong>How you get it:</strong> In the Dockerfile, turn on compression and give IIS_IUSRS and Users read and execute rights on the web root.</p>
+        <pre><code># Enable IIS dynamic and static compression to optimize performance
+RUN powershell -Command \
+    "Write-Host 'Enabling IIS compression...'; \
+    Enable-WindowsOptionalFeature -Online -FeatureName IIS-HttpCompressionDynamic; \
+    Import-Module WebAdministration; \
+    Set-WebConfigurationProperty -pspath 'MACHINE/WEBROOT/APPHOST' -filter "system.webServer/urlCompression" -name "doDynamicCompression" -value "true"; \
+    Set-WebConfigurationProperty -pspath 'MACHINE/WEBROOT/APPHOST' -filter "system.webServer/urlCompression" -name "doStaticCompression" -value "true"
+
+# Ensure proper folder permissions using PowerShell's Set-Acl
+RUN powershell -Command \
+    "Write-Host 'Setting folder permissions for IIS...'; \
+    $path = 'C:\\inetpub\\wwwroot'; \
+    $acl = Get-Acl $path; \
+    $iusr = New-Object System.Security.Principal.NTAccount('IIS_IUSRS'); \
+    $rule = New-Object System.Security.AccessControl.FileSystemAccessRule($iusr, 'ReadAndExecute', 'ContainerInherit, ObjectInherit', 'None', 'Allow'); \
+    $acl.SetAccessRule($rule); \
+    $users = New-Object System.Security.Principal.NTAccount('Users'); \
+    $rule2 = New-Object System.Security.AccessControl.FileSystemAccessRule($users, 'ReadAndExecute', 'ContainerInherit, ObjectInherit', 'None', 'Allow'); \
+    $acl.SetAccessRule($rule2); \
+    Set-Acl -Path $path -AclObject $acl"</code></pre>
+        <ul><li>They can read the files but not change them, which limits tampering.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -465,15 +811,23 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">17.1</span><span class="m-title">Why least privilege</span><span class="m-sum">Give a container only the permissions it needs to work.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> A container with more rights than it needs gives an attacker more to work with if it is breached.</p>
+        <p class="m-how"><strong>How you get it:</strong> Give each container only the permissions it needs to work.</p>
         <ul><li>Fewer rights means a smaller attack surface.</li><li>If a container is breached, the attacker can do less and has a harder time escalating.</li><li>In multitenant setups, it helps stop one tenant&#x27;s container from reaching another&#x27;s data.</li><li>Standards such as PCI DSS, HIPAA and GDPR ask for it, and it makes misconfigurations less dangerous.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">17.2</span><span class="m-title">Run as ContainerUser</span><span class="m-sum">Add <code>USER ContainerUser</code> to the Dockerfile, so the app does not run as the default Administrator account.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> By default the app in a Windows container runs as the Administrator account.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add USER ContainerUser to the Dockerfile.</p>
+        <pre><code># Strongly recommended that when deploying a Windows server container to any multi-tenant environment that your application runs via the ContainerUser account
+USER ContainerUser</code></pre>
         <ul><li>ContainerUser is a non-admin account with limited rights.</li><li>The guide strongly recommends it for any multi-tenant environment.</li><li>A compromised app then cannot change critical system files or other containers.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">17.3</span><span class="m-title">Final thoughts</span><span class="m-sum">Many usual Windows security practices still apply inside containers.</span></summary>
-        <ul><li>Use strong account policies, secure IIS, enforce HTTPS, keep strict firewall rules and limit access to key files.</li><li>Audit and log regularly to catch suspicious activity early.</li><li>Secure every layer, from the base image to the running container.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Moving to containers does not remove the need for the usual Windows security work.</p>
+        <p class="m-how"><strong>How you get it:</strong> Keep the usual Windows practices inside the container, and secure every layer from the base image to the running container.</p>
+        <ul><li>Use strong account policies, secure IIS, enforce HTTPS, keep strict firewall rules and limit access to key files.</li><li>Audit and log regularly to catch suspicious activity early.</li></ul>
       </details></li>
     </ul>
   </section>
