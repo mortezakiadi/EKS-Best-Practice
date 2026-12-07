@@ -483,7 +483,7 @@ strategy:
         <summary><span class="m-num">7.3</span><span class="m-title">Add CoreDNS replicas</span><span class="m-sum">Scale CoreDNS out with NodeLocal DNS or the cluster proportional autoscaler.</span></summary>
         <p class="m-why"><strong>Why it exists:</strong> One small CoreDNS deployment cannot answer every lookup in a growing cluster.</p>
         <p class="m-how"><strong>How you get it:</strong> Add NodeLocal DNS or the cluster proportional autoscaler to the cluster. With the CoreDNS EKS add-on, consider its autoscaling option.</p>
-        <ul><li>NodeLocal DNS runs one copy per node as a DaemonSet. It costs more compute, but avoids failed lookups and answers faster.</li><li>The cluster proportional autoscaler scales on nodes or cores, not on queries. By default it adds a replica per 256 cores or 16 nodes, whichever comes first.</li><li>It scales up at once when needed and down slowly, to stay stable.</li></ul>
+        <ul><li>NodeLocal DNS runs one copy per node as a DaemonSet. It costs more compute, but avoids failed lookups and answers faster.</li><li>The cluster proportional autoscaler scales on nodes or cores, not on queries. By default it adds a replica per 256 cores or 16 nodes, whichever comes first.</li><li>The add-on&#x27;s autoscaling scales up at once when needed and down slowly, to stay stable.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">7.4</span><span class="m-title">Scale the Metrics Server up, not out</span><span class="m-sum">More Metrics Server replicas make it highly available, but do not let it handle more metrics. For that, scale it vertically.</span></summary>
@@ -884,8 +884,8 @@ spec:
       <li><details class="method">
         <summary><span class="m-num">14.6</span><span class="m-title">Watch the SLOs on your cluster</span><span class="m-sum">The perf-tests repo has Grafana dashboards for cluster latency. They use kube-prometheus-stack, and Amazon Managed Prometheus and Grafana work too.</span></summary>
         <p class="m-why"><strong>Why it exists:</strong> Without a dashboard, you cannot see your cluster against the SLOs at a glance.</p>
-        <p class="m-how"><strong>How you get it:</strong> Add kube-prometheus-stack to the cluster, or use Amazon Managed Prometheus and Grafana, then load the perf-tests dashboards.</p>
-        <ul><li>The dashboards need the Prometheus rules in <code>prometheus-rules.yaml</code> from perf-tests.</li><li>Check that the namespace in the file fits your setup, and that the labels match <code>prometheus.prometheusSpec.ruleSelector</code> if you use kube-prometheus-stack.</li><li><code>slo.json</code> shows the cluster against the Kubernetes SLOs.</li><li>For other views, use projects such as kube-state-metrics. Most common plugins also emit Prometheus metrics, and the Observability Best Practices Guide has more examples.</li></ul>
+        <p class="m-how"><strong>How you get it:</strong> Add kube-prometheus-stack to the cluster, or use Amazon Managed Prometheus and Grafana, with the perf-tests dashboards.</p>
+        <ul><li>The dashboards need the Prometheus rules in <code>prometheus-rules.yaml</code> from perf-tests.</li><li><code>slo.json</code> shows the cluster against the Kubernetes SLOs.</li><li>For other views, use projects such as kube-state-metrics. Most common plugins also emit Prometheus metrics, and the Observability Best Practices Guide has more examples.</li></ul>
       </details></li>
     </ul>
   </section>
