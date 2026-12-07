@@ -425,8 +425,7 @@ spec:
         memory: 800Mi
       requests:
         cpu: .1
-        memory: 128Mi
-```</code></pre>
+        memory: 128Mi</code></pre>
         <ul><li>Per Microsoft, a Nano Server base image needs at least 30MB and Server Core 45MB. Components such as .NET Framework and IIS add more.</li><li>This lowers the risk of running out of memory but does not remove it. Set CloudWatch alerts and fixes for memory exhaustion.</li></ul>
       </details></li>
     </ul>
@@ -530,7 +529,6 @@ scheduling:
     key: os
     operator: Equal
     value: "windows"
-```
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -584,8 +582,7 @@ spec:
   containers:
   - name: run-as-username-demo
   nodeSelector:
-    kubernetes.io/os: windows
-```</code></pre>
+    kubernetes.io/os: windows</code></pre>
         <ul><li>Pod-level settings apply to all containers. A container-level setting wins over the pod-level one.</li><li>Example values are <code>ContainerAdministrator</code>, <code>ContainerUser</code>, <code>NT AUTHORITY\NETWORK SERVICE</code> and <code>NT AUTHORITY\LOCAL SERVICE</code>.</li><li>There are username limits to know about, listed in the Kubernetes docs.</li><li>Use ContainerAdministrator only when needed, such as to set PATH: switch with <code>USER</code>, run <code>setx /M PATH</code>, then switch back to ContainerUser.</li></ul>
       </details></li>
       <li><details class="method">
