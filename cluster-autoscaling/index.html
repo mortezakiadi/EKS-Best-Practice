@@ -515,7 +515,7 @@ data:
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">8.7</span><span class="m-title">Accelerators</span><span class="m-sum">A new GPU node&#x27;s device plugin can take minutes to report the GPU. Until then pods cannot land, and the autoscaler may scale out again for nothing.</span></summary>
-        <p class="m-why"><strong>Why it exists:</strong> A GPU takes minutes to show up on a new node, so the autoscaler may scale out again for nothing, and an idle GPU node may never scale down.</p>
+        <p class="m-why"><strong>Why it exists:</strong> A GPU takes minutes to show up on a new node, so the autoscaler may scale out again for nothing, and a GPU node with busy CPU or memory is not scaled down even when its GPU sits unused.</p>
         <p class="m-how"><strong>How you get it:</strong> Have the kubelet on GPU nodes label each node before it joins, with <code>--node-labels k8s.amazonaws.com/accelerator=$ACCELERATOR_TYPE</code>.</p>
         <ul><li>The autoscaler then applies its rules for accelerator nodes.</li><li>Accelerator nodes must still follow the identical-scheduling-properties rule.</li></ul>
       </details></li>
