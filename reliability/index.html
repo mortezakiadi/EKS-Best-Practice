@@ -45,23 +45,32 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">1.1</span><span class="m-title">What reliable means</span><span class="m-sum">A system is reliable if, over time, it keeps working and meets demand even as its environment changes. To do that it must notice failures, heal itself and scale with demand.</span></summary>
-        <ul><li>The guide is for developers and architects who build and run highly available, fault-tolerant services on EKS.</li><li>It groups the advice under three topics: applications, the control plane and the data plane.</li><li>Good container app design is not enough on its own. The infrastructure under it, the control plane and data plane, must be reliable too.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> A workload only stays reliable if both the app and the infrastructure under it keep working as things change.</p>
+        <p class="m-how"><strong>How you get it:</strong> Build the app well, and also make sure the control plane and data plane under it are reliable.</p>
+        <ul><li>The guide is for developers and architects who build and run highly available, fault-tolerant services on EKS.</li><li>It groups the advice under three topics: applications, the control plane and the data plane.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">1.2</span><span class="m-title">The control plane is AWS&#x27;s job</span><span class="m-sum">AWS is responsible for the reliability of the Kubernetes control plane.</span></summary>
-        <ul><li>EKS runs the control plane across three Availability Zones in a Region.</li><li>It manages the availability and scaling of the API servers and the etcd cluster for you.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Every cluster needs a control plane that stays up and scales, and EKS saves you from installing and running your own.</p>
+        <p class="m-how"><strong>How you get it:</strong> Nothing to set up. AWS runs it across three zones and keeps the API servers and etcd available and scaled.</p>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">1.3</span><span class="m-title">The data plane is shared</span><span class="m-sum">You and AWS share the data plane. EKS offers four kinds of worker nodes, and the more AWS manages, the less is left to you.</span></summary>
-        <ul><li><strong>EKS Auto Mode</strong>, the most managed: it provisions, scales and updates nodes, and manages compute, networking and storage.</li><li>Auto Mode AMIs come out often, and clusters move to the latest one on their own to pick up CVE fixes and patches. Disruption controls on your NodePools set when that happens.</li><li><strong>Fargate</strong>: provisions and scales the data plane, with one pod per node.</li><li><strong>Managed node groups</strong>: provision and update the nodes.</li><li><strong>Self-managed nodes</strong>: the least managed option.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Someone has to provision, scale and patch the worker nodes, and how much of that falls to you depends on the node type.</p>
+        <p class="m-how"><strong>How you get it:</strong> Pick the most AWS-managed option that fits your workloads. The more AWS manages, the less is left for you to do.</p>
+        <ul><li><strong>EKS Auto Mode</strong>, the most managed: it provisions, scales and updates nodes, and manages compute, networking and storage.</li><li>Auto Mode AMIs come out often, and clusters move to the latest one on their own to pick up CVE fixes and patches. Disruption controls on your NodePools set when that happens.</li><li><strong>Fargate</strong>: provisions and scales the data plane, with one pod per node.</li><li><strong>Managed node groups</strong> provision and update the nodes. <strong>Self-managed nodes</strong> are the least managed option.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">1.4</span><span class="m-title">Managed node groups</span><span class="m-sum">They automate creating EC2 nodes and managing their lifecycle. You create, scale and upgrade them through the EKS API.</span></summary>
-        <ul><li>That works from the console, the AWS API or CLI, CloudFormation, Terraform or <code>eksctl</code>.</li><li>The nodes run EKS-optimized Amazon Linux 2 in your account. You can turn on SSH to install your own packages.</li><li>They run in an EKS-managed Auto Scaling group that can span several zones. The subnets you give decide which.</li><li>EKS tags them so the Cluster Autoscaler can use them.</li><li>EKS builds patched AMIs. You deploy them, and you start node updates, which EKS then manages.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Running EC2 worker nodes by hand means creating them and handling their whole lifecycle yourself.</p>
+        <p class="m-how"><strong>How you get it:</strong> Create them through the EKS API. When EKS publishes a patched AMI, deploy it by starting the node update; EKS then manages the update.</p>
+        <ul><li>That works from the console, the AWS API or CLI, CloudFormation, Terraform or <code>eksctl</code>.</li><li>The nodes run EKS-optimized Amazon Linux 2 in your account. You can turn on SSH to install your own packages.</li><li>They run in an EKS-managed Auto Scaling group that can span several zones. The subnets you give decide which.</li><li>EKS tags them so the Cluster Autoscaler can use them.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">1.5</span><span class="m-title">Self-managed nodes</span><span class="m-sum">You can build them from the EKS-optimized Linux AMI, but patching and upgrading the AMI and nodes is up to you.</span></summary>
-        <ul><li>Create them with <code>eksctl</code>, CloudFormation or other infrastructure-as-code tools, so upgrades are easy.</li><li>Consider moving to new nodes when you update. The old node group is tainted <code>NoSchedule</code> and drained once the new stack can take the pods.</li><li>An in-place upgrade is also possible.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> With self-managed nodes, nothing patches or upgrades the AMI and the nodes for you.</p>
+        <p class="m-how"><strong>How you get it:</strong> Create them with <code>eksctl</code>, CloudFormation or other infrastructure-as-code tools, so upgrades stay easy.</p>
+        <ul><li>Consider moving to new nodes when you update. The old node group is tainted <code>NoSchedule</code> and drained once the new stack can take the pods.</li><li>An in-place upgrade is also possible.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -74,35 +83,111 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">2.1</span><span class="m-title">The aim</span><span class="m-sum">Users expect the app to stay up, during changes and most of all during traffic spikes. Removing single points of failure is a key step.</span></summary>
-        <ul><li>A scalable setup grows and shrinks with what the business needs.</li><li>Kubernetes is declarative. Once the app is set up, it keeps working to make the current state match the desired state.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Users expect the app to stay up, and one single point of failure can take it down.</p>
+        <p class="m-how"><strong>How you get it:</strong> Remove single points of failure, and let Kubernetes keep the current state in line with the desired state.</p>
+        <ul><li>A scalable setup grows and shrinks with what the business needs.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">2.2</span><span class="m-title">Set Pod Disruption Budgets</span><span class="m-sum">A Pod Disruption Budget limits how much of an app can be disrupted at once. Set one when part of a workload must always be available.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Node drains and scale-downs evict pods, and without a limit they can take too much of an app down at once.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add a PodDisruptionBudget that selects the app&#x27;s pods. This one keeps at least three of them running.</p>
+        <pre><code>apiVersion: policy/v1beta1
+kind: PodDisruptionBudget
+metadata:
+  name: my-svc-pdb
+spec:
+  minAvailable: 3
+  selector:
+    matchLabels:
+      app: my-svc</code></pre>
         <ul><li>EKS Auto Mode, Karpenter and the Cluster Autoscaler respect them when scaling down.</li><li>EKS Auto Mode, Karpenter and managed node groups respect them when updating nodes.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">2.3</span><span class="m-title">No single pods; run several replicas</span><span class="m-sum">If the whole app is one pod, it is down when that pod ends. Use a Deployment instead.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> An app that is one pod is down whenever that pod ends.</p>
+        <p class="m-how"><strong>How you get it:</strong> Run the app as a Deployment and set <code>replicas</code> above one.</p>
+        <pre><code>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spread-host-az
+  ...
+spec:
+  replicas: 4
+  ...</code></pre>
         <ul><li>If a pod from a Deployment fails or is terminated, the Deployment controller starts a new one to keep the replica count.</li><li>With several replicas, the others keep serving at lower capacity while a replacement starts.</li><li>The Horizontal Pod Autoscaler can change the replica count with demand.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">2.4</span><span class="m-title">Spread replicas with anti-affinity</span><span class="m-sum">Replicas help little if they all sit on one node that fails. Spread them across nodes, and across zones for more reliability.</span></summary>
-        <ul><li>The guide&#x27;s example asks the scheduler to <em>prefer</em> separate zones (weight 100) and separate hosts (weight 99).</li><li>It does not require them. If it did, no more pods could be placed once every zone had one.</li><li>If the app needs exactly three replicas, you can use <code>requiredDuringSchedulingIgnoredDuringExecution</code> with <code>topologyKey: topology.kubernetes.io/zone</code>. Then no two pods share a zone.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Replicas help little if they all sit on one node, or in one zone, that fails.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add pod anti-affinity to the Deployment&#x27;s pod template. This one prefers separate zones first and separate hosts second.</p>
+        <pre><code>apiVersion: apps/v1
+kind: Deployment
+...
+spec:
+  ...
+  template:
+    ...
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - web-server
+              topologyKey: topology.kubernetes.io/zone
+            weight: 100
+          - podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - web-server
+              topologyKey: kubernetes.io/hostname
+            weight: 99</code></pre>
+        <ul><li>It does not require them. If it did, no more pods could be placed once every zone had one.</li><li>If the app needs exactly three replicas, you can use <code>requiredDuringSchedulingIgnoredDuringExecution</code> with <code>topologyKey: topology.kubernetes.io/zone</code>. Then no two pods share a zone.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">2.5</span><span class="m-title">Or spread them with topology spread constraints</span><span class="m-sum">These give more control over the spread. They work well when you want several replicas in each zone or host.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Anti-affinity only pushes pods apart, and you may want a set number of replicas in each zone or host.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add <code>topologySpreadConstraints</code> to the Deployment&#x27;s pod template.</p>
+        <pre><code>apiVersion: apps/v1
+kind: Deployment
+...
+spec:
+  ...
+  template:
+    ...
+    spec:
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: "topology.kubernetes.io/zone"
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          ...</code></pre>
         <ul><li>Anti-affinity pushes pods apart, so it can leave one replica alone in a domain. That is poor for fault tolerance and wastes resources.</li><li><code>maxSkew</code> sets how uneven the spread may get. With 10 replicas in 3 zones, a value of 1 gives a spread like 4,3,3, and a value of 10 allows 10,0,0.</li><li><code>topologyKey</code> is the node label that defines the domain, such as <code>topology.kubernetes.io/zone</code>.</li><li><code>whenUnsatisfiable</code> says what the scheduler does if it cannot meet the constraint. <code>labelSelector</code> finds the pods to count.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">2.6</span><span class="m-title">Run the Metrics Server</span><span class="m-sum">HPA and VPA need app metrics to scale. The Metrics Server collects CPU and memory use from the kubelets and serves it in the Metrics API format.</span></summary>
-        <ul><li>It keeps no data and is not a monitoring tool.</li><li>To track state over time, use a monitoring tool such as Prometheus or Amazon CloudWatch.</li><li>The EKS docs show how to install it.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> The pod autoscalers cannot scale an app without its CPU and memory use.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add the Kubernetes Metrics Server to the cluster.</p>
+        <ul><li>It keeps no data and is not a monitoring tool.</li><li>To track state over time, use a monitoring tool such as Prometheus or Amazon CloudWatch.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">2.7</span><span class="m-title">Horizontal Pod Autoscaler</span><span class="m-sum">HPA scales the app with demand so peaks do not hurt users. It is a control loop that keeps reading metrics from an API.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Traffic peaks can hurt users if the replica count stays fixed.</p>
+        <p class="m-how"><strong>How you get it:</strong> Give the HPA one of these three metrics APIs to read from. It needs one of them to scale the app.</p>
         <ul><li><code>metrics.k8s.io</code>, the Resource Metrics API: CPU and memory use of pods.</li><li><code>custom.metrics.k8s.io</code>: metrics from other collectors such as Prometheus, from inside the cluster.</li><li><code>external.metrics.k8s.io</code>: metrics from outside the cluster, such as SQS queue depth or ELB latency. Batch work often scales on jobs waiting in an SQS queue.</li><li>The Prometheus Adapter exposes Prometheus metrics to HPA. KEDA scales workloads on many kinds of events.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">2.8</span><span class="m-title">Vertical Pod Autoscaler</span><span class="m-sum">VPA adjusts the CPU and memory reserved for pods to right-size them. It can scale them or only give recommendations.</span></summary>
-        <ul><li>It does not resize pods in place. It recreates the pod, so the app may be briefly unavailable.</li><li>The EKS docs walk through setting it up.</li><li>Fairwinds Goldilocks shows VPA recommendations in a dashboard, and can scale pods from them.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Pods that reserve too much or too little CPU and memory waste resources or run short.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add the Vertical Pod Autoscaler to the cluster. Fairwinds Goldilocks can sit on top to show its recommendations in a dashboard.</p>
+        <ul><li>It does not resize pods in place. It recreates the pod, so the app may be briefly unavailable.</li><li>Goldilocks can also scale pods from those recommendations.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -115,34 +200,50 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">3.1</span><span class="m-title">Be able to roll back</span><span class="m-sum">Test deployments in a lower environment before production. A CI/CD pipeline can automate the tests and revert a bad release quickly.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> A bad release can hurt users, and without a way to undo it you cannot back out fast.</p>
+        <p class="m-how"><strong>How you get it:</strong> Test in a lower environment first, and use a CI/CD pipeline that can revert a bad release quickly.</p>
         <ul><li>You usually update a Deployment by changing its container image, for example with <code>kubectl ... set image</code>.</li><li>The <code>--record</code> argument records the change, which helps a later rollback.</li><li><code>kubectl rollout history deployment</code> lists the recorded changes. <code>kubectl rollout undo deployment &lt;DEPLOYMENT_NAME&gt;</code> undoes one.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">3.2</span><span class="m-title">Tune rolling updates</span><span class="m-sum">By default a Deployment replaces only part of its pods at a time. <code>RollingUpdateStrategy</code> controls how.</span></summary>
-        <ul><li><strong>Max Unavailable</strong>: the most pods that may be unavailable during the update.</li><li><strong>Max Surge</strong>: the most pods that may be created above the desired count.</li><li>The default max unavailable is 25%. With 100 pods, only 75 may be working during a rollout.</li><li>If the app needs at least 80 pods, set max unavailable to 20%.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Replacing too many pods at once during a rollout can leave too few serving users.</p>
+        <p class="m-how"><strong>How you get it:</strong> Set max unavailable so enough pods keep working through a rollout. If the app needs 80 of its 100 pods, set it to 20%.</p>
+        <ul><li><strong>Max Unavailable</strong>: the most pods that may be unavailable during the update.</li><li><strong>Max Surge</strong>: the most pods that may be created above the desired count.</li><li>The default max unavailable is 25%. With 100 pods, only 75 may be working during a rollout.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">3.3</span><span class="m-title">Blue/green deployments</span><span class="m-sum">Build an identical environment for the new version and send traffic to it. If it works, remove the old one; if not, send traffic back.</span></summary>
-        <ul><li>In Kubernetes, create a new Deployment that matches the old one.</li><li>Once its pods run without errors, change the <code>selector</code> of the Service to point at them.</li><li>Flux, Jenkins and Spinnaker can automate this. An AWS Containers Blog post shows it with the AWS Load Balancer Controller.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Some changes are risky, and you want to be able to switch back to the old version at once.</p>
+        <p class="m-how"><strong>How you get it:</strong> Create a new Deployment that matches the old one. Once its pods run without errors, change the Service&#x27;s <code>selector</code> to point at them.</p>
+        <ul><li>Flux, Jenkins and Spinnaker can automate this. An AWS Containers Blog post shows it with the AWS Load Balancer Controller.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">3.4</span><span class="m-title">Canary deployments</span><span class="m-sum">A variant of blue/green. A small new Deployment runs beside the old one and gets a small share of traffic.</span></summary>
-        <ul><li>If its metrics are as good or better, shift more traffic and scale it up until it has all of it.</li><li>If there is a problem, send all traffic back to the old Deployment.</li><li>Kubernetes has no built-in canary. Tools such as Flagger with Istio do it.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> A new version may behave badly under real traffic, and you want only a few users to see it at first.</p>
+        <p class="m-how"><strong>How you get it:</strong> Kubernetes has no built-in canary, so add a tool such as Flagger with Istio to the cluster.</p>
+        <ul><li>If its metrics are as good or better, shift more traffic and scale it up until it has all of it.</li><li>If there is a problem, send all traffic back to the old Deployment.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">3.5</span><span class="m-title">The three probes</span><span class="m-sum">Kubernetes can spot failing pods and replace them. It has liveness, startup (Kubernetes 1.16 and later) and readiness probes.</span></summary>
-        <ul><li>The kubelet runs them. It can run a shell command in the container, send an HTTP GET, or open a TCP socket on a port.</li><li>An <code>exec</code> probe&#x27;s command must exit before <code>timeoutSeconds</code> runs out. Otherwise <code>&lt;defunct&gt;</code> processes build up and the node fails.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Apps crash or hang, and without health checks someone has to notice and restart them by hand.</p>
+        <p class="m-how"><strong>How you get it:</strong> Pick the probe by what it must catch, and the check by what your app offers: a command, an HTTP GET or a TCP socket.</p>
+        <ul><li>An <code>exec</code> probe&#x27;s command must exit before <code>timeoutSeconds</code> runs out. Otherwise <code>&lt;defunct&gt;</code> processes build up and the node fails.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">3.6</span><span class="m-title">Liveness probes remove stuck pods</span><span class="m-sum">A liveness probe catches deadlocks, where the process runs but the app no longer responds. A pod that keeps failing it is terminated.</span></summary>
-        <ul><li>Example: an HTTP GET to port 80. A reply from 200 to 399 counts as healthy.</li><li><code>initialDelaySeconds</code> delays the first check.</li><li>Do not let every pod fail at once. Kubernetes would replace them all, taking the app offline and loading the control plane with new pods that also fail.</li><li>Do not make it depend on something outside the pod, such as an external database.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> A deadlocked app keeps running but stops answering, so the pod looks alive while it is useless.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add a liveness probe, for example an HTTP GET on the app&#x27;s port 80, and use <code>initialDelaySeconds</code> to hold off the first check.</p>
+        <ul><li>A reply from 200 to 399 counts as healthy.</li><li>Do not let every pod fail at once. Kubernetes would replace them all, taking the app offline and loading the control plane with new pods that also fail.</li><li>Do not make it depend on something outside the pod, such as an external database.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">3.7</span><span class="m-title">Startup probes for slow starters</span><span class="m-sum">A startup probe holds off the liveness and readiness probes until the app is up. Until it passes, the other probes are off.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> A slow-starting app can fail its liveness or readiness probe before it is ready, and be restarted for nothing.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add a startup probe, and set the longest time you will wait for the app to start.</p>
         <ul><li>Example: a Java app that loads a cache from a database may need up to two minutes.</li><li>You set the longest wait. If the pod still fails after that, it is terminated and a new one is created.</li><li>Use it when start time is unpredictable. If you know the app takes ten seconds, use <code>initialDelaySeconds</code> on the other probes instead.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">3.8</span><span class="m-title">Readiness probes for short outages</span><span class="m-sum">A readiness probe catches times when the app is briefly unable to serve, such as during heavy disk I/O. A failed check stops Service traffic to the pod; it does not recreate it.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> An app can be busy for a while and fail requests, even though restarting it would not help.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add a readiness probe that checks only the pod itself, so Service traffic pauses until it passes again.</p>
         <ul><li>Traffic resumes when the probe passes again.</li><li>Do not make it depend on an outside resource. If every pod fails when the database is down, the Service sends traffic to none of them.</li><li>Readiness probes can slow Deployment updates. New replicas get no traffic until they pass, so old ones keep serving.</li></ul>
       </details></li>
     </ul>
@@ -156,35 +257,63 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">4.1</span><span class="m-title">Shut down cleanly</span><span class="m-sum">The preferred node upgrade is to create new nodes and remove the old ones. Drain a node before you terminate it.</span></summary>
-        <ul><li>Draining evicts pods safely. Each container&#x27;s main process (PID 1) gets <code>SIGTERM</code> first, not <code>SIGKILL</code>.</li><li>After a grace period, <code>SIGKILL</code> follows. The default is 30 seconds.</li><li>Change it with the <code>grace-period</code> flag in kubectl or <code>terminationGracePeriodSeconds</code> in the pod spec.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Pods killed without warning can drop work in progress when their node is drained.</p>
+        <p class="m-how"><strong>How you get it:</strong> Drain a node before you terminate it. If 30 seconds is not enough for the app to stop, raise <code>terminationGracePeriodSeconds</code> in the pod spec.</p>
+        <pre><code>...
+spec:
+  terminationGracePeriodSeconds: 30</code></pre>
+        <ul><li>Draining evicts pods safely. Each container&#x27;s main process (PID 1) gets <code>SIGTERM</code> first, not <code>SIGKILL</code>.</li><li>After a grace period, <code>SIGKILL</code> follows. The default is 30 seconds.</li><li>With kubectl, the <code>grace-period</code> flag does the same.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">4.2</span><span class="m-title">When the app is not PID 1</span><span class="m-sum">Often a shell script is PID 1 and the real app runs under it. The script gets <code>SIGTERM</code>, the app does not, and it is killed abruptly.</span></summary>
-        <ul><li>Fix it by having the container&#x27;s <code>ENTRYPOINT</code> start the app, or use a tool such as dumb-init.</li><li>A <code>PreStop</code> hook runs before the container gets <code>SIGTERM</code>, and must finish first.</li><li>The <code>terminationGracePeriodSeconds</code> clock starts when the <code>PreStop</code> hook starts, not when <code>SIGTERM</code> is sent.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> If a shell script is PID 1, the app under it never gets <code>SIGTERM</code> and is killed abruptly.</p>
+        <p class="m-how"><strong>How you get it:</strong> Have the container&#x27;s <code>ENTRYPOINT</code> start the app itself, or use a tool such as dumb-init.</p>
+        <ul><li>A <code>PreStop</code> hook runs before the container gets <code>SIGTERM</code>, and must finish first.</li><li>The <code>terminationGracePeriodSeconds</code> clock starts when the <code>PreStop</code> hook starts, not when <code>SIGTERM</code> is sent.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">4.3</span><span class="m-title">Protect critical workloads with a PDB</span><span class="m-sum">A PDB pauses eviction while the replica count is below your threshold, set with <code>minAvailable</code> or <code>maxUnavailable</code>.</span></summary>
-        <ul><li>Example: <code>minAvailable: 3</code> holds eviction until at least three replicas are up.</li><li>Node drains respect PDBs. A managed node group upgrade drains nodes with a fifteen-minute timeout.</li><li>After that, an unforced update fails. A forced one (called Rolling update in the console) deletes the pods.</li><li>For self-managed nodes, AWS Node Termination Handler reacts to EC2 maintenance events and Spot interruptions. It cordons the node, then drains it.</li><li>Spreading a Deployment&#x27;s pods across nodes with anti-affinity avoids PDB delays during node upgrades.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Node upgrades drain nodes, and without a budget a critical workload can lose too many replicas at once.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add a PodDisruptionBudget. With <code>minAvailable: 3</code>, eviction waits until at least three replicas are up.</p>
+        <pre><code>apiVersion: policy/v1beta1
+kind: PodDisruptionBudget
+metadata:
+  name: my-svc-pdb
+spec:
+  minAvailable: 3
+  selector:
+    matchLabels:
+      app: my-svc</code></pre>
+        <ul><li>Node drains respect PDBs. A managed node group upgrade drains nodes with a fifteen-minute timeout.</li><li>After that, an unforced update fails. A forced one (called Rolling update in the console) deletes the pods.</li><li>For self-managed nodes, AWS Node Termination Handler reacts to EC2 maintenance events and Spot interruptions. It cordons the node, then drains it.</li><li>Spreading a Deployment&#x27;s pods across nodes with anti-affinity avoids PDB delays during node upgrades.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">4.4</span><span class="m-title">Practise chaos engineering</span><span class="m-sum">Chaos engineering means running experiments on a distributed system to build trust that it can survive rough conditions in production.</span></summary>
-        <ul><li>Kubernetes keeps the desired state and acts when reality drifts. A lost node&#x27;s pods are rescheduled, and a crashed replica is replaced.</li><li>Tools such as Gremlin inject failures to find single points of failure, bottlenecks and misconfigurations in a controlled setting.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> You only learn where the system breaks under rough conditions if you test it on purpose.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add a chaos engineering tool, such as Gremlin, to inject failures in a controlled setting.</p>
+        <ul><li>Kubernetes keeps the desired state and acts when reality drifts. A lost node&#x27;s pods are rescheduled, and a crashed replica is replaced.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">4.5</span><span class="m-title">Use a service mesh</span><span class="m-sum">A mesh handles service-to-service traffic and makes it more visible. Most run a small proxy beside each service, so the app does not change.</span></summary>
-        <ul><li>The proxy can produce network statistics and access logs, and add HTTP headers for distributed tracing.</li><li>It adds resilience with retries, timeouts, circuit breaking and rate limiting.</li><li>It can also connect services across clusters.</li><li>Examples: Istio, LinkerD and Consul.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Service-to-service traffic is hard to see and fails in many small ways, such as timeouts and overload.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add a service mesh, such as Istio, LinkerD or Consul, to the cluster.</p>
+        <ul><li>The proxy can produce network statistics and access logs, and add HTTP headers for distributed tracing.</li><li>It adds resilience with retries, timeouts, circuit breaking and rate limiting.</li><li>It can also connect services across clusters.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">4.6</span><span class="m-title">Monitor your apps</span><span class="m-sum">Kubernetes&#x27; own tools are limited. The Metrics Server keeps metrics only in memory, and pod logs are not kept automatically.</span></summary>
-        <ul><li>Prometheus or CloudWatch Container Insights can watch the cluster and workloads and warn you, ideally before something breaks.</li><li>Set alarms on events that could grow into an outage or slow the app.</li><li>Not sure what to watch? The RED method (requests, errors, duration) and the USE method (utilization, saturation, errors) are good starting points.</li><li>The Prometheus client library lets an app expose its own custom metrics.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> The built-in tools keep metrics only in memory and keep no logs, so trouble goes unseen.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add Prometheus or CloudWatch Container Insights to the cluster.</p>
+        <ul><li>Set alarms on events that could grow into an outage or slow the app.</li><li>Not sure what to watch? The RED method (requests, errors, duration) and the USE method (utilization, saturation, errors) are good starting points.</li><li>The Prometheus client library lets an app expose its own custom metrics.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">4.7</span><span class="m-title">Collect logs in one place</span><span class="m-sum">EKS logs come in two kinds: control plane logs and application logs.</span></summary>
-        <ul><li>EKS has five control plane log types: API server, audit, authenticator, controller manager and scheduler. They go to CloudWatch Logs, but are off by default.</li><li>Controller manager and scheduler logs help find control plane bottlenecks and errors.</li><li>Application logs come from your pods and from system pods such as CoreDNS, the Cluster Autoscaler and Prometheus.</li><li>Collect them with Fluent Bit, Fluentd or CloudWatch Container Insights, which run as DaemonSets and ship logs to a central store.</li><li>Fluent Bit and Fluentd support backends such as Elasticsearch and InfluxDB, so you can switch storage by changing their config.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Logs are spread across the control plane and every pod, and Kubernetes does not keep them.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add a log aggregator, such as Fluent Bit, Fluentd or CloudWatch Container Insights, for application logs.</p>
+        <ul><li>Control plane logs come in five types and go to CloudWatch Logs. They are off by default, so turn them on per cluster and pick the types.</li><li>Controller manager and scheduler logs help find control plane bottlenecks and errors.</li><li>Application logs come from your pods and from system pods such as CoreDNS, the Cluster Autoscaler and Prometheus.</li><li>Fluent Bit and Fluentd support backends such as Elasticsearch and InfluxDB, so you can switch storage by changing their config.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">4.8</span><span class="m-title">Trace requests to find bottlenecks</span><span class="m-sum">Tracing shows how requests flow between parts of the app, where it slows down, and what could cascade into failure.</span></summary>
-        <ul><li>You can trace in code with shared libraries, or with a service mesh.</li><li>Code-level tracing means changing code, harder with many languages, and one more library to maintain.</li><li>Meshes such as LinkerD and Istio need few code changes and standardise metrics, logs and traces.</li><li>AWS X-Ray and Jaeger support both ways, so you need not switch tools if you adopt a mesh later.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> In a distributed app you cannot see where a request slows down or what could cascade into failure.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add a tracing tool such as AWS X-Ray or Jaeger. Both work with shared libraries and with a service mesh, so you need not switch later.</p>
+        <ul><li>You can trace in code with shared libraries, or with a service mesh.</li><li>Code-level tracing means changing code, harder with many languages, and one more library to maintain.</li><li>Meshes such as LinkerD and Istio need few code changes and standardise metrics, logs and traces.</li></ul>
       </details></li>
     </ul>
   </section>
@@ -197,34 +326,68 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">5.1</span><span class="m-title">How it is built</span><span class="m-sum">EKS runs upstream, conformant Kubernetes, and replaces unhealthy control plane nodes on its own. The design has no single point of failure.</span></summary>
-        <ul><li>The control plane runs in a VPC that EKS manages. It is made of API server nodes and an etcd cluster.</li><li>The API server nodes run the API server, scheduler and <code>kube-controller-manager</code> in an Auto Scaling group, with at least two nodes in different zones.</li><li>A NAT gateway runs in each zone, and the API and etcd servers sit in private subnets. One zone failing does not take the cluster down.</li><li>The API endpoint is load balanced by an NLB. EKS also places two ENIs in different zones to reach your worker nodes.</li><li>The endpoint can be public, private through your VPC, or both. Either way there are redundant paths.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> A control plane with a single point of failure would put the whole cluster at risk.</p>
+        <p class="m-how"><strong>How you get it:</strong> Nothing to build. Choose whether the API endpoint is public, private through your VPC, or both; either way the paths are redundant.</p>
+        <ul><li>The control plane runs in a VPC that EKS manages. It is made of API server nodes and an etcd cluster.</li><li>The API server nodes run the API server, scheduler and <code>kube-controller-manager</code> in an Auto Scaling group, with at least two nodes in different zones.</li><li>A NAT gateway runs in each zone, and the API and etcd servers sit in private subnets. One zone failing does not take the cluster down.</li><li>The API endpoint is load balanced by an NLB. EKS also places two ENIs in different zones to reach your worker nodes.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">5.2</span><span class="m-title">Watch the API server metrics</span><span class="m-sum">An unhealthy control plane can hurt every workload. For example, badly written controllers can overload the API servers.</span></summary>
-        <ul><li>Metrics are at the <code>/metrics</code> endpoint, in Prometheus text format. See them with <code>kubectl get --raw /metrics</code>.</li><li>Collect them with Prometheus, or with CloudWatch Container Insights, which has supported Prometheus metrics since May 2020.</li><li>Worth watching: <code>apiserver_request_total</code>, <code>apiserver_request_duration_seconds</code>, <code>apiserver_admission_controller_admission_duration_seconds</code>, <code>apiserver_admission_webhook_rejection_count</code>, <code>rest_client_request_duration_seconds</code> and <code>rest_client_requests_total</code>.</li><li>Histogram metrics come with <code>_bucket</code>, <code>_sum</code> and <code>_count</code> suffixes.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> An overloaded or unhealthy control plane can hurt every workload in the cluster.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add Prometheus, or CloudWatch Container Insights, to collect the API server metrics.</p>
+        <ul><li>Metrics are at the <code>/metrics</code> endpoint, in Prometheus text format. See them with <code>kubectl get --raw /metrics</code>.</li><li>Worth watching: <code>apiserver_request_total</code>, <code>apiserver_request_duration_seconds</code>, <code>apiserver_admission_controller_admission_duration_seconds</code>, <code>apiserver_admission_webhook_rejection_count</code>, <code>rest_client_request_duration_seconds</code> and <code>rest_client_requests_total</code>.</li><li>Histogram metrics come with <code>_bucket</code>, <code>_sum</code> and <code>_count</code> suffixes.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">5.3</span><span class="m-title">Watch etcd, or the cluster turns read-only</span><span class="m-sum"><code>etcd_mvcc_db_total_size_in_use_in_bytes</code> is the real database use. It decides whether the cluster goes over quota. CloudWatch has it under the <code>AWS/EKS</code> namespace.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> When etcd runs out of quota, the cluster turns read-only and rejects every change.</p>
+        <p class="m-how"><strong>How you get it:</strong> Watch <code>etcd_mvcc_db_total_size_in_use_in_bytes</code> in CloudWatch, not the file size on disk.</p>
         <ul><li>Past the quota, etcd raises a no-space alarm and stops taking writes. The API server then rejects every change, such as new pods or scaling a Deployment.</li><li><code>apiserver_storage_size_bytes</code> is the file size on disk, including space freed by compaction. It does not set off the alarm.</li><li><code>etcd_request_duration_seconds</code> gives request latency per operation and object type.</li><li>The Kubernetes Monitoring Overview Dashboard in Grafana shows API server requests and latency and etcd latency.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">5.4</span><span class="m-title">Keep a way in</span><span class="m-sum">EKS supports two kinds of authentication: bearer or service account tokens, and IAM through webhook token authentication.</span></summary>
-        <ul><li>With IAM, a webhook passes the request&#x27;s token, a base64 signed URL made by the AWS CLI, to IAM.</li><li>The IAM user or role that created the cluster gets full access. Access is managed in the <code>aws-auth</code> configmap.</li><li>If you break <code>aws-auth</code> and lock yourself out, the creator&#x27;s user or role still works.</li><li>If IAM is unavailable in the Region, a service account bearer token still lets you manage the cluster.</li><li>The guide creates a <code>super-admin</code> service account in <code>kube-system</code>, binds it to <code>cluster-admin</code>, and adds its token to <code>kubeconfig</code>.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> If IAM is unavailable or <code>aws-auth</code> is broken, you can be locked out of your own cluster.</p>
+        <p class="m-how"><strong>How you get it:</strong> Keep a <code>super-admin</code> service account token as a user in your <code>kubeconfig</code>, as a way in that does not need IAM.</p>
+        <pre><code>...
+contexts:
+- context:
+    cluster: arn:aws:eks:us-west-2:&lt;account number&gt;:cluster/&lt;cluster name&gt;
+    user: super-admin
+  ...
+kind: Config
+...
+users:
+- name: super-admin
+  user:
+    token: &lt;&lt;super-admin sa's secret&gt;&gt;</code></pre>
+        <ul><li>The IAM user or role that created the cluster gets full access. Access is managed in the <code>aws-auth</code> configmap.</li><li>If you break <code>aws-auth</code> and lock yourself out, the creator&#x27;s user or role still works.</li><li>The guide creates a <code>super-admin</code> service account in <code>kube-system</code>, binds it to <code>cluster-admin</code>, and adds its token to <code>kubeconfig</code>.</li></ul>
       </details></li>
       <li><details class="method">
-        <summary><span class="m-num">5.5</span><span class="m-title">Admission webhooks and unsafe sysctls</span><span class="m-sum">Badly set validating or mutating webhooks can block critical cluster operations and destabilise the control plane.</span></summary>
-        <ul><li>Avoid catch-all webhooks that match every API group, version, operation and resource.</li><li>Or make the webhook fail open, with a timeout under 30 seconds.</li><li>Unsafe <code>sysctls</code> are off by default because they can affect other pods or the node. Safe ones are namespaced to the pod.</li><li>The kubelet will not start a pod that asks for an unsafe one, but the scheduler keeps placing it. That endless loop strains the control plane.</li><li>Reject such pods with OPA Gatekeeper or Kyverno.</li></ul>
+        <summary><span class="m-num">5.5</span><span class="m-title">Admission webhooks</span><span class="m-sum">Badly set validating or mutating webhooks can block critical cluster operations and destabilise the control plane.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Webhooks check or change objects before the API accepts them, so a broken one can block the cluster&#x27;s own critical work.</p>
+        <p class="m-how"><strong>How you get it:</strong> Avoid catch-all webhooks that match every API group, version, operation and resource. Otherwise make the webhook fail open with a timeout under 30 seconds.</p>
+        <ul><li>The guide&#x27;s example of what to avoid sets <code>*</code> for every one of those rules.</li></ul>
       </details></li>
       <li><details class="method">
-        <summary><span class="m-num">5.6</span><span class="m-title">Make API clients cope with endpoint changes</span><span class="m-sum">When the control plane scales or is patched, API server instances are replaced. The endpoint name may then resolve to new IP addresses.</span></summary>
-        <ul><li>Clients cache DNS. The record&#x27;s TTL in the AWS-managed Route 53 zone is 60 seconds, so clients may use old IPs for a short time.</li><li>The old IP belongs to the public NLB for a public endpoint, or the X-ENI for a private one.</li><li>Clients such as kubectl, CI/CD pipelines and your own apps should re-resolve DNS and retry with backoff and jitter.</li><li>They should set timeouts. kubectl has none by default; add one with <code>--request-timeout 10s</code>. The Python client has a <code>_request_timeout</code> parameter.</li><li>Some generated client libraries make custom timeouts hard. Test all this under simulated failures. It may mean changing client configs or scripts.</li></ul>
+        <summary><span class="m-num">5.6</span><span class="m-title">Block pods with unsafe sysctls</span><span class="m-sum">Unsafe <code>sysctls</code> are off by default because they can affect other pods or the node. The kubelet will not start a pod that asks for one.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> A pod that asks for an unsafe sysctl is never started, but the scheduler keeps placing it, and that loop strains the control plane.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add OPA Gatekeeper or Kyverno to the cluster, and use it to reject pods with unsafe <code>sysctls</code>.</p>
+        <ul><li>Safe <code>sysctls</code> are namespaced to the pod, so setting them does not affect other pods or the node.</li></ul>
       </details></li>
       <li><details class="method">
-        <summary><span class="m-num">5.7</span><span class="m-title">Version cadence</span><span class="m-sum">Since April 2021, Kubernetes ships three releases a year instead of four. A new minor version comes about every fifteen weeks.</span></summary>
-        <ul><li>From Kubernetes 1.19, each minor version is supported for about twelve months after release.</li><li>From v1.28, worker nodes may be up to three minor versions behind the control plane (n-3, up from n-2).</li><li>The Cluster upgrades chapter covers upgrades in full.</li></ul>
+        <summary><span class="m-num">5.7</span><span class="m-title">Make API clients cope with endpoint changes</span><span class="m-sum">When the control plane scales or is patched, API server instances are replaced. The endpoint name may then resolve to new IP addresses.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> API server instances get replaced, and clients holding old IP addresses then time out or fail.</p>
+        <p class="m-how"><strong>How you get it:</strong> Make every API client re-resolve DNS, retry with backoff and jitter, and set a timeout.</p>
+        <ul><li>Clients cache DNS. The record&#x27;s TTL in the AWS-managed Route 53 zone is 60 seconds, so clients may use old IPs for a short time.</li><li>The old IP belongs to the public NLB for a public endpoint, or the X-ENI for a private one.</li><li>They should set timeouts. kubectl has none by default; add one with <code>--request-timeout 10s</code>. The Python client has a <code>_request_timeout</code> parameter.</li><li>Some generated client libraries make custom timeouts hard. Test all this under simulated failures. It may mean changing client configs or scripts.</li></ul>
       </details></li>
       <li><details class="method">
-        <summary><span class="m-num">5.8</span><span class="m-title">Large clusters</span><span class="m-sum">EKS watches control plane load and scales it. You still need to allow for Kubernetes limits and AWS service quotas.</span></summary>
+        <summary><span class="m-num">5.8</span><span class="m-title">Version cadence</span><span class="m-sum">Since April 2021, Kubernetes ships three releases a year instead of four. A new minor version comes about every fifteen weeks.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Kubernetes versions go out of support, so the cluster has to keep up with new releases.</p>
+        <p class="m-how"><strong>How you get it:</strong> Plan for a new minor version about every fifteen weeks, each supported for about twelve months after release.</p>
+        <ul><li>From v1.28, worker nodes may be up to three minor versions behind the control plane (n-3, up from n-2).</li><li>The Cluster upgrades chapter covers upgrades in full.</li></ul>
+      </details></li>
+      <li><details class="method">
+        <summary><span class="m-num">5.9</span><span class="m-title">Large clusters</span><span class="m-sum">EKS watches control plane load and scales it. You still need to allow for Kubernetes limits and AWS service quotas.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> EKS scales the control plane, but Kubernetes limits and AWS quotas still bite as a cluster grows.</p>
+        <p class="m-how"><strong>How you get it:</strong> Plan for those limits and quotas before you run a large cluster.</p>
         <ul><li>With more than 1000 services, <code>kube-proxy</code> in <code>iptables</code> mode may add network latency. Switch it to <code>nftables</code> mode.</li><li>EC2 API calls can be throttled if the CNI requests pod IPs or you launch instances often.</li><li>Have the CNI cache IP addresses to cut EC2 API calls, and use larger instance types to cut scaling events.</li></ul>
       </details></li>
     </ul>
@@ -238,34 +401,71 @@
     <ul class="tree">
       <li><details class="method">
         <summary><span class="m-num">6.1</span><span class="m-title">Choices for worker nodes</span><span class="m-sum">A resilient data plane has two or more worker nodes, scales with the workload and recovers from failures by itself.</span></summary>
-        <ul><li><strong>EKS Auto Mode</strong> is the easiest way there. AWS sets up and runs the infrastructure, scales nodes with the pods and keeps them sized for cost.</li><li><strong>EC2 instances</strong>: run them yourself or as EKS managed node groups.</li><li><strong>Fargate</strong>: each pod gets its own isolated worker node, and the data plane scales with the pods.</li><li>One cluster can mix Auto Mode, managed, self-managed and Fargate nodes.</li><li>Outside Auto Mode, scale EC2 nodes with Karpenter, the Cluster Autoscaler or EC2 Auto Scaling groups.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Apps can only scale and heal if the nodes under them can too.</p>
+        <p class="m-how"><strong>How you get it:</strong> Run at least two worker nodes. Auto Mode is the easiest path; outside it, scale EC2 nodes with Karpenter, the Cluster Autoscaler or EC2 Auto Scaling groups.</p>
+        <ul><li><strong>EC2 instances</strong>: run them yourself or as EKS managed node groups.</li><li><strong>Fargate</strong>: each pod gets its own isolated worker node, and the data plane scales with the pods.</li><li>One cluster can mix Auto Mode, managed, self-managed and Fargate nodes.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">6.2</span><span class="m-title">Spread nodes and pods across zones</span><span class="m-sum">Running nodes and pods in several Availability Zones protects you from one zone failing. The subnets you use decide where nodes go.</span></summary>
-        <ul><li>The recommended way to spread pods is topology spread constraints.</li><li>EKS Auto Mode and Karpenter read them and launch nodes in the right zones.</li><li>The guide&#x27;s example uses <code>maxSkew: 1</code>, <code>topologyKey: topology.kubernetes.io/zone</code> and <code>whenUnsatisfiable: ScheduleAnyway</code>, so pods still run if they cannot be spread.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> If every node and pod is in one zone, that zone failing takes the app down.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add a topology spread constraint on the zone label to the pod template. This one spreads pods across zones if it can, and runs them anyway if not.</p>
+        <pre><code>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-server
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: web-server
+  template:
+    metadata:
+      labels:
+        app: web-server
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          whenUnsatisfiable: ScheduleAnyway
+          topologyKey: topology.kubernetes.io/zone
+          labelSelector:
+            matchLabels:
+              app: web-server</code></pre>
+        <ul><li>The subnets you create the nodes in decide their zones.</li><li>EKS Auto Mode and Karpenter read them and launch nodes in the right zones.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">6.3</span><span class="m-title">Spreading gotchas</span><span class="m-sum"><code>kube-scheduler</code> only knows the zones where labelled nodes already exist.</span></summary>
-        <ul><li>If all nodes are in one zone, every pod lands there. For the spread to work, nodes must already exist in every zone.</li><li>The <code>minDomains</code> field tells the scheduler how many domains to expect, which avoids this.</li><li><code>whenUnsatisfiable: DoNotSchedule</code> leaves pods unscheduled if the spread cannot be met. Use it only if not running beats running unevenly.</li><li>On older Kubernetes, pod anti-affinity can prefer different zones. Do not <em>require</em> it, or a Deployment can never have more pods than there are zones.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> The scheduler can only spread pods over zones it already sees nodes in.</p>
+        <p class="m-how"><strong>How you get it:</strong> Make sure nodes already exist in every zone, or set <code>minDomains</code> so the scheduler knows how many zones to expect.</p>
+        <ul><li><code>whenUnsatisfiable: DoNotSchedule</code> leaves pods unscheduled if the spread cannot be met. Use it only if not running beats running unevenly.</li><li>On older Kubernetes, pod anti-affinity can prefer different zones. Do not <em>require</em> it, or a Deployment can never have more pods than there are zones.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">6.4</span><span class="m-title">EBS volumes need nodes in every zone</span><span class="m-sum">A pod cannot use an EBS volume in another zone. The scheduler places it in the volume&#x27;s zone, but if no node is there, it cannot be scheduled.</span></summary>
-        <ul><li>With Auto Mode or Karpenter, make the NodeClass select subnets in every zone.</li><li>With managed node groups, have a node group in every zone.</li><li>Auto Mode has EBS storage built in. With Karpenter or managed node groups, install the EBS CSI driver too.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> A pod that needs an EBS volume can only run in that volume&#x27;s zone, and cannot be scheduled if no node is there.</p>
+        <p class="m-how"><strong>How you get it:</strong> With Auto Mode or Karpenter, make the NodeClass select subnets in every zone. With managed node groups, run a node group in every zone.</p>
+        <ul><li>Auto Mode has EBS storage built in. With Karpenter or managed node groups, install the EBS CSI driver too.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">6.5</span><span class="m-title">Let nodes look after themselves</span><span class="m-sum">EKS Auto Mode scales nodes with the pods and patches them, following your NodePool disruption settings and Pod Disruption Budgets.</span></summary>
-        <ul><li>The Node Monitoring Agent watches node health. It publishes Kubernetes events and updates node status conditions.</li><li>It comes with Auto Mode nodes. Other nodes can get it as an EKS add-on.</li><li>Auto Mode, managed node groups and Karpenter can spot the fatal conditions it reports and repair those nodes automatically.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Nodes go unhealthy, and something has to notice and repair them.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add the Node Monitoring Agent as an EKS add-on on nodes that Auto Mode does not manage. Auto Mode nodes already have it.</p>
+        <ul><li>The Node Monitoring Agent watches node health. It publishes Kubernetes events and updates node status conditions.</li><li>Auto Mode, managed node groups and Karpenter can spot the fatal conditions it reports and repair those nodes automatically.</li><li>Auto Mode also scales and patches nodes, following your NodePool disruption settings and Pod Disruption Budgets.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">6.6</span><span class="m-title">Quality of service and sizing requests</span><span class="m-sum">For critical apps, set <code>requests</code> equal to <code>limits</code>, so the container is not killed when another pod asks for resources.</span></summary>
-        <ul><li>The guide calls CPU and memory limits on every container a best practice, so one container cannot starve its neighbours.</li><li>Its sizing advice then says not to set CPU limits. Without one, the request weights the container&#x27;s share of CPU time and it can use the full CPU.</li><li>For other resources, <code>requests</code> = <code>limits</code> is most predictable. If they differ, QoS drops from Guaranteed to Burstable and the pod is more likely to be evicted under node pressure.</li><li>Do not set a non-CPU limit far above the request, or nodes get overcommitted.</li><li>Karpenter and the Cluster Autoscaler size nodes from requests, so small requests with big limits can mean evictions or OOM kills.</li><li>The Vertical Pod Autoscaler, Goldilocks, Parca, Prodfiler and rsg can help find the right requests.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> A container with no limits can starve its neighbours, and one with wrong requests can be evicted or OOM killed.</p>
+        <p class="m-how"><strong>How you get it:</strong> For critical apps, set <code>requests</code> equal to <code>limits</code>. Leave CPU limits off, and do not set other limits far above their requests.</p>
+        <ul><li>The guide also calls CPU and memory limits on every container a best practice, which clashes with its advice to leave CPU limits off.</li><li>For other resources, <code>requests</code> = <code>limits</code> is most predictable. If they differ, QoS drops from Guaranteed to Burstable and the pod is more likely to be evicted under node pressure.</li><li>Karpenter and the Cluster Autoscaler size nodes from requests, so small requests with big limits can mean evictions or OOM kills.</li><li>The Vertical Pod Autoscaler, Goldilocks, Parca, Prodfiler and rsg can help find the right requests.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">6.7</span><span class="m-title">Quotas and limit ranges per namespace</span><span class="m-sum">Namespaces divide a cluster between teams and projects. A <code>ResourceQuota</code> caps what one namespace may use.</span></summary>
-        <ul><li>It can cap how many objects of each type are created, and the total CPU, memory and storage requested.</li><li>With a CPU or memory quota on, every container in the namespace must set requests or limits.</li><li>A <code>LimitRange</code> sets default requests and limits for containers.</li><li>It also sets minimum and maximum compute per pod or container, and minimum and maximum storage per PersistentVolumeClaim.</li><li>Use both together so no container or namespace takes resources from other tenants.</li></ul>
+        <p class="m-why"><strong>Why it exists:</strong> Teams sharing a cluster can take resources from each other without caps per namespace.</p>
+        <p class="m-how"><strong>How you get it:</strong> Give each namespace a <code>ResourceQuota</code>, and add a <code>LimitRange</code> for default, minimum and maximum container resources.</p>
+        <ul><li>It can cap how many objects of each type are created, and the total CPU, memory and storage requested.</li><li>With a CPU or memory quota on, every container in the namespace must set requests or limits.</li><li>It also sets minimum and maximum compute per pod or container, and minimum and maximum storage per PersistentVolumeClaim.</li><li>Use both together so no container or namespace takes resources from other tenants.</li></ul>
       </details></li>
       <li><details class="method">
         <summary><span class="m-num">6.8</span><span class="m-title">Faster cluster DNS</span><span class="m-sum">Two features improve cluster DNS performance.</span></summary>
+        <p class="m-why"><strong>Why it exists:</strong> Cluster DNS can slow down under load and hold up every pod that resolves names.</p>
+        <p class="m-how"><strong>How you get it:</strong> Add NodeLocal DNSCache to the cluster, and turn on the built-in CoreDNS autoscaling.</p>
         <ul><li><strong>NodeLocal DNSCache</strong> runs a DNS cache on each node as a DaemonSet. Pods resolve names through it instead of the <code>kube-dns</code> Service. Auto Mode includes it.</li><li><strong>CoreDNS autoscaling</strong> watches the number of nodes and CPU cores and changes the CoreDNS replica count to match.</li></ul>
       </details></li>
     </ul>
